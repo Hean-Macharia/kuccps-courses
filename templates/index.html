@@ -818,6 +818,7 @@
     <div class="container">
         <h2 class="section-title text-center">Explore Course Categories</h2>
         <div class="row g-3">
+            <!-- Degree Courses - Now redirects to /degree -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card degree-card animate__animated" data-animate="fadeInUp">
                     <div class="category-icon">
@@ -826,17 +827,16 @@
                     <h3 class="category-title">Degree Courses</h3>
                     <p class="category-description">For students with C+ and above. Pursue bachelor's degrees in Engineering, Medicine, ICT, Business, Law, and more.</p>
                     
-                    <!-- Button to open modal instead of direct link -->
-                    <button class="btn category-btn" data-bs-toggle="modal" data-bs-target="#degreeModal">
+                    <!-- Button redirects to /degree page -->
+                    <a href="/degree" class="btn category-btn">
                         <i class="fas fa-graduation-cap me-2"></i>Explore Degrees
-                    </button>
+                    </a>
                     
-                    <!-- Additional Estimate Button in Card -->
-                    <button class="btn estimate-btn" onclick="showClusterPointWarning()">
-                        <i class="fas fa-calculator me-2"></i>Estimate Cluster Points
-                    </button>
+                    
                 </div>
             </div>
+
+            <!-- Diploma Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="100">
                     <div class="category-icon">
@@ -849,6 +849,8 @@
                     </a>
                 </div>
             </div>
+
+            <!-- KMTC Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
                     <div class="category-icon">
@@ -861,6 +863,8 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Teacher Training (TTC) -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
                     <div class="category-icon">
@@ -873,6 +877,8 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Certificate Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="200">
                     <div class="category-icon">
@@ -885,6 +891,8 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Artisan Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="300">
                     <div class="category-icon">
@@ -897,7 +905,8 @@
                     </a>
                 </div>
             </div>
-            
+
+            <!-- Short Courses (External Link) -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
                     <div class="category-icon">
@@ -913,6 +922,7 @@
         </div>
     </div>
 </section>
+
 
 <!-- Why Choose Us Section -->
 <section class="benefits-section">
