@@ -254,11 +254,9 @@ CLUSTER_NAMES = {
     'cluster_13': 'Medicine, Health, Veterinary Medicine & Related',
     'cluster_14': 'History, Archeology & Related',
     'cluster_15': 'Agriculture, Animal Health, Food Science, Nutrition Dietetics, Environmental Sciences, Natural Resources & Related',
-    'cluster_16': 'Geography & Related',
-    'cluster_17': 'French & German',
-    'cluster_18': 'Music & Related',
-    'cluster_19': 'Education & Related',
-    'cluster_20': 'Religious Studies, Theology, Islamic Studies & Related'
+    'cluster_16': 'Music & Related',
+    'cluster_17': 'Education & Related',
+    'cluster_18': 'Religious Studies, Theology, Islamic Studies & Related'
 }
 
 CLUSTERS = [f"cluster_{i}" for i in range(1, 21)]
