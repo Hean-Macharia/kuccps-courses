@@ -1,6 +1,12 @@
 {% extends "base.html" %}
 
-{% block title %}Processing Your Payment{% endblock %}
+{% block title %}
+    {% if manual_activation %}
+        Manual Activation Processing
+    {% else %}
+        Processing Your Payment
+    {% endif %}
+{% endblock %}
 
 {% block content %}
 <div class="container mt-5">
@@ -10,24 +16,49 @@
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-body text-center p-5">
+                    
                     <!-- Enhanced Processing Spinner -->
                     <div class="position-relative mb-5">
-                        <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;" role="status">
-                            <span class="visually-hidden">Processing payment...</span>
-                        </div>
-                        <div class="position-absolute top-50 start-50 translate-middle">
-                            <i class="fas fa-mobile-alt fa-2x text-primary opacity-75"></i>
-                        </div>
+                        {% if manual_activation %}
+                            <div class="position-relative mb-5">
+                                <div class="spinner-border text-warning" style="width: 5rem; height: 5rem;" role="status">
+                                    <span class="visually-hidden">Activation in progress...</span>
+                                </div>
+                                <div class="position-absolute top-50 start-50 translate-middle">
+                                    <i class="fas fa-key fa-2x text-warning opacity-75"></i>
+                                </div>
+                            </div>
+                        {% else %}
+                            <div class="spinner-border text-primary" style="width: 5rem; height: 5rem;" role="status">
+                                <span class="visually-hidden">Processing payment...</span>
+                            </div>
+                            <div class="position-absolute top-50 start-50 translate-middle">
+                                <i class="fas fa-mobile-alt fa-2x text-primary opacity-75"></i>
+                            </div>
+                        {% endif %}
                     </div>
 
                     <!-- Enhanced Processing Text -->
-                    <h3 class="fw-bold mb-3 text-gradient text-primary">Processing Your Payment</h3>
+                    <h3 class="fw-bold mb-3 {% if manual_activation %}text-warning{% else %}text-gradient text-primary{% endif %}">
+                        {% if manual_activation %}
+                            Manual Activation in Progress
+                        {% else %}
+                            Processing Your Payment
+                        {% endif %}
+                    </h3>
+                    
                     <p class="lead mb-4" id="statusMessage">
-                        <i class="fas fa-check-circle me-2 text-success"></i>
-                        Payment confirmed! Generating your courses...
+                        {% if manual_activation %}
+                            <i class="fas fa-check-circle me-2 text-success"></i>
+                            Manual activation confirmed! Generating your courses...
+                        {% else %}
+                            <i class="fas fa-check-circle me-2 text-success"></i>
+                            Payment confirmed! Generating your courses...
+                        {% endif %}
                     </p>
 
-                    <!-- Enhanced Warning Card - CRITICAL MESSAGE -->
+                    <!-- Enhanced Warning Card - CRITICAL MESSAGE (Only for payments) -->
+                    {% if not manual_activation %}
                     <div class="card border-danger bg-danger bg-opacity-10 mb-4">
                         <div class="card-body p-3">
                             <div class="d-flex align-items-center">
@@ -46,14 +77,39 @@
                             </div>
                         </div>
                     </div>
+                    {% endif %}
+
+                    <!-- Manual Activation Info Card -->
+                    {% if manual_activation %}
+                    <div class="card border-success bg-success bg-opacity-10 mb-4">
+                        <div class="card-body p-3">
+                            <div class="d-flex align-items-center">
+                                <div class="flex-shrink-0">
+                                    <i class="fas fa-check-circle fa-2x text-success"></i>
+                                </div>
+                                <div class="flex-grow-1 ms-3 text-start">
+                                    <p class="mb-0 fw-bold text-success">
+                                        ✅ Manual Activation Verified
+                                    </p>
+                                    <small class="text-success">
+                                        Your account has been manually activated by an administrator.
+                                        No payment is required. Your courses are being generated now.
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
 
                     <!-- Transaction Reference -->
                     <div class="alert alert-info border-0 bg-info bg-opacity-10 mb-4">
                         <div class="d-flex align-items-center">
                             <i class="fas fa-receipt me-2 text-info"></i>
                             <div class="text-start">
-                                <small class="text-muted">Transaction Reference:</small>
-                                <p class="mb-0 fw-bold" id="transactionRef">{{ session.get('transaction_ref', 'Processing...') }}</p>
+                                <small class="text-muted">Reference Number:</small>
+                                <p class="mb-0 fw-bold" id="transactionRef">
+                                    {{ session.get('transaction_ref', 'Processing...') }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -61,11 +117,17 @@
                     <!-- Enhanced Progress Bar -->
                     <div class="mb-5">
                         <div class="d-flex justify-content-between mb-2">
-                            <small class="text-muted fw-medium">Course Generation Progress</small>
-                            <small class="text-primary fw-bold" id="progressText">0%</small>
+                            <small class="text-muted fw-medium">
+                                {% if manual_activation %}
+                                    Activation Progress
+                                {% else %}
+                                    Course Generation Progress
+                                {% endif %}
+                            </small>
+                            <small class="{% if manual_activation %}text-warning{% else %}text-primary{% endif %} fw-bold" id="progressText">0%</small>
                         </div>
                         <div class="progress" style="height: 10px; border-radius: 10px;">
-                            <div class="progress-bar progress-bar-striped progress-bar-animated bg-primary"
+                            <div class="progress-bar progress-bar-striped progress-bar-animated {% if manual_activation %}bg-warning{% else %}bg-primary{% endif %}"
                                 role="progressbar" style="width: 0%; border-radius: 10px;" 
                                 id="progressBar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100">
                             </div>
@@ -82,13 +144,19 @@
                                         <i class="fas fa-check"></i>
                                     </div>
                                 </div>
-                                <small class="d-block fw-medium text-success" id="step1">Payment Confirmed</small>
+                                <small class="d-block fw-medium text-success" id="step1">
+                                    {% if manual_activation %}
+                                        Activation Confirmed
+                                    {% else %}
+                                        Payment Confirmed
+                                    {% endif %}
+                                </small>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="text-center p-2">
                                 <div class="mb-2">
-                                    <div class="badge bg-primary bg-opacity-10 text-primary p-2 rounded-circle" 
+                                    <div class="badge {% if manual_activation %}bg-warning{% else %}bg-primary{% endif %} bg-opacity-10 text-{% if manual_activation %}warning{% else %}primary{% endif %} p-2 rounded-circle" 
                                          style="width: 40px; height: 40px; line-height: 26px;">
                                         <i class="fas fa-cogs"></i>
                                     </div>
@@ -109,6 +177,19 @@
                         </div>
                     </div>
 
+                    <!-- Additional info for manual activation users -->
+                    {% if manual_activation %}
+                    <div class="alert alert-secondary border-0 bg-secondary bg-opacity-10 mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <div class="text-start small">
+                                <strong>What happens next?</strong><br>
+                                Your courses are being generated. Once complete, you'll be redirected to your results page.
+                                You can also access these courses anytime using "Already Made Payment" with your receipt number.
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
                     
                 </div>
             </div>
@@ -116,7 +197,7 @@
     </div>
 </div>
 
-<!-- Confirm Cancel Modal -->
+<!-- Confirm Cancel Modal (Only for payments) -->
 <div class="modal fade" id="confirmCancelModal" tabindex="-1" aria-labelledby="confirmCancelModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
@@ -145,8 +226,9 @@
     </div>
 </div>
 
-<!-- Hidden div to store flow value for JavaScript -->
+<!-- Hidden divs to store values for JavaScript -->
 <div id="flow-data" data-flow="{{ flow }}" style="display: none;"></div>
+<div id="manual-activation-data" data-manual="{{ 'true' if manual_activation else 'false' }}" style="display: none;"></div>
 {% endblock %}
 
 {% block scripts %}
@@ -154,19 +236,23 @@
     document.addEventListener('DOMContentLoaded', function () {
         console.log('🚀 Payment waiting page loaded');
 
-        // Get flow from data attribute
+        // Get flow and manual activation status from data attributes
         const flowData = document.getElementById('flow-data');
         const flow = flowData ? flowData.dataset.flow : '{{ flow }}';
+        const manualActivationData = document.getElementById('manual-activation-data');
+        const isManualActivation = manualActivationData ? manualActivationData.dataset.manual === 'true' : '{{ manual_activation|lower }}' === 'true';
         
         console.log('📍 Current flow:', flow);
+        console.log('🔑 Is manual activation:', isManualActivation);
         
         let checkCount = 0;
-        const maxChecks = 120; // 4 minutes with 2-second intervals (increased for safety)
+        const maxChecks = 120; // 4 minutes with 2-second intervals
         let isProcessing = false;
         let startTime = Date.now();
         let checkInterval = 2000; // Start with 2 seconds
         let consecutiveErrors = 0;
         const maxConsecutiveErrors = 5;
+        let coursesFound = false;
 
         // Progress animation
         let progress = 0;
@@ -176,12 +262,17 @@
         const step2 = document.getElementById('step2');
         const step3 = document.getElementById('step3');
         
-        // Set initial state
-        step1.innerHTML = '<span class="text-success">✓ Payment Confirmed</span>';
-        step2.innerHTML = '<span class="text-primary">Generating Courses</span>';
+        // Set initial state based on activation type
+        if (isManualActivation) {
+            step1.innerHTML = '<span class="text-success">✓ Activation Confirmed</span>';
+            step2.innerHTML = '<span class="text-warning">Generating Courses</span>';
+        } else {
+            step1.innerHTML = '<span class="text-success">✓ Payment Confirmed</span>';
+            step2.innerHTML = '<span class="text-primary">Generating Courses</span>';
+        }
         
         const progressInterval = setInterval(() => {
-            if (progress < 90 && !isProcessing && checkCount > 0) {
+            if (progress < 90 && !isProcessing && checkCount > 0 && !coursesFound) {
                 // Progress increases more slowly as we go
                 const increment = checkCount < 20 ? 1.5 : (checkCount < 40 ? 1.0 : 0.5);
                 progress = Math.min(progress + increment, 90);
@@ -224,6 +315,7 @@
 
                     if (data.ready === true) {
                         // Courses are ready! Redirect to results
+                        coursesFound = true;
                         console.log('✅ Courses are ready! Redirecting...');
                         
                         // Complete progress
@@ -235,7 +327,7 @@
                         progressBar.classList.add('bg-success');
                         progressText.textContent = '100%';
                         
-                        // Update status
+                        // Update status message
                         document.getElementById('statusMessage').innerHTML = `
                             <i class="fas fa-check-circle me-2 text-success"></i>
                             Courses generated successfully! Redirecting...
@@ -336,10 +428,9 @@
 
         function updateStatusMessage(message) {
             const statusMessage = document.getElementById('statusMessage');
-            const baseMessage = message || 'Generating your personalized course list...';
             
-            // Rotate through different messages to keep user engaged
-            const messages = [
+            // Different message sets for manual activation vs payment
+            const paymentMessages = [
                 'Analyzing your KCSE grades...',
                 'Searching through thousands of courses...',
                 'Calculating your cluster points...',
@@ -348,12 +439,22 @@
                 'Almost there! Finalizing your course list...'
             ];
             
+            const activationMessages = [
+                'Verifying manual activation details...',
+                'Processing your grade information...',
+                'Matching courses to your KCSE results...',
+                'Preparing your personalized course list...',
+                'Almost ready! Finalizing your results...'
+            ];
+            
+            const messages = isManualActivation ? activationMessages : paymentMessages;
+            
             // Use custom message if provided, otherwise cycle through messages
-            if (message && !message.includes('Please wait')) {
-                statusMessage.innerHTML = `<i class="fas fa-spinner fa-spin me-2 text-primary"></i>${message}`;
+            if (message && !message.includes('Please wait') && !message.includes('processing')) {
+                statusMessage.innerHTML = `<i class="fas fa-spinner fa-spin me-2 text-${isManualActivation ? 'warning' : 'primary'}"></i>${message}`;
             } else {
                 const messageIndex = Math.min(Math.floor(checkCount / 10), messages.length - 1);
-                statusMessage.innerHTML = `<i class="fas fa-spinner fa-spin me-2 text-primary"></i>${messages[messageIndex] || messages[0]}`;
+                statusMessage.innerHTML = `<i class="fas fa-spinner fa-spin me-2 text-${isManualActivation ? 'warning' : 'primary'}"></i>${messages[messageIndex] || messages[0]}`;
             }
         }
 
@@ -361,29 +462,52 @@
             console.log('⏱️ Check timeout reached - showing fallback options');
             
             const statusMessage = document.getElementById('statusMessage');
-            statusMessage.innerHTML = `
-                <div class="alert alert-warning border-0 bg-warning bg-opacity-10">
-                    <div class="d-flex align-items-center">
-                        <i class="fas fa-clock fa-2x text-warning me-3"></i>
-                        <div class="text-start">
-                            <h5 class="mb-1 fw-bold text-warning">Still Processing</h5>
-                            <p class="mb-2">Your payment is confirmed but course generation is taking longer than expected.</p>
-                            <p class="mb-0 small">Don't worry! You can check your results later using:</p>
-                            <p class="mb-0 mt-1">
-                                <span class="badge bg-light text-dark p-2">Receipt: {{ session.get('transaction_ref', 'Your reference') }}</span><br>
-                                <span class="badge bg-light text-dark p-2 mt-1">Index: {{ session.get('index_number', 'Your index') }}</span>
-                            </p>
+            
+            if (isManualActivation) {
+                statusMessage.innerHTML = `
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock fa-2x text-warning me-3"></i>
+                            <div class="text-start">
+                                <h5 class="mb-1 fw-bold text-warning">Still Processing</h5>
+                                <p class="mb-2">Your manual activation is confirmed but course generation is taking longer than expected.</p>
+                                <p class="mb-0 small">Don't worry! You can check your results later using:</p>
+                                <p class="mb-0 mt-1">
+                                    <span class="badge bg-light text-dark p-2">Receipt: {{ session.get('transaction_ref', 'Your reference') }}</span><br>
+                                    <span class="badge bg-light text-dark p-2 mt-1">Index: {{ session.get('index_number', 'Your index') }}</span>
+                                </p>
+                            </div>
                         </div>
                     </div>
-                </div>
-            `;
+                `;
+            } else {
+                statusMessage.innerHTML = `
+                    <div class="alert alert-warning border-0 bg-warning bg-opacity-10">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-clock fa-2x text-warning me-3"></i>
+                            <div class="text-start">
+                                <h5 class="mb-1 fw-bold text-warning">Still Processing</h5>
+                                <p class="mb-2">Your payment is confirmed but course generation is taking longer than expected.</p>
+                                <p class="mb-0 small">Don't worry! You can check your results later using:</p>
+                                <p class="mb-0 mt-1">
+                                    <span class="badge bg-light text-dark p-2">Receipt: {{ session.get('transaction_ref', 'Your reference') }}</span><br>
+                                    <span class="badge bg-light text-dark p-2 mt-1">Index: {{ session.get('index_number', 'Your index') }}</span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
             
             // Add buttons for fallback options
-            const actionButtons = document.querySelector('.d-grid.gap-2.mt-4');
-            if (actionButtons) {
-                actionButtons.innerHTML = `
-                    <a href="/verify-payment-page" class="btn btn-primary btn-lg py-2">
-                        <i class="fas fa-search me-2"></i>Verify Payment Now
+            const actionContainer = document.querySelector('.modal-body');
+            if (actionContainer && !document.getElementById('fallbackButtons')) {
+                const fallbackDiv = document.createElement('div');
+                fallbackDiv.id = 'fallbackButtons';
+                fallbackDiv.className = 'd-grid gap-2 mt-4';
+                fallbackDiv.innerHTML = `
+                    <a href="/verify-payment-page" class="btn ${isManualActivation ? 'btn-warning' : 'btn-primary'} btn-lg py-2">
+                        <i class="fas fa-search me-2"></i>${isManualActivation ? 'Verify Activation' : 'Verify Payment'} Now
                     </a>
                     <button type="button" class="btn btn-outline-secondary btn-lg py-2" id="continueWaiting">
                         <i class="fas fa-hourglass-half me-2"></i>Continue Waiting
@@ -392,6 +516,7 @@
                         <i class="fas fa-home me-2"></i>Return Home
                     </a>
                 `;
+                actionContainer.appendChild(fallbackDiv);
                 
                 document.getElementById('continueWaiting').addEventListener('click', function() {
                     // Reset and continue checking
@@ -414,20 +539,31 @@
             transactionRef.textContent = '{{ session.get('transaction_ref') }}';
         }
 
-        // Handle modal close prevention
-        const modal = document.getElementById('paymentProcessingModal');
-        if (modal) {
-            modal.addEventListener('hide.bs.modal', function (e) {
-                e.preventDefault();
-                e.stopPropagation();
-                return false;
-            });
+        // Handle modal close prevention (only for payments)
+        if (!isManualActivation) {
+            const modal = document.getElementById('paymentProcessingModal');
+            if (modal) {
+                modal.addEventListener('hide.bs.modal', function (e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    return false;
+                });
+            }
         }
 
         // Update confirm modal with receipt
         const confirmReceipt = document.getElementById('confirmReceipt');
         if (confirmReceipt && '{{ session.get('transaction_ref') }}') {
             confirmReceipt.textContent = '{{ session.get('transaction_ref') }}';
+        }
+        
+        // For manual activation, allow modal to be closed if needed
+        if (isManualActivation) {
+            const modal = document.getElementById('paymentProcessingModal');
+            if (modal) {
+                modal.setAttribute('data-bs-backdrop', 'true');
+                modal.setAttribute('data-bs-keyboard', 'true');
+            }
         }
     });
 </script>

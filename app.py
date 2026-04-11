@@ -226,12 +226,46 @@ def set_cache_headers(response):
 
 # --- Constants ---
 SUBJECTS = {
-    'mathematics': 'MAT', 'english': 'ENG', 'kiswahili': 'KIS', 'chemistry': 'CHE',
-    'biology': 'BIO', 'physics': 'PHY', 'geography': 'GEO', 'history': 'HAG',
-    'cre': 'CRE', 'hre': 'HRE', 'ire': 'IRE', 'agriculture': 'AGR', 'computer': 'COM',
-    'arts': 'ARD', 'business': 'BST', 'music': 'MUC', 'homescience': 'HSC',
-    'french': 'FRE', 'german': 'GER', 'aviation': 'AVI', 'woodwork': 'ARD',
-    'building': 'ARD', 'electronics': 'COM', 'metalwork': 'ARD'
+    # Core Subjects (Group 1)
+    'mathematics': 'MAT',
+    'english': 'ENG', 
+    'kiswahili': 'KIS',
+    'kenya_sign_language': 'KSL',  # Kenya Sign Language
+    
+    # Sciences (Group 2)
+    'biology': 'BIO',
+    'physics': 'PHY',
+    'chemistry': 'CHE',
+    
+    # Humanities (Group 3)
+    'geography': 'GEO',
+    'history': 'HAG',  # History & Government
+    'cre': 'CRE',
+    'ire': 'IRE',
+    'hre': 'HRE',
+    
+    # Technical & Applied (Group 4 & 5)
+    'general_science': 'GSC',  # General Science
+    'home_science': 'HSC',  # Home Science
+    'art_design': 'ARD',  # Art & Design
+    'agriculture': 'AGR',
+    'woodwork': 'WW',  # Woodwork
+    'metalwork': 'MW',  # Metalwork
+    'building_construction': 'BC',  # Building Construction
+    'power_mechanics': 'PM',  # Power Mechanics
+    'electricity': 'ECT',  # Electricity
+    'drawing_design': 'DRD',  # Drawing & Design
+    'aviation': 'AVT',  # Aviation
+    'computer_studies': 'CMP',  # Computer Studies
+    
+    # Languages
+    'french': 'FRE',
+    'german': 'GER',
+    'arabic': 'ARB',
+    
+    # Others
+    'business_studies': 'BST',  # Business Studies
+    'music': 'MUC',
 }
 
 GRADE_VALUES = {
@@ -240,28 +274,25 @@ GRADE_VALUES = {
 }
 CLUSTER_NAMES = {
     'cluster_1': 'Law',
-    'cluster_2': 'Business, Hospitality & Related',
-    'cluster_3': 'Social Sciences, Media Studies, Fine Arts, Film, Animation, Graphics & Related',
-    'cluster_4': 'Geosciences & Related',
-    'cluster_5': 'Engineering, Engineering Technology & Related',
-    'cluster_6': 'Architecture, Building Construction & Related',
-    'cluster_7': 'Computing, IT & Related',
-    'cluster_8': 'Agribusiness & Related',
-    'cluster_9': 'General Science, Biological Sciences, Physics, Chemistry & Related',
-    'cluster_10': 'Actuarial Science, Accountancy, Mathematics, Economics, Statistics & Related',
-    'cluster_11': 'Interior Design, Fashion Design, Textiles & Related',
-    'cluster_12': 'Sport Science & Related',
-    'cluster_13': 'Medicine, Health, Veterinary Medicine & Related',
-    'cluster_14': 'History, Archeology & Related',
-    'cluster_15': 'Agriculture, Animal Health, Food Science, Nutrition Dietetics, Environmental Sciences, Natural Resources & Related',
-    'cluster_16': 'Geography & Related',
-    'cluster_17': 'French & German',
-    'cluster_18': 'Music & Related',
-    'cluster_19': 'Education & Related',
-    'cluster_20': 'Religious Studies, Theology, Islamic Studies & Related'
+    'cluster_2': 'Business, Hospitality, Tourism And Related',
+    'cluster_3': 'Communication, Media, Languages, Public Relations, International Relations, Film, Graphics And Related',
+    'cluster_4': 'Geosciences And Related',
+    'cluster_5': 'Engineering, Engineering Technology, Energy And Related',
+    'cluster_6': 'Architecture, Quantity Survey, Building Construction, Urban Planning And Related',
+    'cluster_7': 'Computer Science, Cyber Security, Information Technology And Related',
+    'cluster_8': 'Agricultural Economics, Agribusiness And Related',
+    'cluster_9': 'General Sciences, Biological Sciences, Physics, Chemistry And Related',
+    'cluster_10': 'Acturial Science, Mathematics, Statistics And Related',
+    'cluster_11': 'Interior Design, Fashion Design, Textile And Related',
+    'cluster_12': 'Sports Science And Related',
+    'cluster_13': 'Medicine, Nursing, Dentistry, Pharmacy, Health Sciences And Related',
+    'cluster_14': 'History, Archeology, Geography And Related',
+    'cluster_15': 'Agriculture, Animal Health, Food Science And Nutrition, Environmental Sciences, Natural Resources And Related',
+    'cluster_16': 'Music And Related',
+    'cluster_17': 'Education And Related',
+    'cluster_18': 'Religious Studies, Theology, Islamic Studies And Related'
 }
-
-CLUSTERS = [f"cluster_{i}" for i in range(1, 21)]
+CLUSTERS = [f"cluster_{i}" for i in range(1, 19)]
 
 DIPLOMA_COLLECTIONS = [
     "Agricultural_Sciences_Related", "Animal_Health_Related", "Applied_Sciences",
@@ -320,16 +351,25 @@ database_connected = False
 client = None
 
 
+from pymongo import MongoClient
+import time
+
 def initialize_database():
     """Initialize database connections with robust error handling and fixed index creation"""
     global db, db_user_data, db_diploma, db_kmtc, db_certificate, db_artisan, db_Teachers
-    global user_payments_collection, user_courses_collection, user_baskets_collection, admin_activations_collection, database_connected
-    global client
+    global user_payments_collection, user_courses_collection, user_baskets_collection
+    global admin_activations_collection, payment_issues_collection, payment_issues_replies_collection
+    global database_connected, client
+    
     max_retries = 3
+    
     for attempt in range(max_retries):
         try:
-            print(f"🔄 Attempting to connect to\\ MongoDB (attempt {attempt + 1}/{max_retries})...")
+            print(f"🔄 Attempting to connect to MongoDB (attempt {attempt + 1}/{max_retries})...")
             
+            # ============================================================
+            # STEP 1: Establish MongoDB Connection
+            # ============================================================
             client = MongoClient(
                 MONGODB_URI,
                 serverSelectionTimeoutMS=10000,
@@ -344,46 +384,52 @@ def initialize_database():
             client.admin.command('ping')
             print("✅ Successfully connected to MongoDB")
             
-            # Initialize databases
-            db = client['Degree']
-            db_user_data = client['user_data']
-            db_diploma = client['diploma']
-            db_kmtc = client['kmtc']
-            db_certificate = client['certificate']
-            db_artisan = client['artisan']
-            db_Teachers = client['Teachers']
+            # ============================================================
+            # STEP 2: Initialize Databases
+            # ============================================================
+            db = client['Degree']                      # Degree courses database
+            db_user_data = client['user_data']         # User data database
+            db_diploma = client['diploma']             # Diploma courses database
+            db_kmtc = client['kmtc']                   # KMTC courses database
+            db_certificate = client['certificate']     # Certificate courses database
+            db_artisan = client['artisan']             # Artisan courses database
+            db_Teachers = client['Teachers']           # TTC courses database
             
-            # Initialize collections
+            print("✅ All databases initialized")
+            
+            # ============================================================
+            # STEP 3: Initialize Collections
+            # ============================================================
             collections_initialized = True
-
-            # Partial index filter used when creating partial unique indexes (ensure string-typed fields)
-            partial_filter = {
-                'email': {'$type': 'string'},
-                'index_number': {'$type': 'string'},
-                'level': {'$type': 'string'}
-            }
             
+            # 3.1 User Courses Collection
             try:
                 user_courses_collection = db_user_data['user_courses']
                 print("✅ User courses collection initialized")
             except Exception as e:
                 print(f"❌ Error initializing user_courses collection: {str(e)}")
+                user_courses_collection = None
                 collections_initialized = False
             
+            # 3.2 User Payments Collection
             try:
                 user_payments_collection = db_user_data['user_payments']
                 print("✅ User payments collection initialized")
             except Exception as e:
                 print(f"❌ Error initializing user_payments collection: {str(e)}")
+                user_payments_collection = None
                 collections_initialized = False
             
+            # 3.3 User Baskets Collection
             try:
                 user_baskets_collection = db_user_data['user_baskets']
                 print("✅ User baskets collection initialized")
             except Exception as e:
                 print(f"❌ Error initializing user_baskets collection: {str(e)}")
+                user_baskets_collection = None
                 collections_initialized = False
             
+            # 3.4 Admin Activations Collection
             try:
                 admin_activations_collection = db_user_data['admin_activations']
                 print("✅ Admin activations collection initialized")
@@ -392,208 +438,64 @@ def initialize_database():
                 admin_activations_collection = None
                 collections_initialized = False
             
-            # FIXED INDEX CREATION WITH CONFLICT RESOLUTION
+            # 3.5 Payment Issues Collection
+            try:
+                payment_issues_collection = db_user_data['payment_issues']
+                print("✅ Payment issues collection initialized")
+            except Exception as e:
+                print(f"❌ Error initializing payment_issues collection: {str(e)}")
+                payment_issues_collection = None
+                collections_initialized = False
+            
+            # 3.6 Payment Issues Replies Collection
+            try:
+                payment_issues_replies_collection = db_user_data['payment_issues_replies']
+                print("✅ Payment issues replies collection initialized")
+            except Exception as e:
+                print(f"❌ Error initializing payment_issues_replies collection: {str(e)}")
+                payment_issues_replies_collection = None
+                collections_initialized = False
+            
+            # ============================================================
+            # STEP 4: Create Indexes for All Collections
+            # ============================================================
+            
+            # Partial index filter for unique indexes
+            partial_filter = {
+                'email': {'$type': 'string'},
+                'index_number': {'$type': 'string'},
+                'level': {'$type': 'string'}
+            }
+            
+            # 4.1 User Payments Collection Indexes
             if user_payments_collection is not None:
-                try:
-                    # Get all existing indexes
-                    existing_indexes = list(user_payments_collection.list_indexes())
-                    print(f"🔍 Found {len(existing_indexes)} existing indexes")
-
-                    # Desired key pattern for the compound index
-                    desired_key = {'email': 1, 'index_number': 1, 'level': 1}
-
-                    # Drop any existing index that uses the same key pattern but has different name or options
-                    for index in existing_indexes:
-                        index_name = index.get('name', '')
-                        index_keys = index.get('key', {})
-                        index_unique = index.get('unique', False)
-                        index_partial = index.get('partialFilterExpression', None)
-                        # If an index uses the same keys but differs from our desired spec, drop it
-                        if index_keys == desired_key:
-                            needs_drop = False
-                            if index_name != 'unique_email_index_level':
-                                needs_drop = True
-                            # If uniqueness doesn't match or partial filter expression differs, drop
-                            elif not index_unique or index_partial != partial_filter:
-                                needs_drop = True
-                            if needs_drop:
-                                try:
-                                    print(f"🔄 Dropping existing index '{index_name}' because it conflicts with desired spec")
-                                    user_payments_collection.drop_index(index_name)
-                                    print(f"✅ Dropped index '{index_name}'")
-                                except Exception as drop_err:
-                                    print(f"⚠️ Could not drop index '{index_name}': {drop_err}")
-
-                    # partial_filter already defined above
-
-                    # Try to create a unique partial index for non-null/string docs
-                    try:
-                        user_payments_collection.create_index(
-                            [("email", 1), ("index_number", 1), ("level", 1)],
-                            name='unique_email_index_level',
-                            unique=True,
-                            partialFilterExpression=partial_filter
-                        )
-                        print("✅ Unique partial user_payments index created (name=unique_email_index_level)")
-                    except Exception as create_err:
-                        print(f"❌ Error creating unique partial user_payments index: {create_err}")
-                        # Fallback: try non-unique index (safe) and continue
-                        try:
-                            user_payments_collection.create_index(
-                                [("email", 1), ("index_number", 1), ("level", 1)],
-                                name='non_unique_email_index_level',
-                                unique=False
-                            )
-                            print("✅ Created non-unique user_payments index as fallback")
-                        except Exception as fallback_error:
-                            print(f"⚠️ Fallback user_payments index creation also failed: {fallback_error}")
-
-                    # Other useful indexes (create with safe handling in case index with different name exists)
-                    try:
-                        # transaction_ref index
-                        existing = [i for i in existing_indexes if i.get('key', {}) == {'transaction_ref': 1}]
-                        if existing and existing[0].get('name') != 'transaction_ref_index':
-                            try:
-                                user_payments_collection.drop_index(existing[0].get('name'))
-                            except Exception:
-                                pass
-                        user_payments_collection.create_index([("transaction_ref", 1)], name='transaction_ref_index')
-                    except Exception as ie:
-                        print(f"❌ Failed to create/ensure transaction_ref index: {str(ie)}")
-
-                    try:
-                        existing = [i for i in existing_indexes if i.get('key', {}) == {'payment_confirmed': 1}]
-                        if existing and existing[0].get('name') != 'payment_confirmed_index':
-                            try:
-                                user_payments_collection.drop_index(existing[0].get('name'))
-                            except Exception:
-                                pass
-                        user_payments_collection.create_index([("payment_confirmed", 1)], name='payment_confirmed_index')
-                    except Exception as ie:
-                        print(f"❌ Failed to create/ensure payment_confirmed index: {str(ie)}")
-
-                except Exception as e:
-                    print(f"❌ Error creating user_payments indexes: {str(e)}")
+                create_user_payments_indexes(user_payments_collection, partial_filter)
             
+            # 4.2 User Courses Collection Indexes
             if user_courses_collection is not None:
-                try:
-                    existing_indexes = list(user_courses_collection.list_indexes())
-                    desired_key = {'email': 1, 'index_number': 1, 'level': 1}
-
-                    # Drop any existing index that uses the same key pattern but has different name or options
-                    for index in existing_indexes:
-                        index_name = index.get('name', '')
-                        index_keys = index.get('key', {})
-                        index_unique = index.get('unique', False)
-                        index_partial = index.get('partialFilterExpression', None)
-                        if index_keys == desired_key:
-                            needs_drop = False
-                            if index_name != 'unique_courses_email_index_level':
-                                needs_drop = True
-                            elif not index_unique or index_partial != partial_filter:
-                                needs_drop = True
-                            if needs_drop:
-                                try:
-                                    print(f"🔄 Dropping existing courses index '{index_name}' because it conflicts with desired spec")
-                                    user_courses_collection.drop_index(index_name)
-                                    print(f"✅ Dropped courses index '{index_name}'")
-                                except Exception as drop_err:
-                                    print(f"⚠️ Could not drop courses index '{index_name}': {drop_err}")
-
-                    partial_filter = {
-                        'email': {'$type': 'string'},
-                        'index_number': {'$type': 'string'},
-                        'level': {'$type': 'string'}
-                    }
-
-                    try:
-                        user_courses_collection.create_index(
-                            [("email", 1), ("index_number", 1), ("level", 1)],
-                            name='unique_courses_email_index_level',
-                            unique=True,
-                            partialFilterExpression=partial_filter
-                        )
-                        print("✅ Unique partial user_courses index created (name=unique_courses_email_index_level)")
-                    except Exception as create_err:
-                        print(f"❌ Error creating unique partial user_courses index: {create_err}")
-                        try:
-                            user_courses_collection.create_index(
-                                [("email", 1), ("index_number", 1), ("level", 1)],
-                                name='non_unique_courses_email_index_level',
-                                unique=False
-                            )
-                            print("✅ Created non-unique courses index as fallback")
-                        except Exception as fallback_error:
-                            print(f"⚠️ Fallback courses index creation failed: {fallback_error}")
-
-                except Exception as e:
-                    print(f"❌ Error creating user_courses indexes: {str(e)}")
+                create_user_courses_indexes(user_courses_collection, partial_filter)
             
-            # Other index creations remain the same...
+            # 4.3 User Baskets Collection Indexes
             if user_baskets_collection is not None:
-                try:
-                    existing_indexes = list(user_baskets_collection.list_indexes())
-                    # Ensure index for index_number exists; drop conflicting if necessary
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'index_number': 1}]
-                    if existing and existing[0].get('name') != 'basket_index_number':
-                        try:
-                            user_baskets_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    user_baskets_collection.create_index([("index_number", 1)], name='basket_index_number')
-
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'email': 1}]
-                    if existing and existing[0].get('name') != 'basket_email':
-                        try:
-                            user_baskets_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    user_baskets_collection.create_index([("email", 1)], name='basket_email')
-
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'created_at': 1}]
-                    if existing and existing[0].get('name') != 'basket_created_at':
-                        try:
-                            user_baskets_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    user_baskets_collection.create_index([("created_at", 1)], name='basket_created_at')
-                    print("✅ User baskets indexes created")
-                except Exception as e:
-                    print(f"❌ Error creating user_baskets indexes: {str(e)}")
+                create_user_baskets_indexes(user_baskets_collection)
             
+            # 4.4 Admin Activations Collection Indexes
             if admin_activations_collection is not None:
-                try:
-                    existing_indexes = list(admin_activations_collection.list_indexes())
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'index_number': 1}]
-                    if existing and existing[0].get('name') != 'activation_index_number':
-                        try:
-                            admin_activations_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    admin_activations_collection.create_index([("index_number", 1)], name='activation_index_number')
-
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'payment_receipt': 1}]
-                    if existing and existing[0].get('name') != 'activation_payment_receipt':
-                        try:
-                            admin_activations_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    admin_activations_collection.create_index([("payment_receipt", 1)], name='activation_payment_receipt')
-
-                    existing = [i for i in existing_indexes if i.get('key', {}) == {'is_active': 1}]
-                    if existing and existing[0].get('name') != 'activation_is_active':
-                        try:
-                            admin_activations_collection.drop_index(existing[0].get('name'))
-                        except Exception:
-                            pass
-                    admin_activations_collection.create_index([("is_active", 1)], name='activation_is_active')
-                    print("✅ Admin activations indexes created")
-                except Exception as e:
-                    print(f"❌ Error creating admin_activations indexes: {str(e)}")
-            else:
-                print("⚠️ Admin activations collection not available for indexing")
+                create_admin_activations_indexes(admin_activations_collection)
             
+            # 4.5 Payment Issues Collection Indexes
+            if payment_issues_collection is not None:
+                create_payment_issues_indexes(payment_issues_collection)
+            
+            # 4.6 Payment Issues Replies Collection Indexes
+            if payment_issues_replies_collection is not None:
+                create_payment_issues_replies_indexes(payment_issues_replies_collection)
+            
+            # ============================================================
+            # STEP 5: Final Status
+            # ============================================================
             database_connected = collections_initialized
+            
             if collections_initialized:
                 print("🎉 All database collections initialized successfully!")
             else:
@@ -611,7 +513,312 @@ def initialize_database():
                 database_connected = False
                 print("❌ Failed to connect to MongoDB after multiple attempts")
                 return False
-database_connected = initialize_database()            
+
+
+# ============================================================
+# HELPER FUNCTIONS FOR INDEX CREATION
+# ============================================================
+
+def create_user_payments_indexes(collection, partial_filter):
+    """Create indexes for user_payments collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        print(f"🔍 Found {len(existing_indexes)} existing indexes in user_payments")
+
+        # Desired key pattern for the compound index
+        desired_key = {'email': 1, 'index_number': 1, 'level': 1}
+
+        # Drop conflicting indexes
+        for index in existing_indexes:
+            index_name = index.get('name', '')
+            index_keys = index.get('key', {})
+            index_unique = index.get('unique', False)
+            index_partial = index.get('partialFilterExpression', None)
+            
+            if index_keys == desired_key:
+                needs_drop = False
+                if index_name != 'unique_email_index_level':
+                    needs_drop = True
+                elif not index_unique or index_partial != partial_filter:
+                    needs_drop = True
+                
+                if needs_drop:
+                    try:
+                        print(f"🔄 Dropping existing index '{index_name}' from user_payments")
+                        collection.drop_index(index_name)
+                        print(f"✅ Dropped index '{index_name}'")
+                    except Exception as drop_err:
+                        print(f"⚠️ Could not drop index '{index_name}': {drop_err}")
+
+        # Create unique partial index
+        try:
+            collection.create_index(
+                [("email", 1), ("index_number", 1), ("level", 1)],
+                name='unique_email_index_level',
+                unique=True,
+                partialFilterExpression=partial_filter
+            )
+            print("✅ Unique partial user_payments index created")
+        except Exception as create_err:
+            print(f"❌ Error creating unique user_payments index: {create_err}")
+            try:
+                collection.create_index(
+                    [("email", 1), ("index_number", 1), ("level", 1)],
+                    name='non_unique_email_index_level',
+                    unique=False
+                )
+                print("✅ Created non-unique user_payments index as fallback")
+            except Exception as fallback_error:
+                print(f"⚠️ Fallback user_payments index creation failed: {fallback_error}")
+
+        # Create transaction_ref index
+        try:
+            existing = [i for i in existing_indexes if i.get('key', {}) == {'transaction_ref': 1}]
+            if existing and existing[0].get('name') != 'transaction_ref_index':
+                try:
+                    collection.drop_index(existing[0].get('name'))
+                except Exception:
+                    pass
+            collection.create_index([("transaction_ref", 1)], name='transaction_ref_index')
+            print("✅ transaction_ref index created")
+        except Exception as e:
+            print(f"❌ Failed to create transaction_ref index: {str(e)}")
+
+        # Create payment_confirmed index
+        try:
+            existing = [i for i in existing_indexes if i.get('key', {}) == {'payment_confirmed': 1}]
+            if existing and existing[0].get('name') != 'payment_confirmed_index':
+                try:
+                    collection.drop_index(existing[0].get('name'))
+                except Exception:
+                    pass
+            collection.create_index([("payment_confirmed", 1)], name='payment_confirmed_index')
+            print("✅ payment_confirmed index created")
+        except Exception as e:
+            print(f"❌ Failed to create payment_confirmed index: {str(e)}")
+
+    except Exception as e:
+        print(f"❌ Error creating user_payments indexes: {str(e)}")
+
+
+def create_user_courses_indexes(collection, partial_filter):
+    """Create indexes for user_courses collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        desired_key = {'email': 1, 'index_number': 1, 'level': 1}
+
+        # Drop conflicting indexes
+        for index in existing_indexes:
+            index_name = index.get('name', '')
+            index_keys = index.get('key', {})
+            index_unique = index.get('unique', False)
+            index_partial = index.get('partialFilterExpression', None)
+            
+            if index_keys == desired_key:
+                needs_drop = False
+                if index_name != 'unique_courses_email_index_level':
+                    needs_drop = True
+                elif not index_unique or index_partial != partial_filter:
+                    needs_drop = True
+                
+                if needs_drop:
+                    try:
+                        print(f"🔄 Dropping existing courses index '{index_name}'")
+                        collection.drop_index(index_name)
+                        print(f"✅ Dropped courses index '{index_name}'")
+                    except Exception as drop_err:
+                        print(f"⚠️ Could not drop courses index '{index_name}': {drop_err}")
+
+        # Create unique partial index
+        try:
+            collection.create_index(
+                [("email", 1), ("index_number", 1), ("level", 1)],
+                name='unique_courses_email_index_level',
+                unique=True,
+                partialFilterExpression=partial_filter
+            )
+            print("✅ Unique partial user_courses index created")
+        except Exception as create_err:
+            print(f"❌ Error creating unique user_courses index: {create_err}")
+            try:
+                collection.create_index(
+                    [("email", 1), ("index_number", 1), ("level", 1)],
+                    name='non_unique_courses_email_index_level',
+                    unique=False
+                )
+                print("✅ Created non-unique courses index as fallback")
+            except Exception as fallback_error:
+                print(f"⚠️ Fallback courses index creation failed: {fallback_error}")
+
+    except Exception as e:
+        print(f"❌ Error creating user_courses indexes: {str(e)}")
+
+
+def create_user_baskets_indexes(collection):
+    """Create indexes for user_baskets collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        
+        # Index for index_number
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'index_number': 1}]
+        if existing and existing[0].get('name') != 'basket_index_number':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("index_number", 1)], name='basket_index_number')
+        
+        # Index for email
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'email': 1}]
+        if existing and existing[0].get('name') != 'basket_email':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("email", 1)], name='basket_email')
+        
+        # Index for created_at
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'created_at': 1}]
+        if existing and existing[0].get('name') != 'basket_created_at':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("created_at", 1)], name='basket_created_at')
+        
+        print("✅ User baskets indexes created")
+    except Exception as e:
+        print(f"❌ Error creating user_baskets indexes: {str(e)}")
+
+
+def create_admin_activations_indexes(collection):
+    """Create indexes for admin_activations collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        
+        # Index for index_number
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'index_number': 1}]
+        if existing and existing[0].get('name') != 'activation_index_number':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("index_number", 1)], name='activation_index_number')
+        
+        # Index for payment_receipt
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'payment_receipt': 1}]
+        if existing and existing[0].get('name') != 'activation_payment_receipt':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("payment_receipt", 1)], name='activation_payment_receipt')
+        
+        # Index for is_active
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'is_active': 1}]
+        if existing and existing[0].get('name') != 'activation_is_active':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("is_active", 1)], name='activation_is_active')
+        
+        # Index for is_used
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'is_used': 1}]
+        if existing and existing[0].get('name') != 'activation_is_used':
+            try:
+                collection.drop_index(existing[0].get('name'))
+            except Exception:
+                pass
+        collection.create_index([("is_used", 1)], name='activation_is_used')
+        
+        print("✅ Admin activations indexes created")
+    except Exception as e:
+        print(f"❌ Error creating admin_activations indexes: {str(e)}")
+
+
+def create_payment_issues_indexes(collection):
+    """Create indexes for payment_issues collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        
+        # Index for status
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'status': 1}]
+        if not existing:
+            collection.create_index([("status", 1)], name='issues_status_index')
+            print("✅ issues_status_index created")
+        
+        # Index for created_at (descending for latest first)
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'created_at': -1}]
+        if not existing:
+            collection.create_index([("created_at", -1)], name='issues_created_at_index')
+            print("✅ issues_created_at_index created")
+        
+        # Index for index_number
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'index_number': 1}]
+        if not existing:
+            collection.create_index([("index_number", 1)], name='issues_index_number_index')
+            print("✅ issues_index_number_index created")
+        
+        # Compound index for filtering by status and date
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'status': 1, 'created_at': -1}]
+        if not existing:
+            collection.create_index([("status", 1), ("created_at", -1)], name='issues_status_date_index')
+            print("✅ issues_status_date_index created")
+        
+        print("✅ Payment issues indexes created")
+    except Exception as e:
+        print(f"❌ Error creating payment issues indexes: {str(e)}")
+
+
+def create_payment_issues_replies_indexes(collection):
+    """Create indexes for payment_issues_replies collection"""
+    try:
+        existing_indexes = list(collection.list_indexes())
+        
+        # Index for issue_id
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'issue_id': 1}]
+        if not existing:
+            collection.create_index([("issue_id", 1)], name='replies_issue_id_index')
+            print("✅ replies_issue_id_index created")
+        
+        # Index for created_at
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'created_at': 1}]
+        if not existing:
+            collection.create_index([("created_at", 1)], name='replies_created_at_index')
+            print("✅ replies_created_at_index created")
+        
+        # Compound index for issue_id and created_at
+        existing = [i for i in existing_indexes if i.get('key', {}) == {'issue_id': 1, 'created_at': 1}]
+        if not existing:
+            collection.create_index([("issue_id", 1), ("created_at", 1)], name='replies_issue_date_index')
+            print("✅ replies_issue_date_index created")
+        
+        print("✅ Payment issues replies indexes created")
+    except Exception as e:
+        print(f"❌ Error creating payment issues replies indexes: {str(e)}")
+
+
+# ============================================================
+# INITIALIZE DATABASE
+# ============================================================
+
+# Call the initialization function
+database_connected = initialize_database()
+
+# Log final status
+if database_connected:
+    print("🚀 Database system ready!")
+    print(f"📊 Collections available:")
+    print(f"   - user_courses: {user_courses_collection is not None}")
+    print(f"   - user_payments: {user_payments_collection is not None}")
+    print(f"   - user_baskets: {user_baskets_collection is not None}")
+    print(f"   - admin_activations: {admin_activations_collection is not None}")
+    print(f"   - payment_issues: {payment_issues_collection is not None}")
+    print(f"   - payment_issues_replies: {payment_issues_replies_collection is not None}")
+else:
+    print("⚠️ Database system running in limited mode (some features unavailable)")
+ 
 
 course_processing_lock = threading.Lock()
 course_processing_cache = {}  
@@ -952,7 +1159,276 @@ def check_artisan_course_qualification(course, user_grades, user_mean_grade):
     
     # Default to True for artisan courses (most accessible)
     return True
+import os
+from werkzeug.utils import secure_filename
+from datetime import datetime
 
+# Configure upload folder
+UPLOAD_FOLDER = 'static/uploads/payment_issues'
+ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'heic'}
+
+# Create upload folder if it doesn't exist
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+def allowed_file(filename):
+    return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+@app.route('/payment-issue')
+def payment_issue_page():
+    """Page for users to report payment issues"""
+    return render_template('payment_issue.html')
+
+@app.route('/submit-payment-issue', methods=['POST'])
+def submit_payment_issue():
+    """Handle payment issue submission"""
+    try:
+        email = request.form.get('email', '').strip().lower()
+        index_number = request.form.get('index_number', '').strip()
+        mpesa_receipt = request.form.get('mpesa_receipt', '').strip().upper()
+        category = request.form.get('category', '').strip().lower()
+        notes = request.form.get('notes', '').strip()
+        
+        # Validate required fields
+        if not all([email, index_number, mpesa_receipt, category]):
+            flash("All required fields must be filled", "error")
+            return redirect(url_for('payment_issue_page'))
+        
+        # Validate index number format
+        if not re.match(r'^\d{11}/\d{4}$', index_number):
+            flash("Invalid index number format", "error")
+            return redirect(url_for('payment_issue_page'))
+        
+        # Validate category
+        valid_categories = ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc']
+        if category not in valid_categories:
+            flash("Invalid course category", "error")
+            return redirect(url_for('payment_issue_page'))
+        
+        # Handle screenshot upload
+        screenshot_filename = None
+        if 'screenshot' in request.files:
+            file = request.files['screenshot']
+            if file and file.filename and allowed_file(file.filename):
+                # Create unique filename
+                timestamp = datetime.now().strftime('%Y%m%d_%H%M%S')
+                safe_email = re.sub(r'[^a-zA-Z0-9]', '_', email)
+                safe_receipt = re.sub(r'[^a-zA-Z0-9]', '', mpesa_receipt)
+                filename = f"{timestamp}_{safe_email}_{safe_receipt}.{file.filename.rsplit('.', 1)[1].lower()}"
+                filename = secure_filename(filename)
+                filepath = os.path.join(UPLOAD_FOLDER, filename)
+                file.save(filepath)
+                screenshot_filename = f"/static/uploads/payment_issues/{filename}"
+                print(f"✅ Screenshot saved: {screenshot_filename}")
+            else:
+                flash("Please upload a valid screenshot image", "error")
+                return redirect(url_for('payment_issue_page'))
+        else:
+            flash("Screenshot is required", "error")
+            return redirect(url_for('payment_issue_page'))
+        
+        # Create payment issue record
+        issue_record = {
+            'email': email,
+            'index_number': index_number,
+            'mpesa_receipt': mpesa_receipt,
+            'category': category,
+            'notes': notes,
+            'screenshot_path': screenshot_filename,
+            'status': 'pending',  # pending, approved, rejected
+            'created_at': datetime.now(),
+            'updated_at': datetime.now(),
+            'is_active': True,
+            'admin_notes': None,
+            'resolved_at': None,
+            'resolved_by': None
+        }
+        
+        # Save to database
+        if database_connected and payment_issues_collection is not None:
+            result = payment_issues_collection.insert_one(issue_record)
+            if result.inserted_id:
+                print(f"✅ Payment issue recorded with ID: {result.inserted_id}")
+                flash("Your payment issue has been submitted successfully! Our team will review it within 24-48 hours.", "success")
+            else:
+                flash("Failed to submit payment issue. Please try again.", "error")
+        else:
+            # Fallback - store in session
+            session_key = f'payment_issue_{int(datetime.now().timestamp())}'
+            session[session_key] = issue_record
+            flash("Your issue has been recorded. Our team will review it soon.", "success")
+        
+        return redirect(url_for('index'))
+        
+    except Exception as e:
+        print(f"❌ Error submitting payment issue: {str(e)}")
+        import traceback
+        traceback.print_exc()
+        flash("An error occurred. Please try again or contact support.", "error")
+        return redirect(url_for('payment_issue_page'))
+    
+@app.route('/admin/payment-issues')
+def admin_payment_issues():
+    """Admin page to view and manage payment issues"""
+    if not session.get('admin_logged_in'):
+        flash("Please login as administrator", "error")
+        return redirect(url_for('admin_login'))
+    
+    try:
+        issues = []
+        stats = {
+            'pending': 0,
+            'approved': 0,
+            'rejected': 0,
+            'total': 0
+        }
+        
+        if database_connected and payment_issues_collection is not None:
+            # Get filter from query params
+            status_filter = request.args.get('status', 'all')
+            
+            # Build query
+            query = {}
+            if status_filter != 'all':
+                query['status'] = status_filter
+            
+            # Get issues sorted by created_at (newest first)
+            issues = list(payment_issues_collection.find(query).sort('created_at', -1))
+            
+            # Calculate stats
+            stats['pending'] = payment_issues_collection.count_documents({'status': 'pending'})
+            stats['approved'] = payment_issues_collection.count_documents({'status': 'approved'})
+            stats['rejected'] = payment_issues_collection.count_documents({'status': 'rejected'})
+            stats['total'] = payment_issues_collection.count_documents({})
+            
+            # Convert ObjectId to string for display
+            for issue in issues:
+                issue['_id'] = str(issue['_id'])
+        
+        return render_template('admin_payment_issues.html', 
+                             issues=issues, 
+                             stats=stats,
+                             current_filter=status_filter)
+        
+    except Exception as e:
+        print(f"❌ Error loading payment issues: {str(e)}")
+        flash("Error loading payment issues", "error")
+@app.route('/admin/process-payment-issue/<issue_id>', methods=['POST'])
+def process_payment_issue(issue_id):
+    """Process a payment issue - approve or reject"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+    
+    try:
+        action = request.form.get('action')
+        admin_notes = request.form.get('admin_notes', '')
+        
+        if action not in ['approve', 'reject']:
+            return jsonify({'success': False, 'error': 'Invalid action'}), 400
+        
+        if database_connected and payment_issues_collection is not None:
+            from bson import ObjectId
+            
+            issue = payment_issues_collection.find_one({'_id': ObjectId(issue_id)})
+            
+            if not issue:
+                return jsonify({'success': False, 'error': 'Issue not found'}), 404
+            
+            if action == 'approve':
+                # Update issue status
+                payment_issues_collection.update_one(
+                    {'_id': ObjectId(issue_id)},
+                    {'$set': {
+                        'status': 'approved',
+                        'admin_notes': admin_notes,
+                        'resolved_at': datetime.now(),
+                        'resolved_by': session.get('admin_username', 'admin'),
+                        'updated_at': datetime.now()
+                    }}
+                )
+                
+                # Create manual activation for the user
+                email = issue.get('email')
+                index_number = issue.get('index_number')
+                mpesa_receipt = issue.get('mpesa_receipt')
+                category = issue.get('category')
+                
+                # Create activation for the specific category only
+                create_manual_activation_for_category(email, index_number, mpesa_receipt, category)
+                
+                # Send email notification (optional - implement if you have email service)
+                # send_activation_email(email, index_number, mpesa_receipt, category)
+                
+                flash(f"Payment issue approved. User {email} activated for {category}.", "success")
+                
+            else:  # reject
+                payment_issues_collection.update_one(
+                    {'_id': ObjectId(issue_id)},
+                    {'$set': {
+                        'status': 'rejected',
+                        'admin_notes': admin_notes,
+                        'resolved_at': datetime.now(),
+                        'resolved_by': session.get('admin_username', 'admin'),
+                        'updated_at': datetime.now()
+                    }}
+                )
+                flash(f"Payment issue rejected for {issue.get('email')}", "warning")
+        
+        return redirect(url_for('admin_payment_issues'))
+        
+    except Exception as e:
+        print(f"❌ Error processing payment issue: {str(e)}")
+        flash("Error processing payment issue", "error")
+        return redirect(url_for('admin_payment_issues'))
+
+def create_manual_activation_for_category(email, index_number, payment_receipt, category):
+    """Create manual activation for a specific category"""
+    
+    activation_record = {
+        'email': email,
+        'index_number': index_number,
+        'payment_receipt': payment_receipt,
+        'activation_type': 'payment_recovery',
+        'activated_by': 'admin_system',
+        'activated_at': datetime.now(),
+        'is_active': True,
+        'is_used': False,
+        'used_for_flow': None,
+        'used_at': None,
+        'status': 'active',
+        'allowed_category': category,  # Specific category only
+        'created_at': datetime.now()
+    }
+    
+    if database_connected and admin_activations_collection is not None:
+        try:
+            # Check if activation already exists
+            existing = admin_activations_collection.find_one({
+                'index_number': index_number,
+                'allowed_category': category
+            })
+            
+            if existing:
+                # Reactivate existing
+                admin_activations_collection.update_one(
+                    {'_id': existing['_id']},
+                    {'$set': {
+                        'is_active': True,
+                        'is_used': False,
+                        'status': 'active',
+                        'activated_at': datetime.now()
+                    }}
+                )
+            else:
+                admin_activations_collection.insert_one(activation_record)
+            
+            print(f"✅ Manual activation created for {email} for {category}")
+            return True
+            
+        except Exception as e:
+            print(f"❌ Error creating manual activation: {str(e)}")
+            return False
+    
+    return False
 def check_course_qualification(course, user_grades, user_cluster_points):
     """Check if user qualifies for a specific course based on subjects and cluster points"""
     requirements = course.get('minimum_subject_requirements', {})
@@ -3025,76 +3501,8 @@ def is_quality_response(response):
         return True
     
     return True  # Default to true if not obviously bad
-from serpapi import Client
-import json
 
-def search_kuccps_info(query):
-    """Search for KUCCPS-related information with targeted sources"""
-    try:
-        # Try different import approaches
-        try:
-            from serpapi import GoogleSearch
-            use_old_style = True
-        except ImportError:
-            try:
-                from serpapi import Client
-                use_old_style = False
-            except ImportError:
-                print("⚠️ SERPAPI not available")
-                return None
-        
-        SERPAPI_KEY = os.getenv('SERPAPI_KEY')
-        if not SERPAPI_KEY:
-            print("⚠️ SERPAPI key not configured")
-            return None
-            
-        print(f"🔍 Searching for: '{query}'")
-        
-        # Target specific Kenyan education sites for better results
-        site_filters = [
-            "site:kuccps.ac.ke",
-            "site:kmtc.ac.ke", 
-            "site:education.go.ke",
-            "site:universities.or.ke",
-            "KUCCPS Kenya",
-            "KMTC admission"
-        ]
-        
-        # Construct search query with filters
-        search_query = f"{query} {' OR '.join(site_filters[:3])}"
-        
-        params = {
-            "q": search_query,
-            "api_key": SERPAPI_KEY,
-            "num": 5,  # Get top 5 results
-            "gl": "ke",  # Geolocation Kenya
-            "hl": "en",  # Language English
-            "google_domain": "google.co.ke"  # Use Kenya Google
-        }
-        
-        # Use the appropriate client based on what's available
-        if use_old_style:
-            search = GoogleSearch(params)
-            results = search.get_dict()
-        else:
-            client = Client()
-            results = client.search(params)
-        
-        if "organic_results" in results:
-            organic_results = results["organic_results"]
-            
-            if organic_results:
-                return format_search_results(organic_results, query)
-            else:
-                print("⚠️ No search results found")
-                return None
-        else:
-            print(f"⚠️ Unexpected response format: {results.keys()}")
-            return None
-            
-    except Exception as e:
-        print(f"❌ Error searching: {str(e)}")
-        return None
+
 def format_search_results(results, query):
     """Format search results into a helpful, natural response"""
     
@@ -4100,128 +4508,128 @@ def get_user_payment(email, index_number, level):
 # --- Session Management Functions ---
 
 
-def check_manual_activation(email, index_number, flow=None):
-    """Check if user has manual activation from admin and mark as expired after use"""
+def check_manual_activation(email, index_number, flow=None, mark_used=False):
+    """
+    Check if user has manual activation from admin - ONE TIME USE TOTAL
+    Returns activation data if found, None otherwise
+    If mark_used=True, marks the activation as used (expires completely)
+    """
     print(f"🔍 Checking manual activation for: {email}, {index_number}, flow: {flow}")
     
     # First check session for manual activations
     session_key = f'manual_activation_{index_number}'
-    if session.get(session_key):
+    session_activation = session.get(session_key)
+    
+    if session_activation and isinstance(session_activation, dict):
+        # Check if this activation has already been used (ANY flow)
+        if session_activation.get('is_used', False):
+            print(f"⚠️ Manual activation already used for: {session_activation.get('used_for_flow', 'unknown')}")
+            return None
+        
         print(f"✅ Manual activation found in session for {index_number}")
         
-        # If flow is specified and we're using the activation, mark it as used
-        if flow and database_connected and admin_activations_collection is not None:
-            try:
-                # Mark as expired in database
-                result = admin_activations_collection.update_one(
-                    {
-                        'index_number': index_number,
-                        'is_active': True
-                    },
-                    {
-                        '$set': {
-                            'is_active': False,
-                            'used_for_flow': flow,
-                            'used_at': datetime.now(),
-                            'status': 'expired'
-                        }
-                    }
-                )
-                if result.modified_count > 0:
-                    print(f"✅ Manual activation marked as expired for {flow}")
-                    # Also remove from session to prevent reuse
-                    session.pop(session_key, None)
-            except Exception as e:
-                print(f"❌ Error expiring manual activation: {str(e)}")
+        if mark_used and flow:
+            # Mark activation as COMPLETELY USED (expires)
+            session_activation['is_used'] = True
+            session_activation['used_for_flow'] = flow
+            session_activation['used_at'] = datetime.now().isoformat()
+            session_activation['is_active'] = False
+            session[session_key] = session_activation
+            session.modified = True
+            print(f"📝 Marked activation as EXPIRED for {flow}")
         
-        return True
-    
-    # Also check by email in session
-    for key in session.keys():
-        if key.startswith('manual_activation_'):
-            activation_data = session.get(key)
-            if (isinstance(activation_data, dict) and 
-                (activation_data.get('email') == email or activation_data.get('index_number') == index_number)):
-                print(f"✅ Manual activation found in session by email/index match")
-                
-                # Mark as used if flow is specified
-                if flow and database_connected and admin_activations_collection is not None:
-                    try:
-                        result = admin_activations_collection.update_one(
-                            {
-                                '$or': [
-                                    {'email': email},
-                                    {'index_number': index_number}
-                                ],
-                                'is_active': True
-                            },
-                            {
-                                '$set': {
-                                    'is_active': False,
-                                    'used_for_flow': flow,
-                                    'used_at': datetime.now(),
-                                    'status': 'expired'
-                                }
-                            }
-                        )
-                        if result.modified_count > 0:
-                            print(f"✅ Manual activation marked as expired for {flow}")
-                            session.pop(key, None)
-                    except Exception as e:
-                        print(f"❌ Error expiring manual activation: {str(e)}")
-                
-                return True
+        return session_activation
     
     if not database_connected:
         print("ℹ️ Database not connected, only checking session")
-        return False
+        return None
     
     try:
-        # Check database for active manual activation
+        # Check database for active manual activation (not used yet)
         activation = admin_activations_collection.find_one({
             '$or': [
                 {'email': email},
                 {'index_number': index_number}
             ],
-            'is_active': True
+            'is_active': True,
+            'is_used': False  # Only find unused activations
         })
         
         if activation:
+            # Convert to serializable dict - remove ObjectId
+            serializable_activation = {
+                'email': activation.get('email'),
+                'index_number': activation.get('index_number'),
+                'payment_receipt': activation.get('payment_receipt'),
+                'activation_type': activation.get('activation_type'),
+                'activated_by': activation.get('activated_by'),
+                'activated_at': activation.get('activated_at'),
+                'is_active': activation.get('is_active', False),
+                'is_used': activation.get('is_used', False),
+                'used_for_flow': activation.get('used_for_flow'),
+                'used_at': activation.get('used_at'),
+                'status': activation.get('status', 'active')
+            }
+            
             print(f"✅ Manual activation found in database for {email}/{index_number}")
             
-            # If flow is specified, mark as expired immediately
-            if flow:
-                result = admin_activations_collection.update_one(
+            if mark_used and flow:
+                # Mark activation as COMPLETELY USED (expires)
+                admin_activations_collection.update_one(
                     {'_id': activation['_id']},
-                    {
-                        '$set': {
-                            'is_active': False,
-                            'used_for_flow': flow,
-                            'used_at': datetime.now(),
-                            'status': 'expired'
-                        }
-                    }
+                    {'$set': {
+                        'is_used': True,
+                        'used_for_flow': flow,
+                        'used_at': datetime.now(),
+                        'is_active': False,  # Deactivate completely
+                        'status': 'used'
+                    }}
                 )
-                if result.modified_count > 0:
-                    print(f"✅ Manual activation marked as expired for {flow}")
-            else:
-                # Store in session for faster future access (only if not expiring immediately)
-                session[session_key] = {
-                    'email': activation.get('email'),
-                    'index_number': activation.get('index_number'),
-                    'payment_receipt': activation.get('payment_receipt'),
-                    'activated_at': activation.get('activated_at')
-                }
+                print(f"📝 Marked activation as EXPIRED for {flow}")
+                
+                # Update serializable activation
+                serializable_activation['is_used'] = True
+                serializable_activation['used_for_flow'] = flow
+                serializable_activation['used_at'] = datetime.now()
+                serializable_activation['is_active'] = False
+                serializable_activation['status'] = 'used'
+                
+                # Update session
+                session[session_key] = serializable_activation
             
-            return True
+            return serializable_activation
         else:
-            print(f"❌ No manual activation found for {email}/{index_number}")
-            return False
+            print(f"❌ No unused manual activation found for {email}/{index_number}")
+            return None
             
     except Exception as e:
         print(f"❌ Error checking manual activation in database: {str(e)}")
+        return None
+
+def has_unused_manual_activation(email, index_number):
+    """Check if user has ANY unused manual activation (regardless of category)"""
+    if not database_connected:
         return False
     
+    try:
+        activation = admin_activations_collection.find_one({
+            '$or': [
+                {'email': email},
+                {'index_number': index_number}
+            ],
+            'is_active': True,
+            'is_used': False
+        })
+        return activation is not None
+    except Exception as e:
+        print(f"❌ Error checking unused activation: {str(e)}")
+        return False
+
+
+def has_manual_activation_for_flow(email, index_number, flow):
+    """Check if user has an unused manual activation for a specific flow"""
+    activation = check_manual_activation(email, index_number, flow, mark_used=False)
+    return activation is not None
 @app.route('/api/paystack/banks')
 def get_paystack_banks_api():
     """API endpoint to get list of Kenyan banks"""
@@ -4255,36 +4663,102 @@ def verify_paystack_webhook_signature(payload, signature):
     ).hexdigest()
     
     return hmac.compare_digest(computed_signature, signature)
-def create_manual_activation_payment(email, index_number, flow, payment_receipt):
-    """Create a payment record for manual activations so users can verify later"""
+def create_admin_activation(email, index_number, payment_receipt, activation_type='manual'):
+    """Create a new admin activation - ONE TIME USE TOTAL"""
+    
+    activation_record = {
+        'email': email,
+        'index_number': index_number,
+        'payment_receipt': payment_receipt,
+        'activation_type': activation_type,
+        'activated_by': session.get('admin_username', 'admin'),
+        'activated_at': datetime.now(),
+        'is_active': True,
+        'is_used': False,  # Track if activation has been used
+        'used_for_flow': None,  # Which flow was used
+        'used_at': None,
+        'status': 'active',
+        'created_at': datetime.now()
+    }
+    
+    if database_connected and admin_activations_collection is not None:
+        try:
+            # Check if activation already exists
+            existing = admin_activations_collection.find_one({
+                'index_number': index_number
+            })
+            
+            if existing:
+                # Update existing activation - reset to unused
+                result = admin_activations_collection.update_one(
+                    {'index_number': index_number},
+                    {'$set': {
+                        'is_active': True,
+                        'is_used': False,
+                        'used_for_flow': None,
+                        'used_at': None,
+                        'activated_at': datetime.now(),
+                        'activated_by': session.get('admin_username', 'admin'),
+                        'payment_receipt': payment_receipt,
+                        'email': email,
+                        'activation_type': activation_type,
+                        'status': 'active'
+                    }}
+                )
+                print(f"✅ Updated existing activation for {index_number}")
+                return result.modified_count > 0
+            else:
+                result = admin_activations_collection.insert_one(activation_record)
+                print(f"✅ Created new activation for {index_number}")
+                return result.inserted_id is not None
+                
+        except Exception as e:
+            print(f"❌ Error creating activation: {str(e)}")
+            return False
+    
+    return False
+def create_manual_activation_payment(email, index_number, flow, payment_receipt, grade_data=None):
+    """Create a payment record for manual activations with M-PESA receipt"""
     print(f"💰 Creating payment record for manual activation: {email}, {index_number}, {flow}")
+    print(f"💰 M-PESA Receipt: {payment_receipt}")
     
     payment_record = {
         'email': email,
         'index_number': index_number,
         'level': flow,
-        'transaction_ref': f"MANUAL_{payment_receipt}",
-        'payment_receipt': payment_receipt,  # Changed from mpesa_receipt
+        'transaction_ref': payment_receipt,  # Use M-PESA receipt as reference
+        'payment_receipt': payment_receipt,
+        'mpesa_receipt': payment_receipt,  # Store original M-PESA receipt
         'payment_amount': 0,  # Manual activations are free
         'payment_confirmed': True,
         'payment_method': 'manual_activation',
         'activated_by': 'admin',
+        'grade_data': grade_data,  # Store grade data for course generation
         'created_at': datetime.now(),
-        'payment_date': datetime.now()
+        'payment_date': datetime.now(),
+        'manual_activation': True
     }
     
     if database_connected:
         try:
-            result = user_payments_collection.update_one(
-                {
-                    'email': email,
-                    'index_number': index_number,
-                    'level': flow
-                },
-                {'$set': payment_record},
-                upsert=True
-            )
-            print(f"✅ Manual activation payment record saved for {flow}")
+            # Check if payment record already exists
+            existing = user_payments_collection.find_one({
+                '$or': [
+                    {'email': email, 'level': flow},
+                    {'index_number': index_number, 'level': flow}
+                ]
+            })
+            
+            if existing:
+                result = user_payments_collection.update_one(
+                    {'_id': existing['_id']},
+                    {'$set': payment_record}
+                )
+                print(f"✅ Updated existing payment record for {flow}")
+            else:
+                result = user_payments_collection.insert_one(payment_record)
+                print(f"✅ New payment record created for {flow} with id: {result.inserted_id}")
+            
             return True
         except Exception as e:
             print(f"❌ Error saving manual activation payment: {str(e)}")
@@ -4311,29 +4785,32 @@ class Config:
 app.config.from_object(Config)  
 
 def has_user_paid_for_category(email, index_number, category):
-    """Check if user has already paid for a specific category - STRICTER VERSION"""
-    # 🔥 NEW: Check manual activation first (without marking as used)
-    manual_active = False
+    """Check if user has already paid for a specific category"""
+    
+    # First check if user has an UNUSED manual activation
     if database_connected and admin_activations_collection is not None:
         try:
-            manual_activation = admin_activations_collection.find_one({
+            # Check for unused activation
+            activation = admin_activations_collection.find_one({
                 '$or': [
                     {'email': email},
                     {'index_number': index_number}
                 ],
-                'is_active': True
+                'is_active': True,
+                'is_used': False
             })
-            manual_active = manual_activation is not None
+            
+            if activation:
+                # Activation exists but is unused - don't treat as paid yet
+                # User will go through activation flow
+                print(f"📋 Unused activation found for {email}, not treating as paid")
+                # Don't return True here - let activation flow handle it
+                pass
         except Exception as e:
-            print(f"❌ Error checking manual activation in has_user_paid: {str(e)}")
+            print(f"❌ Error checking activation: {str(e)}")
     
-    if manual_active:
-        print(f"✅ Active manual activation found for {email}, allowing access to {category}")
-        return True
-    
-    # First check session
-    session_paid = session.get(f'paid_{category}')
-    if session_paid:
+    # Check session
+    if session.get(f'paid_{category}'):
         print(f"✅ Session shows paid for {category}")
         return True
     
@@ -4341,7 +4818,6 @@ def has_user_paid_for_category(email, index_number, category):
         return False
     
     try:
-        # STRICTER database check - must have confirmed payment
         payment_data = user_payments_collection.find_one({
             '$or': [
                 {'email': email},
@@ -4353,7 +4829,6 @@ def has_user_paid_for_category(email, index_number, category):
         
         if payment_data:
             print(f"✅ Database shows confirmed payment for {category}")
-            # Update session to reflect this
             session[f'paid_{category}'] = True
             return True
         
@@ -4362,7 +4837,6 @@ def has_user_paid_for_category(email, index_number, category):
     except Exception as e:
         print(f"❌ Error checking category payment: {str(e)}")
         return False
-    
 @app.route('/clear-session')
 def clear_session():
     """Clear session data - useful for testing and preventing session issues"""
@@ -4972,16 +5446,14 @@ def enter_details(flow):
     """
     Handle user details entry and payment initialization
     Supports all flows: degree, diploma, certificate, artisan, kmtc, ttc
+    ONE TIME MANUAL ACTIVATION - User can only access ONE category total with activation
     """
     print(f"🎯 Enter details accessed for flow: {flow}")
-    print(f"🔍 Session check - {flow}_data_submitted: {session.get(f'{flow}_data_submitted')}")
-    print(f"🔍 All session keys: {[k for k in session.keys() if not k.startswith('_')]}")
     
     # ========== GET REQUEST ==========
     if request.method == 'GET':
         # Check if the specific flow data is submitted
         data_submitted_key = f'{flow}_data_submitted'
-        print(f"🔍 Checking data submitted key: {data_submitted_key}")
         
         if not session.get(data_submitted_key):
             print(f"❌ {flow} data not found in session. Redirecting to {flow} page")
@@ -5004,7 +5476,7 @@ def enter_details(flow):
             flash("Email and KCSE Index Number are required.", "error")
             return redirect(url_for('enter_details', flow=flow))
         
-        # Validate index number format (11 digits / 4 digits)
+        # Validate index number format
         if not re.match(r'^\d{11}/\d{4}$', index_number):
             flash("Invalid index number format. Must be 11 digits, slash, 4 digits (e.g., 12345678901/2024)", "error")
             return redirect(url_for('enter_details', flow=flow))
@@ -5014,115 +5486,69 @@ def enter_details(flow):
             flash("Please enter a valid email address.", "error")
             return redirect(url_for('enter_details', flow=flow))
         
-        # ===== STEP 1: CHECK FOR MANUAL ACTIVATION (ADMIN OVERRIDE) =====
-        print(f"🔍 Checking manual activation for {email}/{index_number}")
-        if check_manual_activation(email, index_number, flow):
-            print(f"✅ Manual activation found for {email}, generating courses for {flow}")
-            
-            # Store user details in session
-            session['email'] = email
-            session['index_number'] = index_number
-            session['current_flow'] = flow
-            session[f'paid_{flow}'] = True
-            session['manual_activation'] = True
-            session.modified = True
-            
-            # Get the payment receipt from the activation record
-            payment_receipt = None
-            if database_connected and admin_activations_collection is not None:
-                try:
-                    activation = admin_activations_collection.find_one({
-                        '$or': [
-                            {'email': email},
-                            {'index_number': index_number}
-                        ],
-                        'payment_receipt': {'$exists': True}
-                    })
-                    if activation:
-                        payment_receipt = activation.get('payment_receipt')
-                        print(f"💰 Found payment receipt: {payment_receipt}")
-                except Exception as e:
-                    print(f"❌ Error getting payment receipt: {str(e)}")
-            
-            # Create payment record for manual activation
-            if payment_receipt:
-                create_manual_activation_payment(email, index_number, flow, payment_receipt)
-            else:
-                print("⚠️ No payment receipt found, creating fallback payment record")
-                create_manual_activation_payment(email, index_number, flow, f"MANUAL_{index_number}")
-            
-            # Generate courses immediately for manually activated users
-            try:
-                qualifying_courses = []
-                print(f"🚀 Generating courses for {flow} flow")
-                
-                # Get grade data based on flow
-                if flow == 'degree':
-                    user_grades = session.get('degree_grades', {})
-                    user_cluster_points = session.get('degree_cluster_points', {})
-                    print(f"📊 Degree grades: {user_grades}, Cluster points: {user_cluster_points}")
-                    qualifying_courses = get_qualifying_courses(user_grades, user_cluster_points)
-                    
-                elif flow == 'diploma':
-                    user_grades = session.get('diploma_grades', {})
-                    user_mean_grade = session.get('diploma_mean_grade', '')
-                    print(f"📊 Diploma grades: {user_grades}, Mean grade: {user_mean_grade}")
-                    qualifying_courses = get_qualifying_diploma_courses(user_grades, user_mean_grade)
-                    
-                elif flow == 'certificate':
-                    user_grades = session.get('certificate_grades', {})
-                    user_mean_grade = session.get('certificate_mean_grade', '')
-                    print(f"📊 Certificate grades: {user_grades}, Mean grade: {user_mean_grade}")
-                    qualifying_courses = get_qualifying_certificate_courses(user_grades, user_mean_grade)
-                    
-                elif flow == 'artisan':
-                    user_grades = session.get('artisan_grades', {})
-                    user_mean_grade = session.get('artisan_mean_grade', '')
-                    print(f"📊 Artisan grades: {user_grades}, Mean grade: {user_mean_grade}")
-                    qualifying_courses = get_qualifying_artisan_courses(user_grades, user_mean_grade)
-
-                elif flow == 'ttc':
-                    user_grades = session.get('ttc_grades', {})
-                    user_mean_grade = session.get('ttc_mean_grade', '')
-                    print(f"📊 TTC grades: {user_grades}, Mean grade: {user_mean_grade}")
-                    qualifying_courses = get_qualifying_ttc(user_grades, user_mean_grade)
-
-                elif flow == 'kmtc':
-                    user_grades = session.get('kmtc_grades', {})
-                    user_mean_grade = session.get('kmtc_mean_grade', '')
-                    print(f"📊 KMTC grades: {user_grades}, Mean grade: {user_mean_grade}")
-                    qualifying_courses = get_qualifying_kmtc_courses(user_grades, user_mean_grade)
-                
-                else:
-                    qualifying_courses = []
-                    print(f"⚠️ Unknown flow type: {flow}")
-                
-                print(f"📚 Found {len(qualifying_courses)} qualifying courses for {flow}")
-                
-                # Save courses to database
-                if qualifying_courses:
-                    save_user_courses(email, index_number, flow, qualifying_courses)
-                    print(f"✅ Generated {len(qualifying_courses)} courses for manually activated user")
-                    
-                    flash("Manual activation verified! Your courses have been generated. You can now view this category anytime using 'Already Made Payment'.", "success")
-                    return redirect(url_for('show_results', flow=flow))
-                else:
-                    flash("No qualifying courses found for your grades. Please try a different course level.", "warning")
-                    return redirect(url_for(flow))
-                    
-            except Exception as e:
-                print(f"❌ Error generating courses for manually activated user: {str(e)}")
-                import traceback
-                traceback.print_exc()
-                flash("Error generating courses. Please try again.", "error")
-                return redirect(url_for('enter_details', flow=flow))
+        # ============================================================
+        # STEP 1: CHECK FOR UNUSED MANUAL ACTIVATION (ONE TIME TOTAL)
+        # ============================================================
+        print(f"🔍 Checking for unused manual activation for {email}/{index_number}")
         
-        # ===== STEP 2: CHECK IF USER ALREADY PAID FOR THIS CATEGORY =====
-        print(f"🔍 Checking if user already paid for {flow}")
+        # Check if user has ANY unused activation (regardless of flow)
+        has_unused = has_unused_manual_activation(email, index_number)
+        
+        if has_unused:
+            # Get the activation data without marking used yet
+            activation_data = check_manual_activation(email, index_number, flow, mark_used=False)
+            
+            if activation_data and not activation_data.get('is_used', False):
+                print(f"✅ Found UNUSED manual activation for {index_number}")
+                payment_receipt = activation_data.get('payment_receipt')
+                
+                # Check if activation was already used for a DIFFERENT category
+                used_for_flow = activation_data.get('used_for_flow')
+                
+                if used_for_flow and used_for_flow != flow:
+                    # Activation already used for another category - cannot use again
+                    print(f"⚠️ Activation already used for {used_for_flow} - cannot use for {flow}")
+                    flash(f"This activation has already been used for {used_for_flow.upper()} courses. Please complete payment to access {flow.upper()}.", "warning")
+                    # Continue to normal payment flow below
+                    
+                elif used_for_flow == flow:
+                    # Activation already used for THIS category - cannot use again
+                    print(f"⚠️ Activation already used for {flow} - cannot use again")
+                    flash(f"You have already used this activation for {flow.upper()} courses. Please complete payment to access again.", "warning")
+                    # Continue to normal payment flow below
+                    
+                else:
+                    # Valid unused activation - proceed with manual activation
+                    print(f"🔄 Using manual activation for {flow} category")
+                    
+                    # Check if courses already exist for this user and flow
+                    existing_courses = get_user_courses_data(email, index_number, flow)
+                    
+                    if existing_courses and existing_courses.get('courses'):
+                        print(f"✅ Courses already exist for {flow}, redirecting to results")
+                        session['email'] = email
+                        session['index_number'] = index_number
+                        session['current_flow'] = flow
+                        session[f'paid_{flow}'] = True
+                        session['manual_activation'] = True
+                        session['transaction_ref'] = payment_receipt
+                        session.modified = True
+                        
+                        # Mark activation as used (expires completely)
+                        check_manual_activation(email, index_number, flow, mark_used=True)
+                        
+                        flash(f"Manual activation verified! Your {flow.upper()} courses are ready.", "success")
+                        return redirect(url_for('show_results', flow=flow))
+                    
+                    # No existing courses - process manual activation
+                    return process_manual_activation(flow, email, index_number, payment_receipt, activation_data)
+        
+        # ============================================================
+        # STEP 2: CHECK IF USER ALREADY PAID FOR THIS CATEGORY
+        # ============================================================
         if has_user_paid_for_category(email, index_number, flow):
             print(f"🚫 User {email} already paid for {flow}")
             
-            # Check if courses exist
             existing_courses = get_user_courses_data(email, index_number, flow)
             if existing_courses and existing_courses.get('courses'):
                 flash(f"You have already paid for {flow.upper()} courses. Redirecting to your results.", "success")
@@ -5131,18 +5557,13 @@ def enter_details(flow):
                 session['current_flow'] = flow
                 session[f'paid_{flow}'] = True
                 return redirect(url_for('show_results', flow=flow))
-            else:
-                # Payment exists but no courses - this is an error state
-                print(f"⚠️ Payment exists but no courses found for {flow}")
-                flash(f"Payment found but courses not generated. Please contact support with your payment reference.", "warning")
-                return redirect(url_for('index'))
         
-        # ===== STEP 3: CHECK FOR EXISTING SESSION CONFLICT =====
+        # ============================================================
+        # STEP 3: CHECK FOR EXISTING SESSION CONFLICT
+        # ============================================================
         existing_session_flow = session.get('current_flow')
         existing_session_email = session.get('email')
         existing_session_index = session.get('index_number')
-        
-        print(f"🔍 Session check - Flow: {existing_session_flow}, Email: {existing_session_email}, Index: {existing_session_index}")
         
         if (existing_session_flow == flow and 
             existing_session_email == email and 
@@ -5152,16 +5573,18 @@ def enter_details(flow):
             flash(f"You are already viewing {flow.upper()} courses. Please use your existing session.", "warning")
             return redirect(url_for('show_results', flow=flow))
         
-        # ===== STEP 4: DETERMINE PRICING =====
-        print(f"🔍 Checking existing paid categories for {email}")
+        # ============================================================
+        # STEP 4: DETERMINE PRICING
+        # ============================================================
         existing_categories = get_user_paid_categories(email, index_number)
         is_first_category = len(existing_categories) == 0
         amount = 200 if is_first_category else 100
         
         print(f"💰 Pricing - First category: {is_first_category}, Amount: {amount}, Existing categories: {existing_categories}")
         
-        # ===== STEP 5: PREPARE GRADE DATA FOR STORAGE =====
-        # 🔥 CRITICAL: Package all grade data to store with payment record
+        # ============================================================
+        # STEP 5: PREPARE GRADE DATA FOR STORAGE
+        # ============================================================
         grade_data = None
         
         if flow == 'degree':
@@ -5171,7 +5594,7 @@ def enter_details(flow):
                 'cluster_points': session.get('degree_cluster_points', {}),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged degree grade data: {len(grade_data['grades'])} subjects")
+            print(f"📦 Packaged degree grade data")
             
         elif flow == 'diploma':
             grade_data = {
@@ -5180,7 +5603,7 @@ def enter_details(flow):
                 'mean_grade': session.get('diploma_mean_grade', ''),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged diploma grade data: {len(grade_data['grades'])} subjects, mean: {grade_data['mean_grade']}")
+            print(f"📦 Packaged diploma grade data")
             
         elif flow == 'certificate':
             grade_data = {
@@ -5189,7 +5612,7 @@ def enter_details(flow):
                 'mean_grade': session.get('certificate_mean_grade', ''),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged certificate grade data: {len(grade_data['grades'])} subjects, mean: {grade_data['mean_grade']}")
+            print(f"📦 Packaged certificate grade data")
             
         elif flow == 'artisan':
             grade_data = {
@@ -5198,7 +5621,7 @@ def enter_details(flow):
                 'mean_grade': session.get('artisan_mean_grade', ''),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged artisan grade data: {len(grade_data['grades'])} subjects, mean: {grade_data['mean_grade']}")
+            print(f"📦 Packaged artisan grade data")
             
         elif flow == 'kmtc':
             grade_data = {
@@ -5207,7 +5630,7 @@ def enter_details(flow):
                 'mean_grade': session.get('kmtc_mean_grade', ''),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged kmtc grade data: {len(grade_data['grades'])} subjects, mean: {grade_data['mean_grade']}")
+            print(f"📦 Packaged kmtc grade data")
             
         elif flow == 'ttc':
             grade_data = {
@@ -5216,33 +5639,35 @@ def enter_details(flow):
                 'mean_grade': session.get('ttc_mean_grade', ''),
                 'timestamp': datetime.now().isoformat()
             }
-            print(f"📦 Packaged ttc grade data: {len(grade_data['grades'])} subjects, mean: {grade_data['mean_grade']}")
+            print(f"📦 Packaged ttc grade data")
         
-        # ===== STEP 6: STORE IN SESSION =====
+        # ============================================================
+        # STEP 6: STORE IN SESSION
+        # ============================================================
         session['email'] = email
         session['index_number'] = index_number
         session['current_flow'] = flow
         session['payment_amount'] = amount
         session['is_first_category'] = is_first_category
-        
-        # Clear any previous payment status for this flow to prevent conflicts
         session[f'paid_{flow}'] = False
         session.modified = True
         
         print(f"💾 Session updated for {flow} flow")
-        print(f"📝 Session contents: email={session.get('email')}, index={session.get('index_number')}, flow={session.get('current_flow')}, amount={session.get('payment_amount')}")
         
-        # ===== STEP 7: SAVE PAYMENT RECORD WITH GRADE DATA =====
-        # 🔥 CRITICAL: Save payment record with grade data for callback recovery
+        # ============================================================
+        # STEP 7: SAVE PAYMENT RECORD WITH GRADE DATA
+        # ============================================================
         save_user_payment(
             email=email, 
             index_number=index_number, 
             level=flow, 
             amount=amount,
-            grade_data=grade_data  # This ensures grade data persists
+            grade_data=grade_data
         )
         
-        # ===== STEP 8: SHOW PRICING INFORMATION =====
+        # ============================================================
+        # STEP 8: SHOW PRICING INFORMATION
+        # ============================================================
         if is_first_category:
             flash(f"First category price: KES {amount}", "info")
         else:
@@ -5257,7 +5682,154 @@ def enter_details(flow):
         traceback.print_exc()
         flash("An error occurred while processing your request. Please try again.", "error")
         return redirect(url_for('enter_details', flow=flow))
+
+
+def process_manual_activation(flow, email, index_number, payment_receipt, activation_data):
+    """
+    Process manual activation for a specific flow - ONE TIME USE TOTAL
+    User can only access ONE category with this activation
+    """
+    print(f"🎯 Processing manual activation for {flow}")
     
+    # CRITICAL FIX: Don't store activation_data directly if it contains ObjectId
+    # Store only serializable data
+    session['email'] = email
+    session['index_number'] = index_number
+    session['current_flow'] = flow
+    session[f'paid_{flow}'] = True
+    session['manual_activation'] = True
+    session['transaction_ref'] = payment_receipt
+    session.modified = True
+    
+    # Get grade data based on flow
+    grade_data = None
+    qualifying_courses = []
+    
+    if flow == 'degree':
+        user_grades = session.get('degree_grades', {})
+        user_cluster_points = session.get('degree_cluster_points', {})
+        if user_grades and user_cluster_points:
+            qualifying_courses = get_qualifying_courses(user_grades, user_cluster_points)
+        grade_data = {
+            'type': 'degree',
+            'grades': user_grades,
+            'cluster_points': user_cluster_points,
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    elif flow == 'diploma':
+        user_grades = session.get('diploma_grades', {})
+        user_mean_grade = session.get('diploma_mean_grade', '')
+        if user_grades and user_mean_grade:
+            qualifying_courses = get_qualifying_diploma_courses(user_grades, user_mean_grade)
+        grade_data = {
+            'type': 'diploma',
+            'grades': user_grades,
+            'mean_grade': user_mean_grade,
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    elif flow == 'certificate':
+        user_grades = session.get('certificate_grades', {})
+        user_mean_grade = session.get('certificate_mean_grade', '')
+        if user_grades and user_mean_grade:
+            qualifying_courses = get_qualifying_certificate_courses(user_grades, user_mean_grade)
+        grade_data = {
+            'type': 'certificate',
+            'grades': user_grades,
+            'mean_grade': user_mean_grade,
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    elif flow == 'artisan':
+        user_grades = session.get('artisan_grades', {})
+        user_mean_grade = session.get('artisan_mean_grade', '')
+        if user_grades and user_mean_grade:
+            qualifying_courses = get_qualifying_artisan_courses(user_grades, user_mean_grade)
+        grade_data = {
+            'type': 'artisan',
+            'grades': user_grades,
+            'mean_grade': user_mean_grade,
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    elif flow == 'kmtc':
+        user_grades = session.get('kmtc_grades', {})
+        user_mean_grade = session.get('kmtc_mean_grade', '')
+        if user_grades and user_mean_grade:
+            qualifying_courses = get_qualifying_kmtc_courses(user_grades, user_mean_grade)
+        grade_data = {
+            'type': 'kmtc',
+            'grades': user_grades,
+            'mean_grade': user_mean_grade,
+            'timestamp': datetime.now().isoformat()
+        }
+        
+    elif flow == 'ttc':
+        user_grades = session.get('ttc_grades', {})
+        user_mean_grade = session.get('ttc_mean_grade', '')
+        if user_grades and user_mean_grade:
+            qualifying_courses = get_qualifying_ttc(user_grades, user_mean_grade)
+        grade_data = {
+            'type': 'ttc',
+            'grades': user_grades,
+            'mean_grade': user_mean_grade,
+            'timestamp': datetime.now().isoformat()
+        }
+    
+    print(f"📚 Found {len(qualifying_courses)} qualifying courses for {flow}")
+    
+    # Save courses to database
+    if qualifying_courses:
+        save_user_courses(email, index_number, flow, qualifying_courses)
+        print(f"✅ Saved {len(qualifying_courses)} courses for manually activated user")
+    else:
+        # Save empty record to mark as processed
+        save_user_courses(email, index_number, flow, [])
+        print(f"⚠️ No courses found for {flow}, saved empty record")
+    
+    # Create payment record with the M-PESA receipt from activation
+    create_manual_activation_payment(email, index_number, flow, payment_receipt, grade_data)
+    
+    # MARK ACTIVATION AS USED (EXPIRES COMPLETELY)
+    check_manual_activation(email, index_number, flow, mark_used=True)
+    
+    if qualifying_courses:
+        flash(f"Manual activation complete! Found {len(qualifying_courses)} courses for {flow.upper()}.", "success")
+    else:
+        flash(f"Manual activation complete! No qualifying courses found for {flow.upper()} with your grades.", "warning")
+    
+    # Show payment wait modal briefly then redirect to results
+    return render_template('payment_wait.html', flow=flow, manual_activation=True)
+
+def has_unused_manual_activation(email, index_number):
+    """
+    Check if user has ANY unused manual activation (regardless of category)
+    Returns True if there is an active, unused activation
+    """
+    if not database_connected:
+        return False
+    
+    try:
+        activation = admin_activations_collection.find_one({
+            '$or': [
+                {'email': email},
+                {'index_number': index_number}
+            ],
+            'is_active': True,
+            'is_used': False
+        })
+        
+        if activation:
+            print(f"✅ Found unused activation for {index_number}")
+            return True
+        else:
+            print(f"❌ No unused activation found for {index_number}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error checking unused activation: {str(e)}")
+        return False
 @app.route('/admin/ai-stats')
 def admin_ai_stats():
     """Admin route to view AI/Chat Assistant statistics"""
@@ -5704,9 +6276,12 @@ def paystack_callback():
 @app.route('/payment-wait/<flow>')
 def payment_wait(flow):
     """Payment waiting page - shows processing status while courses are generated"""
-    # Check if user has paid
-    if not session.get(f'paid_{flow}'):
-        flash("Payment not confirmed", "error")
+    # Check if user has paid OR has manual activation
+    has_paid = session.get(f'paid_{flow}')
+    has_manual_activation = session.get('manual_activation')
+    
+    if not has_paid and not has_manual_activation:
+        flash("Payment or activation not confirmed", "error")
         return redirect(url_for('payment', flow=flow))
     
     # Check if user has valid session
@@ -5715,8 +6290,11 @@ def payment_wait(flow):
         return redirect(url_for('index'))
     
     print(f"⏳ Showing payment-wait page for {flow}")
+    print(f"📋 Manual activation: {has_manual_activation}")
     
-    return render_template('payment_wait.html', flow=flow)
+    return render_template('payment_wait.html', 
+                         flow=flow, 
+                         manual_activation=has_manual_activation)
 @app.route('/paystack/webhook', methods=['POST'])
 def paystack_webhook():
     """
@@ -6098,7 +6676,10 @@ def check_courses_ready(flow):
     
     print(f"🎯 CHECKING COURSES READY: {flow} for {email}")
     
-    # 🔥 FIRST: Check database for courses
+    # Check if this is a manual activation user
+    is_manual_activation = session.get('manual_activation', False)
+    
+    # FIRST: Check database for courses
     if database_connected:
         try:
             courses_data = user_courses_collection.find_one({
@@ -6121,7 +6702,7 @@ def check_courses_ready(flow):
         except Exception as e:
             print(f"❌ Error checking database for courses: {str(e)}")
     
-    # 🔥 SECOND: Check processing status from cache
+    # SECOND: Check if courses are being processed
     cache_key = f"{email}_{index_number}_{flow}"
     
     if cache_key in course_processing_cache:
@@ -6150,20 +6731,10 @@ def check_courses_ready(flow):
                     'estimated_time': '30 seconds',
                     'status': 'processing_in_progress'
                 })
-            
-            elif status == 'failed':
-                error_msg = cache_data.get('error', 'Unknown error')
-                print(f"❌ PROCESSING FAILED: Could not generate courses for {flow}: {error_msg}")
-                return jsonify({
-                    'ready': False,
-                    'message': f'Error generating courses: {error_msg}',
-                    'error': True,
-                    'status': 'processing_failed'
-                })
     
-    # 🔥 THIRD: Payment confirmed but no cache entry yet - start processing
-    if session.get(f'paid_{flow}'):
-        print(f"⚠️ Payment confirmed but courses not found. Triggering processing...")
+    # THIRD: For manual activation, trigger course processing if not started
+    if is_manual_activation or session.get(f'paid_{flow}'):
+        print(f"⚠️ Payment/Activation confirmed but courses not found. Triggering processing...")
         
         success = process_courses_after_payment(email, index_number, flow)
         
@@ -6184,7 +6755,6 @@ def check_courses_ready(flow):
                 'status': 'processing_start_failed'
             })
     
-    # 🔥 FOURTH: Payment not confirmed yet
     return jsonify({
         'ready': False,
         'message': 'Payment not confirmed yet',
@@ -7950,10 +8520,9 @@ def admin_clear_cache_api():
             'success': False,
             'error': str(e)
         }), 500
-
 @app.route('/manual-activation', methods=['GET', 'POST'])
 def admin_manual_activation():
-    """Manual activation for users who paid but didn't get results"""
+    """Manual activation for users - ONE TIME USE PER CATEGORY"""
     if not session.get('admin_logged_in'):
         flash("Please login as administrator", "error")
         return redirect(url_for('admin_login'))
@@ -7980,6 +8549,20 @@ def admin_manual_activation():
         except Exception as e:
             print(f"❌ Error loading activation stats: {str(e)}")
     
+    # Get all activations for display with used_flows info
+    activations = []
+    if database_connected and admin_activations_collection is not None:
+        try:
+            activations = list(admin_activations_collection.find().sort('activated_at', -1))
+            # Convert ObjectId to string for display
+            for activation in activations:
+                activation['_id'] = str(activation['_id'])
+                # Ensure used_flows exists
+                if 'used_flows' not in activation:
+                    activation['used_flows'] = []
+        except Exception as e:
+            print(f"❌ Error fetching activations: {str(e)}")
+    
     if request.method == 'POST':
         try:
             email = request.form.get('email', '').strip().lower()
@@ -7996,97 +8579,35 @@ def admin_manual_activation():
                 flash("Invalid index number format", "error")
                 return redirect(url_for('admin_manual_activation'))
             
-            # Generic receipt validation (Paystack references are alphanumeric, can be any length)
-            if len(payment_receipt) < 5:
-                flash("Invalid payment receipt/reference format", "error")
+            print(f"🔧 Admin manual activation attempt: {email}, {index_number}, {payment_receipt}")
+            
+            # Check if courses already exist for this user
+            courses_exist = False
+            existing_courses = {}
+            
+            if database_connected:
+                # Check for existing courses
+                course_levels = ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc']
+                for level in course_levels:
+                    courses_data = user_courses_collection.find_one({
+                        'index_number': index_number,
+                        'level': level
+                    })
+                    if courses_data and courses_data.get('courses'):
+                        courses_exist = True
+                        existing_courses[level] = len(courses_data['courses'])
+            
+            if courses_exist:
+                flash(f"⚠️ User {index_number} already has existing courses! Levels found: {existing_courses}", "warning")
                 return redirect(url_for('admin_manual_activation'))
             
-            print(f"🔧 Admin manual activation attempt: {email}, {index_number}, {payment_receipt}")
-            print(f"🔧 Database connected: {database_connected}")
-            print(f"🔧 Admin activations collection: {admin_activations_collection is not None}")
+            # USE THE create_admin_activation FUNCTION
+            success = create_admin_activation(email, index_number, payment_receipt, activation_type)
             
-            # Create manual activation record
-            activation_record = {
-                'email': email,
-                'index_number': index_number,
-                'payment_receipt': payment_receipt,
-                'activation_type': activation_type,
-                'activated_by': session.get('admin_username', 'admin'),
-                'activated_at': datetime.now(),
-                'is_active': True,
-                'status': 'active',
-                'used_for_flow': None,
-                'used_at': None
-            }
-            
-            # Save to database
-            if database_connected and admin_activations_collection is not None:
-                try:
-                    # Check if already activated (active or expired)
-                    existing_activation = admin_activations_collection.find_one({
-                        'index_number': index_number
-                    })
-                    
-                    if existing_activation:
-                        if existing_activation.get('is_active'):
-                            flash(f"User {index_number} already has an active manual activation", "warning")
-                            print(f"⚠️ User {index_number} already has active activation")
-                        else:
-                            # Update existing expired activation to active
-                            result = admin_activations_collection.update_one(
-                                {'index_number': index_number},
-                                {'$set': {
-                                    'is_active': True,
-                                    'status': 'active',
-                                    'activated_at': datetime.now(),
-                                    'activated_by': session.get('admin_username', 'admin'),
-                                    'used_for_flow': None,
-                                    'used_at': None,
-                                    'payment_receipt': payment_receipt,
-                                    'email': email,
-                                    'activation_type': activation_type
-                                }}
-                            )
-                            if result.modified_count > 0:
-                                flash(f"Reactivated manual activation for {email}", "success")
-                                print(f"✅ Manual activation reactivated: {index_number}")
-                                
-                                # Update statistics after reactivation
-                                stats['active_count'] += 1
-                                stats['used_count'] -= 1
-                            else:
-                                flash("Failed to reactivate manual activation", "error")
-                    else:
-                        result = admin_activations_collection.insert_one(activation_record)
-                        if result.inserted_id:
-                            flash(f"Manual activation successful for {email}", "success")
-                            print(f"✅ Manual activation saved to database: {result.inserted_id}")
-                            
-                            # Update statistics after new activation
-                            stats['active_count'] += 1
-                            stats['total_count'] += 1
-                            stats['today_count'] += 1
-                            
-                            # Verify the record was saved
-                            saved_record = admin_activations_collection.find_one({'_id': result.inserted_id})
-                            if saved_record:
-                                print(f"✅ Record verified in database: {saved_record}")
-                            else:
-                                print(f"❌ Record not found after insertion")
-                        else:
-                            flash("Failed to save manual activation", "error")
-                        
-                except Exception as e:
-                    print(f"❌ Error saving manual activation to database: {str(e)}")
-                    import traceback
-                    traceback.print_exc()
-                    flash("Error saving activation record to database", "error")
+            if success:
+                flash(f"✅ Manual activation created for {email}. User can use it ONCE for ONE category.", "success")
             else:
-                # Session fallback for manual activations
-                session_key = f'manual_activation_{index_number}'
-                session[session_key] = activation_record
-                flash(f"Manual activation saved to session for {email} (database not available)", "success")
-                print(f"✅ Manual activation saved to session: {session_key}")
+                flash("Failed to create manual activation", "error")
             
             return redirect(url_for('admin_manual_activation'))
             
@@ -8101,7 +8622,8 @@ def admin_manual_activation():
                          active_count=stats['active_count'],
                          used_count=stats['used_count'],
                          total_count=stats['total_count'],
-                         today_count=stats['today_count'])
+                         today_count=stats['today_count'],
+                         activations=activations)
 
 @app.route('/debug/admin-activations')
 def debug_admin_activations():

@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payment Issues Management - KUCCPS Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #f4f6f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        /* Navbar Styles */
+        .navbar-custom {
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d2d3f 100%);
+            padding: 15px 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-custom .navbar-brand {
+            color: white;
+            font-weight: bold;
+            font-size: 1.3rem;
+        }
+        
+        .navbar-custom .navbar-brand i {
+            margin-right: 10px;
+        }
+        
+        .navbar-custom .nav-link {
+            color: rgba(255,255,255,0.8);
+            transition: all 0.3s;
+        }
+        
+        .navbar-custom .nav-link:hover {
+            color: white;
+        }
+        
+        .user-info {
+            color: white;
+            padding: 8px 15px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 20px;
+        }
+        
+        /* Card Styles */
+        .stats-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+            border: none;
+            border-radius: 15px;
+        }
+        
+        .stats-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .stats-card .card-body {
+            padding: 20px;
+        }
+        
+        .stats-icon {
+            font-size: 2.5rem;
+            opacity: 0.5;
+        }
+        
+        /* Table Styles */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .table-header {
+            background: #2d2d3f;
+            color: white;
+            padding: 15px 20px;
+        }
+        
+        .table-header h5 {
+            margin: 0;
+        }
+        
+        .table {
+            margin-bottom: 0;
+        }
+        
+        .table th {
+            background: #f8f9fa;
+            border-bottom: 2px solid #dee2e6;
+            font-weight: 600;
+        }
+        
+        .table td {
+            vertical-align: middle;
+        }
+        
+        /* Badge Styles */
+        .badge-pending {
+            background: #ffc107;
+            color: #856404;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .badge-approved {
+            background: #28a745;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        .badge-rejected {
+            background: #dc3545;
+            color: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+        
+        /* Button Styles */
+        .btn-sm {
+            border-radius: 8px;
+            padding: 5px 12px;
+            margin: 2px;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            border: none;
+        }
+        
+        .btn-danger {
+            background: #dc3545;
+            border: none;
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+            border: none;
+        }
+        
+        /* Modal Styles */
+        .modal-content {
+            border-radius: 15px;
+            border: none;
+        }
+        
+        .modal-header {
+            border-radius: 15px 15px 0 0;
+        }
+        
+        /* Filter Tabs */
+        .filter-tabs {
+            background: white;
+            border-radius: 10px;
+            padding: 5px;
+            margin-bottom: 20px;
+        }
+        
+        .filter-tabs .nav-link {
+            border-radius: 8px;
+            padding: 10px 20px;
+            color: #6c757d;
+            font-weight: 500;
+        }
+        
+        .filter-tabs .nav-link.active {
+            background: #2d2d3f;
+            color: white;
+        }
+        
+        /* Search Box */
+        .search-box {
+            position: relative;
+        }
+        
+        .search-box input {
+            padding-left: 35px;
+            border-radius: 20px;
+            border: 1px solid #dee2e6;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #6c757d;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-card {
+                margin-bottom: 15px;
+            }
+            
+            .table-container {
+                overflow-x: auto;
+            }
+            
+            .filter-tabs .nav-link {
+                padding: 8px 12px;
+                font-size: 0.85rem;
+            }
+        }
+        
+        /* Image Preview */
+        .screenshot-preview {
+            max-width: 100px;
+            max-height: 60px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        /* Loading Spinner */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #f3f3f3;
+            border-top: 2px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-custom">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">
+                <i class="fas fa-graduation-cap"></i>
+                KUCCPS Admin Panel
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon" style="background-color: white; border-radius: 3px; padding: 2px 10px;">☰</span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_payments') }}">
+                            <i class="fas fa-money-bill-wave me-1"></i>Payments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_manual_activation') }}">
+                            <i class="fas fa-key me-1"></i>Manual Activation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_logout') }}">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <div class="col-12">
+                <!-- Page Header -->
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <div>
+                        <h2>
+                            <i class="fas fa-exclamation-triangle text-warning me-2"></i>
+                            Payment Issues Management
+                        </h2>
+                        <p class="text-muted mb-0">Review and process user payment issue reports</p>
+                    </div>
+                    <div class="user-info">
+                        <i class="fas fa-user-shield me-1"></i>
+                        {{ session.get('admin_username', 'Admin') }}
+                    </div>
+                </div>
+
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                {% for category, message in messages %}
+                <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show shadow-sm">
+                    <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' }} me-2"></i>
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+                {% endfor %}
+                {% endif %}
+                {% endwith %}
+
+                <!-- Statistics Cards -->
+                <div class="row mb-4">
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card stats-card bg-warning text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title">Pending</h6>
+                                        <h2 class="mb-0">{{ stats.pending|default(0) }}</h2>
+                                        <small>Awaiting review</small>
+                                    </div>
+                                    <i class="fas fa-clock stats-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card stats-card bg-success text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title">Approved</h6>
+                                        <h2 class="mb-0">{{ stats.approved|default(0) }}</h2>
+                                        <small>Resolved</small>
+                                    </div>
+                                    <i class="fas fa-check-circle stats-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card stats-card bg-danger text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title">Rejected</h6>
+                                        <h2 class="mb-0">{{ stats.rejected|default(0) }}</h2>
+                                        <small>Declined</small>
+                                    </div>
+                                    <i class="fas fa-times-circle stats-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3 col-sm-6">
+                        <div class="card stats-card bg-info text-white">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="card-title">Total</h6>
+                                        <h2 class="mb-0">{{ stats.total|default(0) }}</h2>
+                                        <small>All time</small>
+                                    </div>
+                                    <i class="fas fa-database stats-icon"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Filter Tabs -->
+                <div class="filter-tabs">
+                    <ul class="nav nav-pills">
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_filter == 'all' %}active{% endif %}" 
+                               href="{{ url_for('admin_payment_issues', status='all') }}">
+                                <i class="fas fa-list me-1"></i>All
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_filter == 'pending' %}active{% endif %}" 
+                               href="{{ url_for('admin_payment_issues', status='pending') }}">
+                                <i class="fas fa-clock me-1"></i>Pending
+                                {% if stats.pending > 0 %}
+                                <span class="badge bg-warning ms-1">{{ stats.pending }}</span>
+                                {% endif %}
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_filter == 'approved' %}active{% endif %}" 
+                               href="{{ url_for('admin_payment_issues', status='approved') }}">
+                                <i class="fas fa-check-circle me-1"></i>Approved
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link {% if current_filter == 'rejected' %}active{% endif %}" 
+                               href="{{ url_for('admin_payment_issues', status='rejected') }}">
+                                <i class="fas fa-times-circle me-1"></i>Rejected
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Issues Table -->
+                <div class="table-container">
+                    <div class="table-header">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5>
+                                <i class="fas fa-list me-2"></i>Payment Issue Reports
+                            </h5>
+                            <div class="search-box">
+                                <i class="fas fa-search"></i>
+                                <input type="text" id="searchInput" class="form-control form-control-sm" 
+                                       placeholder="Search by email, index, or receipt..." style="width: 250px;">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table table-hover" id="issuesTable">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Email</th>
+                                    <th>Index Number</th>
+                                    <th>M-PESA Receipt</th>
+                                    <th>Category</th>
+                                    <th>Status</th>
+                                    <th>Screenshot</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% if issues %}
+                                {% for issue in issues %}
+                                <tr class="issue-row">
+                                    <td>
+                                        <small>{{ issue.created_at.strftime('%Y-%m-%d %H:%M') if issue.created_at else 'N/A' }}</small>
+                                    </td>
+                                    <td>{{ issue.email }}</td>
+                                    <td><code>{{ issue.index_number }}</code></td>
+                                    <td><code class="text-primary">{{ issue.mpesa_receipt }}</code></td>
+                                    <td>
+                                        <span class="badge bg-info">{{ issue.category|upper }}</span>
+                                    </td>
+                                    <td>
+                                        {% if issue.status == 'pending' %}
+                                            <span class="badge-pending">Pending</span>
+                                        {% elif issue.status == 'approved' %}
+                                            <span class="badge-approved">Approved</span>
+                                        {% else %}
+                                            <span class="badge-rejected">Rejected</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if issue.screenshot_path %}
+                                        <a href="{{ issue.screenshot_path }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-image me-1"></i>View
+                                        </a>
+                                        {% else %}
+                                            <span class="text-muted">No screenshot</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if issue.status == 'pending' %}
+                                        <button type="button" class="btn btn-sm btn-success approve-btn" 
+                                                data-issue-id="{{ issue._id }}"
+                                                data-email="{{ issue.email }}"
+                                                data-index="{{ issue.index_number }}"
+                                                data-receipt="{{ issue.mpesa_receipt }}"
+                                                data-category="{{ issue.category }}"
+                                                data-notes="{{ issue.notes }}">
+                                            <i class="fas fa-check me-1"></i>Approve
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-danger reject-btn" 
+                                                data-issue-id="{{ issue._id }}"
+                                                data-email="{{ issue.email }}"
+                                                data-index="{{ issue.index_number }}"
+                                                data-receipt="{{ issue.mpesa_receipt }}"
+                                                data-category="{{ issue.category }}">
+                                            <i class="fas fa-times me-1"></i>Reject
+                                        </button>
+                                        {% else %}
+                                        <button type="button" class="btn btn-sm btn-secondary view-btn" 
+                                                data-issue-id="{{ issue._id }}"
+                                                data-email="{{ issue.email }}"
+                                                data-index="{{ issue.index_number }}"
+                                                data-receipt="{{ issue.mpesa_receipt }}"
+                                                data-category="{{ issue.category }}"
+                                                data-status="{{ issue.status }}"
+                                                data-notes="{{ issue.notes }}"
+                                                data-admin-notes="{{ issue.admin_notes }}"
+                                                data-screenshot="{{ issue.screenshot_path }}">
+                                            <i class="fas fa-eye me-1"></i>View
+                                        </button>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                                {% else %}
+                                <tr>
+                                    <td colspan="8" class="text-center py-5">
+                                        <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No payment issues found.</p>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Approve Modal -->
+    <div class="modal fade" id="approveModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-success text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-check-circle me-2"></i>Approve Payment Issue
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Approve this payment issue?</strong><br>
+                        The user will be manually activated for their selected course category.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">User Details:</label>
+                        <div class="border rounded p-2 bg-light" id="approveUserDetails"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="approveAdminNotes" class="form-label">Admin Notes (Optional)</label>
+                        <textarea class="form-control" id="approveAdminNotes" rows="3" 
+                                  placeholder="Add notes about this approval..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="approveForm" method="POST">
+                        <button type="submit" name="action" value="approve" class="btn btn-success">
+                            <i class="fas fa-check me-1"></i>Approve & Activate
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reject Modal -->
+    <div class="modal fade" id="rejectModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-times-circle me-2"></i>Reject Payment Issue
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Reject this payment issue?</strong><br>
+                        The user will NOT be activated. Please provide a reason.
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label fw-bold">User Details:</label>
+                        <div class="border rounded p-2 bg-light" id="rejectUserDetails"></div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="rejectAdminNotes" class="form-label fw-bold text-danger">Reason for Rejection *</label>
+                        <textarea class="form-control" id="rejectAdminNotes" rows="3" required
+                                  placeholder="Please provide a reason for rejection..."></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <form id="rejectForm" method="POST">
+                        <button type="submit" name="action" value="reject" class="btn btn-danger">
+                            <i class="fas fa-times me-1"></i>Reject
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Modal -->
+    <div class="modal fade" id="viewModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        <i class="fas fa-info-circle me-2"></i>Payment Issue Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row" id="viewDetails"></div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Search functionality
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                const rows = document.querySelectorAll('#issuesTable tbody tr');
+                
+                rows.forEach(row => {
+                    const text = row.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Approve button handlers
+        document.querySelectorAll('.approve-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const issueId = this.dataset.issueId;
+                const email = this.dataset.email;
+                const indexNumber = this.dataset.index;
+                const receipt = this.dataset.receipt;
+                const category = this.dataset.category;
+                const notes = this.dataset.notes || 'No additional notes';
+                
+                document.getElementById('approveUserDetails').innerHTML = `
+                    <strong>Email:</strong> ${email}<br>
+                    <strong>Index:</strong> ${indexNumber}<br>
+                    <strong>Receipt:</strong> ${receipt}<br>
+                    <strong>Category:</strong> ${category.toUpperCase()}<br>
+                    <strong>User Notes:</strong> ${notes}
+                `;
+                
+                const form = document.getElementById('approveForm');
+                form.action = `/admin/process-payment-issue/${issueId}`;
+                
+                const modal = new bootstrap.Modal(document.getElementById('approveModal'));
+                modal.show();
+            });
+        });
+
+        // Reject button handlers
+        document.querySelectorAll('.reject-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const issueId = this.dataset.issueId;
+                const email = this.dataset.email;
+                const indexNumber = this.dataset.index;
+                const receipt = this.dataset.receipt;
+                const category = this.dataset.category;
+                
+                document.getElementById('rejectUserDetails').innerHTML = `
+                    <strong>Email:</strong> ${email}<br>
+                    <strong>Index:</strong> ${indexNumber}<br>
+                    <strong>Receipt:</strong> ${receipt}<br>
+                    <strong>Category:</strong> ${category.toUpperCase()}
+                `;
+                
+                const form = document.getElementById('rejectForm');
+                form.action = `/admin/process-payment-issue/${issueId}`;
+                
+                const modal = new bootstrap.Modal(document.getElementById('rejectModal'));
+                modal.show();
+            });
+        });
+
+        // View button handlers
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const email = this.dataset.email;
+                const indexNumber = this.dataset.index;
+                const receipt = this.dataset.receipt;
+                const category = this.dataset.category;
+                const status = this.dataset.status;
+                const notes = this.dataset.notes || 'No additional notes';
+                const adminNotes = this.dataset.adminNotes || 'No admin notes';
+                const screenshot = this.dataset.screenshot;
+                
+                let statusBadge = '';
+                if (status === 'approved') {
+                    statusBadge = '<span class="badge-approved">Approved</span>';
+                } else {
+                    statusBadge = '<span class="badge-rejected">Rejected</span>';
+                }
+                
+                let screenshotHtml = '';
+                if (screenshot) {
+                    screenshotHtml = `
+                        <div class="text-center mt-3">
+                            <strong>Screenshot:</strong><br>
+                            <img src="${screenshot}" alt="M-PESA Screenshot" 
+                                 style="max-width: 100%; max-height: 300px; border-radius: 10px;" 
+                                 class="mt-2 border">
+                        </div>
+                    `;
+                }
+                
+                document.getElementById('viewDetails').innerHTML = `
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <strong>Email:</strong> ${email}<br>
+                            <strong>Index Number:</strong> ${indexNumber}<br>
+                            <strong>M-PESA Receipt:</strong> <code>${receipt}</code><br>
+                            <strong>Category:</strong> ${category.toUpperCase()}<br>
+                            <strong>Status:</strong> ${statusBadge}
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <strong>User Notes:</strong>
+                            <div class="border rounded p-2 bg-light">${notes}</div>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Admin Notes:</strong>
+                            <div class="border rounded p-2 bg-light">${adminNotes}</div>
+                        </div>
+                    </div>
+                    ${screenshotHtml ? `<div class="col-12">${screenshotHtml}</div>` : ''}
+                `;
+                
+                const modal = new bootstrap.Modal(document.getElementById('viewModal'));
+                modal.show();
+            });
+        });
+
+        // Ensure admin notes are included in forms
+        document.getElementById('approveForm')?.addEventListener('submit', function(e) {
+            const notes = document.getElementById('approveAdminNotes').value;
+            const notesInput = document.createElement('input');
+            notesInput.type = 'hidden';
+            notesInput.name = 'admin_notes';
+            notesInput.value = notes;
+            this.appendChild(notesInput);
+        });
+        
+        document.getElementById('rejectForm')?.addEventListener('submit', function(e) {
+            const notes = document.getElementById('rejectAdminNotes').value;
+            if (!notes.trim()) {
+                e.preventDefault();
+                alert('Please provide a reason for rejection');
+                return false;
+            }
+            const notesInput = document.createElement('input');
+            notesInput.type = 'hidden';
+            notesInput.name = 'admin_notes';
+            notesInput.value = notes;
+            this.appendChild(notesInput);
+        });
+    </script>
+</body>
+</html>

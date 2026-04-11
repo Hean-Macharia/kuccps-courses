@@ -6,99 +6,610 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manual Activation - KUCCPS Admin</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .stats-card {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .stats-card:hover {
+            transform: translateY(-5px);
+        }
+        .table-responsive {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .badge {
+            font-size: 0.85rem;
+            padding: 5px 10px;
+        }
+        .activation-details {
+            font-size: 0.9rem;
+        }
+        .search-box {
+            max-width: 300px;
+        }
+        .category-badge {
+            display: inline-block;
+            margin: 2px;
+            font-size: 0.75rem;
+            padding: 3px 8px;
+        }
+        .used-category {
+            background-color: #6c757d;
+            color: white;
+            text-decoration: line-through;
+        }
+        .available-category {
+            background-color: #28a745;
+            color: white;
+        }
+        .fully-used {
+            background-color: #dc3545;
+            color: white;
+        }
+        .info-tooltip {
+            cursor: help;
+            border-bottom: 1px dashed #ccc;
+        }
+    </style>
 </head>
 
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">KUCCPS Admin</a>
-            <div class="navbar-nav">
-                <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
-                <a class="nav-link" href="{{ url_for('admin_payments') }}">Payments</a>
-                <a class="nav-link" href="{{ url_for('admin_users') }}">Users</a>
-                <a class="nav-link" href="{{ url_for('admin_manual_activation') }}">Manual Activation</a>
-                <a class="nav-link" href="{{ url_for('admin_system_health') }}">System Health</a>
-                <a class="nav-link" href="{{ url_for('admin_logout') }}">Logout</a>
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-key me-2"></i>KUCCPS Admin
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_dashboard') }}">
+                            <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_payment_management') }}">
+                            <i class="fas fa-chart-line me-1"></i>Analytics
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_payments') }}">
+                            <i class="fas fa-money-bill-wave me-1"></i>Payments
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_users') }}">
+                            <i class="fas fa-users me-1"></i>Users
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="{{ url_for('admin_manual_activation') }}">
+                            <i class="fas fa-key me-1"></i>Manual Activation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_activations') }}">
+                            <i class="fas fa-list me-1"></i>All Activations
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_system_health') }}">
+                            <i class="fas fa-heartbeat me-1"></i>System Health
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{{ url_for('admin_logout') }}">
+                            <i class="fas fa-sign-out-alt me-1"></i>Logout
+                        </a>
+                    </li>
+                </ul>
             </div>
         </div>
     </nav>
 
     <div class="container mt-4">
-        <h2>Manual User Activation</h2>
-        <p class="text-muted">Activate users who paid but didn't receive results</p>
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2><i class="fas fa-key text-warning me-2"></i>Manual User Activation</h2>
+                <p class="text-muted">Activate users - Each activation works for <strong>ONE category only</strong>. User can use for multiple different categories, but each category only once.</p>
+            </div>
+            <div>
+                <button class="btn btn-outline-secondary" onclick="window.location.reload()">
+                    <i class="fas fa-sync-alt me-1"></i>Refresh
+                </button>
+            </div>
+        </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
         {% for category, message in messages %}
-        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show">
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'warning' if category == 'warning' else 'success' }} alert-dismissible fade show">
+            <i class="fas fa-{{ 'exclamation-triangle' if category == 'error' else 'info-circle' if category == 'warning' else 'check-circle' }} me-2"></i>
             {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
         </div>
         {% endfor %}
         {% endif %}
         {% endwith %}
 
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="card stats-card bg-primary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Active Activations</h6>
+                                <h2 class="mb-0">{{ active_count }}</h2>
+                                <small>Ready to use</small>
+                            </div>
+                            <i class="fas fa-check-circle fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-secondary text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Partially Used</h6>
+                                <h2 class="mb-0">{{ partially_used_count|default(0) }}</h2>
+                                <small>Some categories used</small>
+                            </div>
+                            <i class="fas fa-hourglass-half fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-danger text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Fully Used</h6>
+                                <h2 class="mb-0">{{ fully_used_count|default(0) }}</h2>
+                                <small>All categories used</small>
+                            </div>
+                            <i class="fas fa-check-double fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card stats-card bg-warning text-white">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="card-title">Today's Activations</h6>
+                                <h2 class="mb-0">{{ today_count }}</h2>
+                                <small>Last 24 hours</small>
+                            </div>
+                            <i class="fas fa-calendar-day fa-3x opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Activate User</h5>
+            <!-- Activation Form -->
+            <div class="col-md-5 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-plus-circle me-2"></i>Create New Activation
+                        </h5>
                     </div>
                     <div class="card-body">
-                        <form method="POST">
+                        <form method="POST" id="activationForm">
                             <div class="mb-3">
-                                <label for="email" class="form-label">User Email</label>
-                                <input type="email" class="form-control" id="email" name="email" required>
+                                <label for="email" class="form-label fw-bold">
+                                    <i class="fas fa-envelope me-1 text-muted"></i>User Email
+                                </label>
+                                <input type="email" class="form-control" id="email" name="email" 
+                                       placeholder="student@example.com" required>
+                                <div class="form-text">Student's email address for notifications</div>
                             </div>
+                            
                             <div class="mb-3">
-                                <label for="index_number" class="form-label">Index Number</label>
+                                <label for="index_number" class="form-label fw-bold">
+                                    <i class="fas fa-id-card me-1 text-muted"></i>KCSE Index Number
+                                </label>
                                 <input type="text" class="form-control" id="index_number" name="index_number"
                                     placeholder="12345678901/2024" required>
-                                <div class="form-text">Format: 11 digits, slash, 4 digits</div>
+                                <div class="form-text">Format: 11 digits, slash, 4-digit year (e.g., 12345678901/2024)</div>
                             </div>
+                            
                             <div class="mb-3">
-                                <label for="mpesa_receipt" class="form-label">M-Pesa Receipt</label>
-                                <input type="text" class="form-control" id="mpesa_receipt" name="mpesa_receipt"
-                                    placeholder="ABC123DEF4" required>
-                                <div class="form-text">10 alphanumeric characters</div>
+                                <label for="payment_receipt" class="form-label fw-bold">
+                                    <i class="fas fa-receipt me-1 text-muted"></i>M-PESA Receipt / Reference
+                                </label>
+                                <input type="text" class="form-control text-uppercase" id="payment_receipt" name="payment_receipt"
+                                    placeholder="UBG9D6ZO3J" required>
+                                <div class="form-text">
+                                    <i class="fas fa-info-circle text-info me-1"></i>
+                                    The M-PESA receipt number from user's payment confirmation SMS
+                                </div>
                             </div>
-                            <input type="hidden" name="activation_type" value="manual">
-                            <button type="submit" class="btn btn-success">Activate User</button>
+                            
+                            <div class="mb-3">
+                                <label for="activation_type" class="form-label fw-bold">
+                                    <i class="fas fa-tag me-1 text-muted"></i>Activation Type
+                                </label>
+                                <select class="form-select" id="activation_type" name="activation_type">
+                                    <option value="manual">Manual (Standard)</option>
+                                    <option value="payment_recovery">Payment Recovery</option>
+                                    <option value="admin_grant">Admin Grant</option>
+                                </select>
+                            </div>
+                            
+                            <hr>
+                            
+                            <div class="alert alert-info small">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>How One-Time Per Category Works:</strong>
+                                <ul class="mb-0 mt-2">
+                                    <li><strong>One category only:</strong> User can use this activation for ONE course category</li>
+                                    <li><strong>After use:</strong> The activation is marked as used for that specific category</li>
+                                    <li><strong>Different category:</strong> User can use the SAME activation for a DIFFERENT category (one use per category)</li>
+                                    <li><strong>Reusing same category:</strong> User cannot reuse activation for the same category - they must pay</li>
+                                    <li><strong>Multiple categories:</strong> One activation can cover up to 6 different categories (one each)</li>
+                                </ul>
+                            </div>
+                            
+                            <div class="alert alert-warning small">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                <strong>Note:</strong> Each category can only be accessed ONCE with this activation. If user tries the same category again, they will be prompted to pay.
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success w-100 py-2" id="submitBtn">
+                                <i class="fas fa-key me-2"></i>Activate User
+                            </button>
                         </form>
                     </div>
                 </div>
             </div>
 
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h5>Activation Instructions</h5>
+            <!-- Instructions & Recent Activations -->
+            <div class="col-md-7 mb-4">
+                <!-- Instructions Card -->
+                <div class="card shadow-sm mb-4">
+                    <div class="card-header bg-info text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-info-circle me-2"></i>Activation Instructions
+                        </h5>
                     </div>
                     <div class="card-body">
-                        <h6>When to use manual activation:</h6>
-                        <ul>
-                            <li>User paid but didn't receive results</li>
-                            <li>Payment confirmation failed</li>
-                            <li>System error during payment processing</li>
-                            <li>User has valid M-Pesa receipt but no access</li>
-                        </ul>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-clock text-warning me-2"></i>When to use manual activation:</h6>
+                                <ul class="mb-3">
+                                    <li>User paid but didn't receive results</li>
+                                    <li>Payment confirmation failed due to technical issues</li>
+                                    <li>System error during payment processing</li>
+                                    <li>User has valid M-PESA receipt but no access</li>
+                                    <li>Testing or demonstration purposes</li>
+                                    <li>Compensation for technical issues</li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6><i class="fas fa-cogs text-success me-2"></i>What happens after activation:</h6>
+                                <ul class="mb-3">
+                                    <li>User can access ONE category without paying</li>
+                                    <li>After using a category, it's marked as "used"</li>
+                                    <li>User can use SAME activation for different categories</li>
+                                    <li>Cannot reuse same category - will be prompted to pay</li>
+                                    <li>M-PESA receipt is linked to the user for retrieval</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Category Usage Example -->
+                        <div class="alert alert-secondary small mt-2">
+                            <i class="fas fa-lightbulb me-2 text-warning"></i>
+                            <strong>Example Usage:</strong>
+                            <div class="mt-2">
+                                <span class="badge bg-success category-badge">Diploma (FREE)</span> → 
+                                <span class="badge bg-secondary category-badge used-category">Diploma (USED - can't reuse)</span>
+                                <span class="mx-2">→</span>
+                                <span class="badge bg-success category-badge">Certificate (FREE)</span> → 
+                                <span class="badge bg-secondary category-badge used-category">Certificate (USED)</span>
+                                <span class="mx-2">→</span>
+                                <span class="badge bg-danger category-badge">Diploma (PAY REQUIRED)</span>
+                            </div>
+                            <div class="mt-2 text-muted">
+                                <small>User can use activation for multiple <strong>different</strong> categories, but each category only once!</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
 
-                        <h6>What happens after activation:</h6>
-                        <ul>
-                            <li>User can enter grades again</li>
-                            <li>Payment will be bypassed</li>
-                            <li>User will get results immediately</li>
-                            <li>Activation record is saved for tracking</li>
-                        </ul>
-
-                        <div class="alert alert-info">
-                            <strong>Note:</strong> This activation allows the user to bypass payment and access all
-                            course categories.
+                <!-- Recent Activations List -->
+                <div class="card shadow-sm">
+                    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Recent Activations
+                        </h5>
+                        <div class="search-box">
+                            <input type="text" class="form-control form-control-sm" id="searchActivations" 
+                                   placeholder="Search by index, email, or receipt...">
+                        </div>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover mb-0" id="activationsTable">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Index Number</th>
+                                        <th>Email</th>
+                                        <th>M-PESA Receipt</th>
+                                        <th>Used Categories</th>
+                                        <th>Available Categories</th>
+                                        <th>Status</th>
+                                        <th>Activated By</th>
+                                        <th>Activated At</th>
+                                        <th>Last Used</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if activations %}
+                                        {% for activation in activations %}
+                                        <tr class="activation-row">
+                                            <td>
+                                                <code>{{ activation.index_number }}</code>
+                                                {% if activation.has_courses %}
+                                                    <i class="fas fa-check-circle text-success ms-1" title="Has courses generated"></i>
+                                                {% endif %}
+                                            </td>
+                                            <td>{{ activation.email }}</td>
+                                            <td>
+                                                <code class="text-primary">{{ activation.payment_receipt }}</code>
+                                                {% if activation.linked_payment_id %}
+                                                    <i class="fas fa-link text-info ms-1" title="Linked to payment record"></i>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% set used_flows = activation.used_flows|default([]) %}
+                                                {% if used_flows %}
+                                                    {% for flow in used_flows %}
+                                                        <span class="badge bg-secondary category-badge used-category" title="Used for {{ flow|upper }}">
+                                                            <i class="fas fa-check me-1"></i>{{ flow|upper }}
+                                                        </span>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <span class="badge bg-info category-badge">None used yet</span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% set all_categories = ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'] %}
+                                                {% set used_flows = activation.used_flows|default([]) %}
+                                                {% set available_categories = [] %}
+                                                {% for cat in all_categories %}
+                                                    {% if cat not in used_flows %}
+                                                        {% set _ = available_categories.append(cat) %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                {% if available_categories %}
+                                                    {% for cat in available_categories %}
+                                                        <span class="badge bg-success category-badge available-category info-tooltip" 
+                                                              title="Available for {{ cat|upper }}">
+                                                            {{ cat|upper }}
+                                                        </span>
+                                                    {% endfor %}
+                                                {% else %}
+                                                    <span class="badge bg-danger category-badge fully-used">
+                                                        <i class="fas fa-ban me-1"></i>No categories left
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                {% set used_count = activation.used_flows|default([])|length %}
+                                                {% set remaining_count = 6 - used_count %}
+                                                {% if activation.is_active %}
+                                                    {% if remaining_count > 0 %}
+                                                        <span class="badge bg-success">
+                                                            <i class="fas fa-check-circle me-1"></i>Active ({{ remaining_count }} left)
+                                                        </span>
+                                                    {% else %}
+                                                        <span class="badge bg-danger">
+                                                            <i class="fas fa-ban me-1"></i>Expired (All used)
+                                                        </span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="badge bg-secondary">
+                                                        <i class="fas fa-clock me-1"></i>Inactive
+                                                    </span>
+                                                {% endif %}
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-user-shield me-1 text-muted"></i>
+                                                {{ activation.activated_by }}
+                                            </td>
+                                            <td>
+                                                <i class="fas fa-calendar me-1 text-muted"></i>
+                                                {{ activation.activated_at.strftime('%Y-%m-%d %H:%M') if activation.activated_at else 'N/A' }}
+                                            </td>
+                                            <td>
+                                                {% if activation.last_used_at %}
+                                                    <i class="fas fa-calendar-check me-1 text-muted"></i>
+                                                    {{ activation.last_used_at.strftime('%Y-%m-%d %H:%M') }}
+                                                    <br>
+                                                    <small class="text-muted">Last: {{ activation.last_used_flow|upper }}</small>
+                                                {% else %}
+                                                    <span class="text-muted">Never used</span>
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    {% else %}
+                                        <tr>
+                                            <td colspan="9" class="text-center py-4">
+                                                <i class="fas fa-inbox fa-2x text-muted mb-2 d-block"></i>
+                                                No activations found. Create your first activation above.
+                                            </td>
+                                        </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="card-footer bg-light">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="fas fa-database me-1"></i>
+                                Showing {{ activations|length }} of {{ total_count }} total activations
+                            </small>
+                            <a href="{{ url_for('admin_activations') }}" class="btn btn-sm btn-outline-primary">
+                                <i class="fas fa-list me-1"></i>View All Activations
+                            </a>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Auto-format index number input
+        const indexInput = document.getElementById('index_number');
+        if (indexInput) {
+            indexInput.addEventListener('input', function(e) {
+                let value = e.target.value.replace(/[^0-9]/g, '');
+                if (value.length > 11) {
+                    value = value.slice(0, 11) + '/' + value.slice(11, 15);
+                }
+                e.target.value = value;
+            });
+        }
+
+        // Format receipt to uppercase
+        const receiptInput = document.getElementById('payment_receipt');
+        if (receiptInput) {
+            receiptInput.addEventListener('input', function(e) {
+                e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+            });
+        }
+
+        // Search functionality for activations table
+        const searchInput = document.getElementById('searchActivations');
+        if (searchInput) {
+            searchInput.addEventListener('keyup', function() {
+                const searchTerm = this.value.toLowerCase();
+                const table = document.getElementById('activationsTable');
+                const rows = table.getElementsByTagName('tr');
+                
+                for (let i = 1; i < rows.length; i++) {
+                    const row = rows[i];
+                    const indexCell = row.cells[0];
+                    const emailCell = row.cells[1];
+                    const receiptCell = row.cells[2];
+                    
+                    if (indexCell && emailCell && receiptCell) {
+                        const indexText = indexCell.textContent.toLowerCase();
+                        const emailText = emailCell.textContent.toLowerCase();
+                        const receiptText = receiptCell.textContent.toLowerCase();
+                        
+                        if (indexText.includes(searchTerm) || 
+                            emailText.includes(searchTerm) || 
+                            receiptText.includes(searchTerm)) {
+                            row.style.display = '';
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    }
+                }
+            });
+        }
+
+        // Form validation before submit
+        const form = document.getElementById('activationForm');
+        if (form) {
+            form.addEventListener('submit', function(e) {
+                const email = document.getElementById('email').value;
+                const indexNumber = document.getElementById('index_number').value;
+                const receipt = document.getElementById('payment_receipt').value;
+                
+                // Validate email
+                const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+                if (!emailPattern.test(email)) {
+                    e.preventDefault();
+                    alert('Please enter a valid email address');
+                    return false;
+                }
+                
+                // Validate index number format
+                const indexPattern = /^\d{11}\/\d{4}$/;
+                if (!indexPattern.test(indexNumber)) {
+                    e.preventDefault();
+                    alert('Please enter a valid index number (11 digits / 4 digits year)');
+                    return false;
+                }
+                
+                // Validate receipt (at least 5 alphanumeric characters)
+                if (receipt.length < 5) {
+                    e.preventDefault();
+                    alert('Please enter a valid M-PESA receipt (minimum 5 characters)');
+                    return false;
+                }
+                
+                // Confirm with admin
+                const confirmMsg = `You are about to activate:\n\nEmail: ${email}\nIndex: ${indexNumber}\nReceipt: ${receipt}\n\nThis activation allows ONE FREE ACCESS PER CATEGORY.\nThe user can use it for multiple different categories, but each category only once.\n\nProceed?`;
+                if (!confirm(confirmMsg)) {
+                    e.preventDefault();
+                    return false;
+                }
+                
+                // Disable submit button to prevent double submission
+                const submitBtn = document.getElementById('submitBtn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Activating...';
+                
+                return true;
+            });
+        }
+
+        // Auto-refresh statistics every 30 seconds (optional)
+        setInterval(function() {
+            fetch(window.location.href)
+                .then(response => response.text())
+                .then(html => {
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Update stats without full page reload
+                    const activeCount = doc.querySelector('.stats-card:first-child h2');
+                    const usedCount = doc.querySelector('.stats-card:nth-child(2) h2');
+                    const totalCount = doc.querySelector('.stats-card:nth-child(3) h2');
+                    const todayCount = doc.querySelector('.stats-card:nth-child(4) h2');
+                    
+                    if (activeCount) document.querySelector('.stats-card:first-child h2').textContent = activeCount.textContent;
+                    if (usedCount) document.querySelector('.stats-card:nth-child(2) h2').textContent = usedCount.textContent;
+                    if (totalCount) document.querySelector('.stats-card:nth-child(3) h2').textContent = totalCount.textContent;
+                    if (todayCount) document.querySelector('.stats-card:nth-child(4) h2').textContent = todayCount.textContent;
+                })
+                .catch(err => console.log('Auto-refresh error:', err));
+        }, 30000);
+        
+        // Add tooltip functionality
+        document.querySelectorAll('.info-tooltip').forEach(el => {
+            el.setAttribute('data-bs-toggle', 'tooltip');
+            el.setAttribute('data-bs-placement', 'top');
+        });
+        
+        // Initialize tooltips if Bootstrap is fully loaded
+        if (typeof bootstrap !== 'undefined' && bootstrap.Tooltip) {
+            var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl)
+            });
+        }
+    </script>
 </body>
 
 </html>

@@ -65,12 +65,11 @@
 <style>
     /* ============================================
         CUSTOM STYLES FOR HOME PAGE - BLUE THEME
-        (Preserving all functionality, only colors changed)
     ============================================= */
     
     /* Hero Section - Updated to Blue */
     .hero-section {
-        background: var(--gradient-primary); /* Changed from gradient-red */
+        background: var(--gradient-primary);
         color: var(--white);
         padding: 80px 0 60px;
         position: relative;
@@ -97,7 +96,7 @@
     }
     
     .hero-btn {
-        background: var(--gradient-yellow); /* Kept yellow accent */
+        background: var(--gradient-yellow);
         color: var(--black);
         font-weight: 700;
         padding: 14px 35px;
@@ -131,7 +130,7 @@
         box-shadow: var(--shadow-sm);
         transition: all 0.3s ease;
         height: 100%;
-        border-top: 4px solid var(--primary-blue); /* Changed from primary-red */
+        border-top: 4px solid var(--primary-blue);
     }
     
     .stat-card:hover {
@@ -144,7 +143,7 @@
         font-size: 2.2rem;
         font-weight: 800;
         margin-bottom: 8px;
-        color: var(--primary-blue); /* Changed from primary-red */
+        color: var(--primary-blue);
         line-height: 1;
     }
     
@@ -182,7 +181,7 @@
         transform: translateX(-50%);
         width: 80px;
         height: 4px;
-        background: var(--primary-yellow); /* Kept yellow */
+        background: var(--primary-yellow);
         border-radius: 2px;
     }
     
@@ -202,13 +201,13 @@
     .process-card:hover {
         transform: translateY(-5px);
         box-shadow: var(--shadow-md);
-        border-color: var(--primary-blue); /* Changed from primary-red */
+        border-color: var(--primary-blue);
     }
     
     .process-number {
         width: 60px;
         height: 60px;
-        background: var(--gradient-primary); /* Changed from gradient-red */
+        background: var(--gradient-primary);
         color: var(--white);
         border-radius: 50%;
         display: flex;
@@ -217,7 +216,7 @@
         font-size: 1.5rem;
         font-weight: 800;
         margin: 0 auto 20px;
-        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3); /* Updated shadow color */
+        box-shadow: 0 5px 15px rgba(13, 110, 253, 0.3);
     }
     
     .process-title {
@@ -260,7 +259,7 @@
         box-shadow: var(--shadow-md);
     }
     
-    /* Degree Card Specific Styles - Coming Soon */
+    /* Degree Card Specific Styles */
     .degree-card {
         position: relative;
     }
@@ -270,7 +269,7 @@
         position: absolute;
         top: 15px;
         right: -35px;
-        background: var(--primary-blue); /* Changed from primary-red */
+        background: var(--primary-blue);
         color: var(--white);
         padding: 8px 40px;
         font-size: 0.8rem;
@@ -282,7 +281,7 @@
         z-index: 2;
     }
     
-    /* Different border colors for each category - updated to blue variations */
+    /* Different border colors for each category */
     .category-card:nth-child(1) { border-top-color: var(--primary-blue); }
     .category-card:nth-child(2) { border-top-color: var(--primary-yellow); }
     .category-card:nth-child(3) { border-top-color: var(--info-blue); }
@@ -290,6 +289,7 @@
     .category-card:nth-child(5) { border-top-color: var(--primary-blue); }
     .category-card:nth-child(6) { border-top-color: var(--primary-yellow); }
     .category-card:nth-child(7) { border-top-color: var(--info-blue); }
+    .category-card:nth-child(8) { border-top-color: var(--primary-dark-blue); }
     
     .category-icon {
         font-size: 3rem;
@@ -299,7 +299,7 @@
     }
     
     .category-icon i {
-        color: var(--primary-blue); /* Changed from primary-red */
+        color: var(--primary-blue);
     }
     
     .category-card:nth-child(1) .category-icon i { color: var(--primary-blue); }
@@ -309,6 +309,7 @@
     .category-card:nth-child(5) .category-icon i { color: var(--primary-blue); }
     .category-card:nth-child(6) .category-icon i { color: var(--primary-yellow); }
     .category-card:nth-child(7) .category-icon i { color: var(--info-blue); }
+    .category-card:nth-child(8) .category-icon i { color: var(--primary-dark-blue); }
     
     .category-title {
         font-size: 1.4rem;
@@ -327,7 +328,7 @@
     }
     
     .category-btn {
-        background: var(--gradient-primary); /* Changed from gradient-red */
+        background: var(--gradient-primary);
         color: var(--white);
         border: none;
         padding: 10px 25px;
@@ -364,26 +365,117 @@
         background: var(--gradient-primary);
     }
     
-    /* Additional button styles for degree card */
-    .estimate-btn {
-        background: var(--gradient-yellow);
-        color: var(--black);
-        border: none;
-        padding: 10px 20px;
-        border-radius: var(--radius-md);
-        font-weight: 700;
-        font-size: 0.9rem;
+    /* FLOATING PAYMENT ISSUE BUTTON */
+    .floating-payment-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
         transition: all 0.3s ease;
-        box-shadow: var(--shadow-sm);
-        margin-top: 10px;
-        width: 100%;
+        z-index: 1000;
+        border: none;
+        color: white;
     }
     
-    .estimate-btn:hover {
+    .floating-payment-btn:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(220, 53, 69, 0.6);
+    }
+    
+    .floating-payment-btn i {
+        font-size: 1.8rem;
+    }
+    
+    /* Mobile adjustment for floating button */
+    @media (max-width: 768px) {
+        .floating-payment-btn {
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+        }
+        .floating-payment-btn i {
+            font-size: 1.4rem;
+        }
+    }
+    
+    /* Payment Modal Styles */
+    .payment-issue-modal .modal-content {
+        border-radius: 20px;
+        border: none;
+    }
+    
+    .payment-issue-modal .modal-header {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        border-radius: 20px 20px 0 0;
+        border: none;
+    }
+    
+    .payment-issue-modal .modal-header .btn-close {
+        filter: brightness(0) invert(1);
+    }
+    
+    .payment-issue-modal .form-control,
+    .payment-issue-modal .form-select {
+        border-radius: 10px;
+        padding: 12px;
+        border: 1px solid #dee2e6;
+    }
+    
+    .payment-issue-modal .form-control:focus,
+    .payment-issue-modal .form-select:focus {
+        border-color: #dc3545;
+        box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+    }
+    
+    .btn-submit-issue {
+        background: linear-gradient(135deg, #dc3545, #c82333);
+        color: white;
+        border: none;
+        padding: 12px;
+        border-radius: 10px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    
+    .btn-submit-issue:hover {
         transform: translateY(-2px);
-        box-shadow: var(--shadow-md);
-        background: var(--primary-yellow);
-        color: var(--black);
+        box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        color: white;
+    }
+    
+    /* Cooldown Timer Styles */
+    .cooldown-overlay {
+        position: fixed;
+        bottom: 100px;
+        right: 30px;
+        background: white;
+        border-radius: 50px;
+        padding: 10px 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        z-index: 999;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #dc3545;
+        border-left: 4px solid #dc3545;
+    }
+    
+    @media (max-width: 768px) {
+        .cooldown-overlay {
+            bottom: 85px;
+            right: 20px;
+            padding: 6px 12px;
+            font-size: 0.75rem;
+        }
     }
     
     /* Benefits Section */
@@ -410,7 +502,7 @@
     
     .benefit-list li:hover {
         transform: translateX(8px);
-        color: var(--primary-blue); /* Changed from primary-red */
+        color: var(--primary-blue);
     }
     
     .benefit-list li:last-child {
@@ -423,7 +515,7 @@
         font-weight: bold;
         font-size: 0.9rem;
         margin-right: 15px;
-        background: var(--primary-blue); /* Changed from primary-red */
+        background: var(--primary-blue);
         width: 30px;
         height: 30px;
         min-width: 30px;
@@ -434,23 +526,9 @@
         box-shadow: var(--shadow-sm);
     }
     
-    .benefits-image {
-        max-width: 100%;
-        height: auto;
-        border-radius: var(--radius-md);
-        box-shadow: var(--shadow-md);
-        transition: all 0.3s ease;
-        border: 5px solid var(--white);
-    }
-    
-    .benefits-image:hover {
-        transform: scale(1.02);
-        box-shadow: var(--shadow-lg);
-    }
-    
-    /* CTA Section - Updated to Blue */
+    /* CTA Section */
     .cta-section {
-        background: var(--gradient-primary); /* Changed from dark-grey */
+        background: var(--gradient-primary);
         color: var(--white);
         padding: 60px 0;
         text-align: center;
@@ -484,8 +562,6 @@
         font-size: 1.1rem;
         transition: all 0.3s ease;
         box-shadow: var(--shadow-md);
-        position: relative;
-        overflow: hidden;
     }
     
     .cta-btn:hover {
@@ -494,7 +570,7 @@
         color: var(--black);
     }
     
-    /* Degree Modal - Updated to Blue */
+    /* Degree Modal */
     #degreeModal .modal-header {
         background: var(--gradient-primary) !important;
     }
@@ -512,190 +588,59 @@
         background: var(--gradient-primary);
     }
     
-    /* Responsive Design (unchanged) */
+    /* Responsive Design */
     @media (max-width: 1200px) {
-        .hero-title {
-            font-size: 2.2rem;
-        }
-        
-        .section-title {
-            font-size: 1.8rem;
-        }
+        .hero-title { font-size: 2.2rem; }
+        .section-title { font-size: 1.8rem; }
     }
     
     @media (max-width: 992px) {
-        .hero-section {
-            padding: 70px 0 50px;
-        }
-        
-        .hero-title {
-            font-size: 2rem;
-        }
-        
-        .hero-subtitle {
-            font-size: 1.1rem;
-        }
-        
-        .section-title {
-            font-size: 1.6rem;
-            margin-bottom: 2.5rem;
-        }
-        
-        .section-title::after {
-            bottom: -10px;
-        }
-        
-        .stat-number {
-            font-size: 2rem;
-        }
-        
-        .category-description {
-            min-height: auto;
-        }
-        
-        .benefits-image {
-            margin-top: 30px;
-        }
+        .hero-section { padding: 70px 0 50px; }
+        .hero-title { font-size: 2rem; }
+        .hero-subtitle { font-size: 1.1rem; }
+        .section-title { font-size: 1.6rem; margin-bottom: 2.5rem; }
+        .section-title::after { bottom: -10px; }
+        .stat-number { font-size: 2rem; }
+        .category-description { min-height: auto; }
     }
     
     @media (max-width: 768px) {
-        .hero-section {
-            padding: 60px 0 40px;
-        }
-        
-        .hero-title {
-            font-size: 1.8rem;
-        }
-        
-        .hero-subtitle {
-            font-size: 1rem;
-        }
-        
-        .hero-btn, .cta-btn {
-            padding: 12px 30px;
-            font-size: 1rem;
-        }
-        
-        .section-title {
-            font-size: 1.5rem;
-            margin-bottom: 2rem;
-        }
-        
-        .stats-section, .process-section, .categories-section, .benefits-section {
-            padding: 50px 0;
-        }
-        
-        .stat-card {
-            padding: 25px 15px;
-        }
-        
-        .process-card {
-            margin-bottom: 20px;
-            padding: 25px 20px;
-        }
-        
-        .category-card {
-            padding: 30px 20px;
-        }
-        
-        .category-title {
-            font-size: 1.3rem;
-        }
-        
-        .degree-card::before {
-            top: 10px;
-            right: -30px;
-            font-size: 0.7rem;
-            padding: 6px 30px;
-        }
-        
-        .benefit-list li {
-            font-size: 1rem;
-            padding: 12px 0;
-        }
-        
-        .cta-title {
-            font-size: 1.6rem;
-        }
-        
-        .cta-description {
-            font-size: 1rem;
-        }
+        .hero-section { padding: 60px 0 40px; }
+        .hero-title { font-size: 1.8rem; }
+        .hero-subtitle { font-size: 1rem; }
+        .hero-btn, .cta-btn { padding: 12px 30px; font-size: 1rem; }
+        .section-title { font-size: 1.5rem; margin-bottom: 2rem; }
+        .stats-section, .process-section, .categories-section, .benefits-section { padding: 50px 0; }
+        .stat-card { padding: 25px 15px; }
+        .process-card { margin-bottom: 20px; padding: 25px 20px; }
+        .category-card { padding: 30px 20px; }
+        .category-title { font-size: 1.3rem; }
+        .degree-card::before { top: 10px; right: -30px; font-size: 0.7rem; padding: 6px 30px; }
+        .benefit-list li { font-size: 1rem; padding: 12px 0; }
+        .cta-title { font-size: 1.6rem; }
+        .cta-description { font-size: 1rem; }
     }
     
     @media (max-width: 576px) {
-        .hero-section {
-            padding: 50px 0 30px;
-        }
-        
-        .hero-title {
-            font-size: 1.6rem;
-        }
-        
-        .hero-subtitle {
-            font-size: 0.95rem;
-            margin-bottom: 1.5rem;
-        }
-        
-        .section-title {
-            font-size: 1.4rem;
-        }
-        
-        .process-number {
-            width: 50px;
-            height: 50px;
-            font-size: 1.3rem;
-        }
-        
-        .process-title {
-            font-size: 1.2rem;
-        }
-        
-        .category-icon {
-            font-size: 2.5rem;
-        }
-        
-        .category-title {
-            font-size: 1.2rem;
-        }
-        
-        .degree-card::before {
-            top: 8px;
-            right: -25px;
-            font-size: 0.6rem;
-            padding: 5px 25px;
-        }
-        
-        .benefit-list li {
-            font-size: 0.95rem;
-        }
-        
-        .benefit-list li::before {
-            width: 25px;
-            height: 25px;
-            min-width: 25px;
-            font-size: 0.8rem;
-            margin-right: 10px;
-        }
-        
-        .cta-section {
-            padding: 50px 0;
-        }
-        
-        .cta-title {
-            font-size: 1.4rem;
-        }
-        
-        .cta-description {
-            font-size: 0.95rem;
-        }
+        .hero-section { padding: 50px 0 30px; }
+        .hero-title { font-size: 1.6rem; }
+        .hero-subtitle { font-size: 0.95rem; margin-bottom: 1.5rem; }
+        .section-title { font-size: 1.4rem; }
+        .process-number { width: 50px; height: 50px; font-size: 1.3rem; }
+        .process-title { font-size: 1.2rem; }
+        .category-icon { font-size: 2.5rem; }
+        .category-title { font-size: 1.2rem; }
+        .degree-card::before { top: 8px; right: -25px; font-size: 0.6rem; padding: 5px 25px; }
+        .benefit-list li { font-size: 0.95rem; }
+        .benefit-list li::before { width: 25px; height: 25px; min-width: 25px; font-size: 0.8rem; margin-right: 10px; }
+        .cta-section { padding: 50px 0; }
+        .cta-title { font-size: 1.4rem; }
+        .cta-description { font-size: 0.95rem; }
     }
     
     /* Grid adjustments for mobile */
     @media (max-width: 768px) {
-        .row-cols-md-2 > * {
-            width: 100%;
-        }
+        .row-cols-md-2 > * { width: 100%; }
     }
 </style>
 
@@ -818,6 +763,7 @@
     <div class="container">
         <h2 class="section-title text-center">Explore Course Categories</h2>
         <div class="row g-3">
+            <!-- Degree Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card degree-card animate__animated" data-animate="fadeInUp">
                     <div class="category-icon">
@@ -825,18 +771,13 @@
                     </div>
                     <h3 class="category-title">Degree Courses</h3>
                     <p class="category-description">For students with C+ and above. Pursue bachelor's degrees in Engineering, Medicine, ICT, Business, Law, and more.</p>
-                    
-                    <!-- Button to open modal instead of direct link -->
-                    <button class="btn category-btn" data-bs-toggle="modal" data-bs-target="#degreeModal">
+                    <a href="/degree" class="btn category-btn">
                         <i class="fas fa-graduation-cap me-2"></i>Explore Degrees
-                    </button>
-                    
-                    <!-- Additional Estimate Button in Card -->
-                    <button class="btn estimate-btn" onclick="showClusterPointWarning()">
-                        <i class="fas fa-calculator me-2"></i>Estimate Cluster Points
-                    </button>
+                    </a>
                 </div>
             </div>
+
+            <!-- Diploma Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="100">
                     <div class="category-icon">
@@ -849,8 +790,10 @@
                     </a>
                 </div>
             </div>
+
+            <!-- KMTC Courses -->
             <div class="col-lg-4 col-md-6">
-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
+                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="200">
                     <div class="category-icon">
                         <i class="fas fa-hospital"></i>
                     </div>
@@ -861,8 +804,10 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Teacher Training (TTC) -->
             <div class="col-lg-4 col-md-6">
-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
+                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="300">
                     <div class="category-icon">
                         <i class="fas fa-chalkboard-teacher"></i>
                     </div>
@@ -873,8 +818,10 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Certificate Courses -->
             <div class="col-lg-4 col-md-6">
-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="200">
+                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
                     <div class="category-icon">
                         <i class="fas fa-certificate"></i>
                     </div>
@@ -885,8 +832,10 @@
                     </a>
                 </div>
             </div>
+
+            <!-- Artisan Courses -->
             <div class="col-lg-4 col-md-6">
-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="300">
+                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
                     <div class="category-icon">
                         <i class="fas fa-tools"></i>
                     </div>
@@ -894,19 +843,6 @@
                     <p class="category-description">For D plain, D–, and E. Hands-on training in plumbing, electrical installation, welding, masonry, and crafts.</p>
                     <a href="/artisan" class="btn category-btn">
                         <i class="fas fa-hammer me-2"></i>Explore Artisan
-                    </a>
-                </div>
-            </div>
-            
-            <div class="col-lg-4 col-md-6">
-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
-                    <div class="category-icon">
-                        <i class="fas fa-briefcase"></i>
-                    </div>
-                    <h3 class="category-title">Short Courses</h3>
-                    <p class="category-description">Enhance your skills with free online courses from top platforms to boost your employability and career prospects.</p>
-                    <a href="https://www.coursera.org/courses?query=free" target="_blank" class="btn category-btn">
-                        <i class="fas fa-rocket me-2"></i>Explore Short Courses
                     </a>
                 </div>
             </div>
@@ -918,7 +854,7 @@
 <section class="benefits-section">
     <div class="container">
         <div class="row align-items-center">
-            <div class="col-lg-6 mb-4 mb-lg-0">
+            <div class="col-lg-12">
                 <h2 class="section-title">Why Choose CourseChecker?</h2>
                 <ul class="benefit-list mt-4">
                     <li>Personalized course matching based on your KCSE performance</li>
@@ -927,9 +863,9 @@
                     <li>Trusted by tens of thousands of Kenyan students and parents</li>
                     <li>User-friendly interface with comprehensive course details</li>
                     <li>Direct links to official application portals for seamless applications</li>
+                    <li>24/7 Support via AI Chat and email</li>
                 </ul>
             </div>
-            
         </div>
     </div>
 </section>
@@ -944,6 +880,91 @@
         </a>
     </div>
 </section>
+
+<!-- Floating Payment Issue Button -->
+<div class="floating-payment-btn" id="floatingPaymentBtn">
+    <i class="fas fa-exclamation-triangle"></i>
+</div>
+
+<!-- Cooldown Timer Display -->
+<div id="cooldownTimer" class="cooldown-overlay" style="display: none;"></div>
+
+<!-- Payment Issue Modal -->
+<div class="modal fade payment-issue-modal" id="paymentIssueModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-exclamation-triangle me-2"></i>Report Payment Issue
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div id="cooldownMessage" style="display: none;">
+                    <div class="alert alert-warning text-center">
+                        <i class="fas fa-hourglass-half fa-2x mb-2 d-block"></i>
+                        <strong>Please wait before submitting another report</strong><br>
+                        You can submit another report after <span id="cooldownRemaining"></span>
+                    </div>
+                </div>
+                
+                <div id="reportForm">
+                    <p class="text-muted mb-3">Fill in the details below to report your payment issue. Our support team will review it within 24-48 hours.</p>
+                    
+                    <form id="paymentIssueForm" action="{{ url_for('submit_payment_issue') }}" method="POST" enctype="multipart/form-data">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Email Address</label>
+                            <input type="email" class="form-control" name="email" required 
+                                   placeholder="yourname@gmail.com">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">KCSE Index Number</label>
+                            <input type="text" class="form-control" id="modalIndexNumber" name="index_number" required 
+                                   placeholder="12345678901/2024">
+                            <small class="text-muted">Format: 11 digits / 4-digit year</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">M-PESA Receipt Number</label>
+                            <input type="text" class="form-control text-uppercase" name="mpesa_receipt" required 
+                                   placeholder="UBG9D6ZO3J">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Course Category</label>
+                            <select class="form-select" name="category" required>
+                                <option value="">Select category...</option>
+                                <option value="degree">Degree Courses</option>
+                                <option value="diploma">Diploma Courses</option>
+                                <option value="certificate">Certificate Courses</option>
+                                <option value="artisan">Artisan Courses</option>
+                                <option value="kmtc">KMTC Courses</option>
+                                <option value="ttc">Teacher Training (TTC)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">M-PESA Message Screenshot</label>
+                            <input type="file" class="form-control" name="screenshot" accept="image/*" required>
+                            <small class="text-muted">Upload a screenshot of your M-PESA confirmation message (max 5MB)</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Additional Notes (Optional)</label>
+                            <textarea class="form-control" name="notes" rows="3" 
+                                      placeholder="Describe any issues you encountered..."></textarea>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-submit-issue w-100">
+                            <i class="fas fa-paper-plane me-2"></i>Submit Report
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- Degree Courses Modal -->
 <div class="modal fade modal-custom" id="degreeModal" tabindex="-1" aria-labelledby="degreeModalLabel" aria-hidden="true">
@@ -1044,6 +1065,176 @@
 
 {% block scripts %}
 <script>
+    // ============================================
+    // 12-HOUR COOLDOWN SYSTEM
+    // ============================================
+    
+    const COOLDOWN_HOURS = 12;
+    const COOLDOWN_KEY = 'payment_issue_cooldown';
+    
+    function setCooldown() {
+        const cooldownEnd = new Date();
+        cooldownEnd.setHours(cooldownEnd.getHours() + COOLDOWN_HOURS);
+        localStorage.setItem(COOLDOWN_KEY, cooldownEnd.getTime());
+        updateCooldownDisplay();
+    }
+    
+    function getCooldownRemaining() {
+        const cooldownEnd = localStorage.getItem(COOLDOWN_KEY);
+        if (!cooldownEnd) return 0;
+        
+        const now = new Date().getTime();
+        const remaining = parseInt(cooldownEnd) - now;
+        
+        if (remaining <= 0) {
+            localStorage.removeItem(COOLDOWN_KEY);
+            return 0;
+        }
+        
+        return remaining;
+    }
+    
+    function formatCooldownTime(ms) {
+        const hours = Math.floor(ms / (1000 * 60 * 60));
+        const minutes = Math.floor((ms % (1000 * 60 * 60)) / (1000 * 60));
+        const seconds = Math.floor((ms % (1000 * 60)) / 1000);
+        
+        if (hours > 0) {
+            return `${hours} hour${hours > 1 ? 's' : ''} ${minutes} minute${minutes > 1 ? 's' : ''}`;
+        } else if (minutes > 0) {
+            return `${minutes} minute${minutes > 1 ? 's' : ''} ${seconds} second${seconds > 1 ? 's' : ''}`;
+        } else {
+            return `${seconds} second${seconds > 1 ? 's' : ''}`;
+        }
+    }
+    
+    function updateCooldownDisplay() {
+        const remaining = getCooldownRemaining();
+        const cooldownTimer = document.getElementById('cooldownTimer');
+        
+        if (remaining > 0) {
+            cooldownTimer.style.display = 'block';
+            cooldownTimer.innerHTML = `<i class="fas fa-hourglass-half me-1"></i> Next report in: ${formatCooldownTime(remaining)}`;
+            
+            // Update every second
+            setTimeout(updateCooldownDisplay, 1000);
+        } else {
+            cooldownTimer.style.display = 'none';
+        }
+    }
+    
+    function isOnCooldown() {
+        return getCooldownRemaining() > 0;
+    }
+    
+    // ============================================
+    // FLOATING BUTTON AND MODAL HANDLERS
+    // ============================================
+    
+    const floatingBtn = document.getElementById('floatingPaymentBtn');
+    const paymentModal = new bootstrap.Modal(document.getElementById('paymentIssueModal'));
+    const cooldownMessage = document.getElementById('cooldownMessage');
+    const reportForm = document.getElementById('reportForm');
+    const cooldownRemainingSpan = document.getElementById('cooldownRemaining');
+    
+    floatingBtn.addEventListener('click', function() {
+        if (isOnCooldown()) {
+            // Show cooldown message
+            const remaining = getCooldownRemaining();
+            cooldownRemainingSpan.textContent = formatCooldownTime(remaining);
+            cooldownMessage.style.display = 'block';
+            reportForm.style.display = 'none';
+        } else {
+            // Show form
+            cooldownMessage.style.display = 'none';
+            reportForm.style.display = 'block';
+        }
+        paymentModal.show();
+    });
+    
+    // Auto-format index number
+    const modalIndexInput = document.getElementById('modalIndexNumber');
+    if (modalIndexInput) {
+        modalIndexInput.addEventListener('input', function(e) {
+            let value = e.target.value.replace(/[^0-9]/g, '');
+            if (value.length > 11) {
+                value = value.slice(0, 11) + '/' + value.slice(11, 15);
+            }
+            e.target.value = value;
+        });
+    }
+    
+    // Handle form submission with cooldown
+    const form = document.getElementById('paymentIssueForm');
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            if (isOnCooldown()) {
+                e.preventDefault();
+                alert('Please wait for the cooldown period before submitting another report.');
+                return false;
+            }
+            
+            // Validate before submitting
+            const email = form.querySelector('[name="email"]').value;
+            const indexNumber = form.querySelector('[name="index_number"]').value;
+            const receipt = form.querySelector('[name="mpesa_receipt"]').value;
+            const category = form.querySelector('[name="category"]').value;
+            const screenshot = form.querySelector('[name="screenshot"]').files[0];
+            
+            const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+            if (!emailPattern.test(email)) {
+                e.preventDefault();
+                alert('Please enter a valid email address');
+                return false;
+            }
+            
+            const indexPattern = /^\d{11}\/\d{4}$/;
+            if (!indexPattern.test(indexNumber)) {
+                e.preventDefault();
+                alert('Please enter a valid index number (11 digits / 4 digits year)');
+                return false;
+            }
+            
+            if (receipt.length < 5) {
+                e.preventDefault();
+                alert('Please enter a valid M-PESA receipt (minimum 5 characters)');
+                return false;
+            }
+            
+            if (!category) {
+                e.preventDefault();
+                alert('Please select a course category');
+                return false;
+            }
+            
+            if (!screenshot) {
+                e.preventDefault();
+                alert('Please upload a screenshot of your M-PESA message');
+                return false;
+            }
+            
+            if (screenshot.size > 5 * 1024 * 1024) {
+                e.preventDefault();
+                alert('Screenshot file size must be less than 5MB');
+                return false;
+            }
+            
+            // Set cooldown after successful validation
+            setCooldown();
+            
+            // Disable button to prevent double submission
+            const submitBtn = form.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+            
+            return true;
+        });
+    }
+    
+    // ============================================
+    // EXISTING ANIMATION AND SCROLL CODE
+    // ============================================
+    
     // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
@@ -1058,7 +1249,6 @@
                     behavior: 'smooth'
                 });
                 
-                // Update active nav link
                 document.querySelectorAll('.nav-link').forEach(link => {
                     link.classList.remove('active');
                 });
@@ -1091,13 +1281,11 @@
         });
     }, observerOptions);
     
-    // Observe all animated elements
     document.querySelectorAll('[data-animate]').forEach(el => {
         el.style.opacity = '0';
         observer.observe(el);
     });
     
-    // Animate cards on scroll
     const cardObserver = new IntersectionObserver((entries) => {
         entries.forEach(entry => {
             if(entry.isIntersecting) {
@@ -1116,56 +1304,36 @@
         cardObserver.observe(card);
     });
     
-    // Show cluster points warning modal
     function showClusterPointWarning() {
-        // Close degree modal if open
         const degreeModal = bootstrap.Modal.getInstance(document.getElementById('degreeModal'));
         if (degreeModal) {
             degreeModal.hide();
         }
-        
-        // Show warning modal
         const clusterWarningModal = new bootstrap.Modal(document.getElementById('clusterWarningModal'));
         clusterWarningModal.show();
     }
     
-    // Redirect to cluster points calculator
     function redirectToClusterPoints() {
-        // Close warning modal
         const clusterWarningModal = bootstrap.Modal.getInstance(document.getElementById('clusterWarningModal'));
         if (clusterWarningModal) {
             clusterWarningModal.hide();
         }
-        
-        // Redirect to cluster points calculator
         window.location.href = 'https://cluster-points-e7hm.onrender.com';
     }
     
-    // Initialize on page load
+    // Initialize cooldown display on page load
     document.addEventListener('DOMContentLoaded', function() {
-        // Add active class to home nav link
+        updateCooldownDisplay();
+        
         const homeLink = document.querySelector('.nav-link[href="/"]');
         if (homeLink && window.location.pathname === '/') {
             homeLink.classList.add('active');
         }
         
-        // Update copyright year
         const copyrightElement = document.querySelector('.copyright p');
         if (copyrightElement && copyrightElement.textContent.includes('2026')) {
             copyrightElement.textContent = copyrightElement.textContent.replace('2026', new Date().getFullYear());
         }
-        
-        // Prevent degree card link navigation
-        document.querySelectorAll('.degree-card .category-btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                // The button now opens a modal via data-bs-toggle
-                // This is just an additional safety measure
-                const href = this.getAttribute('href');
-                if (href && href !== '#') {
-                    e.preventDefault();
-                }
-            });
-        });
     });
 </script>
 {% endblock %}
