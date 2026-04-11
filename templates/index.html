@@ -763,7 +763,6 @@
     <div class="container">
         <h2 class="section-title text-center">Explore Course Categories</h2>
         <div class="row g-3">
-            <!-- Degree Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card degree-card animate__animated" data-animate="fadeInUp">
                     <div class="category-icon">
@@ -771,13 +770,18 @@
                     </div>
                     <h3 class="category-title">Degree Courses</h3>
                     <p class="category-description">For students with C+ and above. Pursue bachelor's degrees in Engineering, Medicine, ICT, Business, Law, and more.</p>
-                    <a href="/degree" class="btn category-btn">
+                    
+                    <!-- Button to open modal instead of direct link -->
+                    <button class="btn category-btn" data-bs-toggle="modal" data-bs-target="#degreeModal">
                         <i class="fas fa-graduation-cap me-2"></i>Explore Degrees
-                    </a>
+                    </button>
+                    
+                    <!-- Additional Estimate Button in Card -->
+                    <button class="btn estimate-btn" onclick="showClusterPointWarning()">
+                        <i class="fas fa-calculator me-2"></i>Estimate Cluster Points
+                    </button>
                 </div>
             </div>
-
-            <!-- Diploma Courses -->
             <div class="col-lg-4 col-md-6">
                 <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="100">
                     <div class="category-icon">
@@ -846,9 +850,23 @@
                     </a>
                 </div>
             </div>
+            
+            <div class="col-lg-4 col-md-6">
+                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
+                    <div class="category-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3 class="category-title">Short Courses</h3>
+                    <p class="category-description">Enhance your skills with free online courses from top platforms to boost your employability and career prospects.</p>
+                    <a href="https://www.coursera.org/courses?query=free" target="_blank" class="btn category-btn">
+                        <i class="fas fa-rocket me-2"></i>Explore Short Courses
+                    </a>
+                </div>
+            </div>
         </div>
     </div>
 </section>
+
 
 <!-- Why Choose Us Section -->
 <section class="benefits-section">
@@ -1334,6 +1352,18 @@
         if (copyrightElement && copyrightElement.textContent.includes('2026')) {
             copyrightElement.textContent = copyrightElement.textContent.replace('2026', new Date().getFullYear());
         }
+        
+        // Prevent degree card link navigation
+        document.querySelectorAll('.degree-card .category-btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                // The button now opens a modal via data-bs-toggle
+                // This is just an additional safety measure
+                const href = this.getAttribute('href');
+                if (href && href !== '#') {
+                    e.preventDefault();
+                }
+            });
+        });
     });
 </script>
 {% endblock %}
