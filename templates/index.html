@@ -259,28 +259,6 @@
         box-shadow: var(--shadow-md);
     }
     
-    /* Degree Card Specific Styles */
-    .degree-card {
-        position: relative;
-    }
-    
-    .degree-card::before {
-        content: 'COMING SOON';
-        position: absolute;
-        top: 15px;
-        right: -35px;
-        background: var(--primary-blue);
-        color: var(--white);
-        padding: 8px 40px;
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 1px;
-        transform: rotate(45deg);
-        box-shadow: var(--shadow-md);
-        z-index: 2;
-    }
-    
     /* Different border colors for each category */
     .category-card:nth-child(1) { border-top-color: var(--primary-blue); }
     .category-card:nth-child(2) { border-top-color: var(--primary-yellow); }
@@ -570,24 +548,6 @@
         color: var(--black);
     }
     
-    /* Degree Modal */
-    #degreeModal .modal-header {
-        background: var(--gradient-primary) !important;
-    }
-    
-    #degreeModal .btn-primary-custom {
-        background: var(--gradient-primary);
-    }
-    
-    /* Cluster Warning Modal */
-    #clusterWarningModal .modal-header {
-        background: var(--gradient-yellow);
-    }
-    
-    #clusterWarningModal .btn-primary-custom {
-        background: var(--gradient-primary);
-    }
-    
     /* Responsive Design */
     @media (max-width: 1200px) {
         .hero-title { font-size: 2.2rem; }
@@ -615,7 +575,6 @@
         .process-card { margin-bottom: 20px; padding: 25px 20px; }
         .category-card { padding: 30px 20px; }
         .category-title { font-size: 1.3rem; }
-        .degree-card::before { top: 10px; right: -30px; font-size: 0.7rem; padding: 6px 30px; }
         .benefit-list li { font-size: 1rem; padding: 12px 0; }
         .cta-title { font-size: 1.6rem; }
         .cta-description { font-size: 1rem; }
@@ -630,7 +589,6 @@
         .process-title { font-size: 1.2rem; }
         .category-icon { font-size: 2.5rem; }
         .category-title { font-size: 1.2rem; }
-        .degree-card::before { top: 8px; right: -25px; font-size: 0.6rem; padding: 5px 25px; }
         .benefit-list li { font-size: 0.95rem; }
         .benefit-list li::before { width: 25px; height: 25px; min-width: 25px; font-size: 0.8rem; margin-right: 10px; }
         .cta-section { padding: 50px 0; }
@@ -764,22 +722,17 @@
         <h2 class="section-title text-center">Explore Course Categories</h2>
         <div class="row g-3">
             <div class="col-lg-4 col-md-6">
-                <div class="category-card degree-card animate__animated" data-animate="fadeInUp">
+                <div class="category-card animate__animated" data-animate="fadeInUp">
                     <div class="category-icon">
                         <i class="fas fa-university"></i>
                     </div>
                     <h3 class="category-title">Degree Courses</h3>
                     <p class="category-description">For students with C+ and above. Pursue bachelor's degrees in Engineering, Medicine, ICT, Business, Law, and more.</p>
                     
-                    <!-- Button to open modal instead of direct link -->
-                    <button class="btn category-btn" data-bs-toggle="modal" data-bs-target="#degreeModal">
+                    <!-- Redirects to degree.html -->
+                    <a href="/degree" class="btn category-btn">
                         <i class="fas fa-graduation-cap me-2"></i>Explore Degrees
-                    </button>
-                    
-                    <!-- Additional Estimate Button in Card -->
-                    <button class="btn estimate-btn" onclick="showClusterPointWarning()">
-                        <i class="fas fa-calculator me-2"></i>Estimate Cluster Points
-                    </button>
+                    </a>
                 </div>
             </div>
             <div class="col-lg-4 col-md-6">
@@ -983,102 +936,6 @@
         </div>
     </div>
 </div>
-
-<!-- Degree Courses Modal -->
-<div class="modal fade modal-custom" id="degreeModal" tabindex="-1" aria-labelledby="degreeModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header" style="background: var(--gradient-primary);">
-                <h5 class="modal-title text-white" id="degreeModalLabel">
-                    <i class="fas fa-graduation-cap me-2"></i>Degree Courses Information
-                </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="text-center mb-4">
-                    <div class="mb-3" style="font-size: 4rem; color: var(--primary-yellow);">
-                        <i class="fas fa-clock"></i>
-                    </div>
-                    <h4 class="fw-bold text-primary">Course Checking Temporarily Unavailable</h4>
-                </div>
-                
-                <div class="alert alert-info alert-custom">
-                    <div class="d-flex align-items-start">
-                        <i class="fas fa-info-circle me-3 mt-1" style="color: var(--primary-blue);"></i>
-                        <div>
-                            <h6 class="alert-heading">Official Cluster Points Not Yet Released</h6>
-                            <p class="mb-0">Degree course checking will open once the real cluster points are officially calculated and uploaded to the KUCCPS portal.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="text-center mt-4">
-                    <p class="text-muted mb-3">Meanwhile, you can estimate your cluster points:</p>
-                    <div class="p-3 mb-3" style="background: var(--light-grey); border-radius: var(--radius-md);">
-                        <h6 class="fw-bold mb-2">Estimate Your Cluster Points</h6>
-                        <p class="small text-muted mb-2">Approximate calculation for all 20 clusters (Error margin ±5)</p>
-                        <button class="btn btn-yellow-custom w-100" onclick="showClusterPointWarning()">
-                            <i class="fas fa-calculator me-2"></i>Estimate Cluster Points (KES 100)
-                        </button>
-                        <small class="text-muted mt-2 d-block">
-                            <i class="fas fa-info-circle me-1"></i>
-                            Official and accurate cut-off points are only calculated and provided by KUCCPS.
-                        </small>
-                    </div>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Cluster Points Warning Modal -->
-<div class="modal fade modal-custom" id="clusterWarningModal" tabindex="-1" aria-labelledby="clusterWarningModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content">
-            <div class="modal-header" style="background: var(--gradient-yellow);">
-                <h5 class="modal-title" id="clusterWarningModalLabel">
-                    <i class="fas fa-exclamation-triangle me-2"></i>Important Notice
-                </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <div class="alert alert-warning alert-custom mb-4">
-                    <div class="d-flex align-items-start">
-                        <i class="fas fa-exclamation-circle me-3 mt-1" style="font-size: 1.5rem; color: var(--primary-blue);"></i>
-                        <div>
-                            <h4 class="alert-heading mb-2">⚠️ NOTICE</h4>
-                            <h5 class="mb-3">THIS SYSTEM ISN'T ACCURATE. (ERROR MARGIN ±5)</h5>
-                            <p class="mb-0">Official and accurate cut-off points are only calculated and provided by KUCCPS.</p>
-                        </div>
-                    </div>
-                </div>
-                
-                <div class="p-3 mb-4" style="background: var(--light-grey); border-radius: var(--radius-md);">
-                    <h6 class="fw-bold mb-2">Service Details:</h6>
-                    <ul class="mb-0">
-                        <li>Approximate cluster point calculation for all 20 clusters</li>
-                        <li>Estimated error margin: ±5 points</li>
-                        <li>Service fee: KES 100</li>
-                        <li><strong class="text-danger">For estimation purposes only</strong></li>
-                    </ul>
-                </div>
-                
-                <div class="text-center">
-                    <p class="text-muted mb-3">Do you want to continue with approximation?</p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary-custom" onclick="redirectToClusterPoints()">
-                    <i class="fas fa-check-circle me-2"></i>I UNDERSTAND
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
 {% endblock %}
 
 {% block scripts %}
@@ -1256,21 +1113,20 @@
     // Smooth scrolling for anchor links
     document.querySelectorAll('a[href^="#"]').forEach(anchor => {
         anchor.addEventListener('click', function (e) {
-            e.preventDefault();
             const targetId = this.getAttribute('href');
             if(targetId === '#') return;
-            
-            const targetElement = document.querySelector(targetId);
-            if(targetElement) {
-                window.scrollTo({
-                    top: targetElement.offsetTop - 80,
-                    behavior: 'smooth'
-                });
-                
-                document.querySelectorAll('.nav-link').forEach(link => {
-                    link.classList.remove('active');
-                });
-                if (targetId === '#course-categories') {
+            if(targetId === '#course-categories') {
+                e.preventDefault();
+                const targetElement = document.querySelector(targetId);
+                if(targetElement) {
+                    window.scrollTo({
+                        top: targetElement.offsetTop - 80,
+                        behavior: 'smooth'
+                    });
+                    
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
                     const homeLink = document.querySelector('.nav-link[href="/"]');
                     if (homeLink) homeLink.classList.add('active');
                 }
@@ -1322,23 +1178,6 @@
         cardObserver.observe(card);
     });
     
-    function showClusterPointWarning() {
-        const degreeModal = bootstrap.Modal.getInstance(document.getElementById('degreeModal'));
-        if (degreeModal) {
-            degreeModal.hide();
-        }
-        const clusterWarningModal = new bootstrap.Modal(document.getElementById('clusterWarningModal'));
-        clusterWarningModal.show();
-    }
-    
-    function redirectToClusterPoints() {
-        const clusterWarningModal = bootstrap.Modal.getInstance(document.getElementById('clusterWarningModal'));
-        if (clusterWarningModal) {
-            clusterWarningModal.hide();
-        }
-        window.location.href = 'https://cluster-points-e7hm.onrender.com';
-    }
-    
     // Initialize cooldown display on page load
     document.addEventListener('DOMContentLoaded', function() {
         updateCooldownDisplay();
@@ -1352,18 +1191,6 @@
         if (copyrightElement && copyrightElement.textContent.includes('2026')) {
             copyrightElement.textContent = copyrightElement.textContent.replace('2026', new Date().getFullYear());
         }
-        
-        // Prevent degree card link navigation
-        document.querySelectorAll('.degree-card .category-btn').forEach(btn => {
-            btn.addEventListener('click', function(e) {
-                // The button now opens a modal via data-bs-toggle
-                // This is just an additional safety measure
-                const href = this.getAttribute('href');
-                if (href && href !== '#') {
-                    e.preventDefault();
-                }
-            });
-        });
     });
 </script>
 {% endblock %}
