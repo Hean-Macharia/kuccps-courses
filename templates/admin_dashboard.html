@@ -8,225 +8,166 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <style>
-        /* Custom styles for admin dashboard */
-        .stats-card {
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
             cursor: pointer;
-            overflow: hidden;
-            position: relative;
         }
         
-        .stats-card:hover {
+        .card:hover {
             transform: translateY(-5px);
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
         }
         
-        .stats-card .card-body {
-            position: relative;
-            z-index: 1;
-        }
-        
-        .stats-card i.fa-3x {
-            opacity: 0.3;
-            transition: all 0.3s ease;
-        }
-        
-        .stats-card:hover i.fa-3x {
-            opacity: 0.5;
-            transform: scale(1.1);
-        }
-        
-        .card-icon {
-            font-size: 2.5rem;
-            margin-bottom: 15px;
-        }
-        
-        .btn-light {
+        .stat-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255,255,255,0.9);
+            color: #333;
             border-radius: 20px;
-            font-weight: 600;
-            transition: all 0.3s ease;
+            padding: 2px 10px;
+            font-size: 12px;
+            font-weight: bold;
         }
         
-        .btn-light:hover {
-            transform: translateX(3px);
+        .dashboard-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            color: white;
         }
         
-        /* Gradient card for Payment Issues */
-        .gradient-payment {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
-        }
-        
-        .gradient-payment:hover {
-            background: linear-gradient(135deg, #c82333 0%, #bd2130 100%);
-        }
-        
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            .stats-card {
-                margin-bottom: 20px;
-            }
-            
-            .stats-card .card-body {
-                padding: 1.25rem;
-            }
-            
-            .stats-card h4 {
-                font-size: 1rem;
-            }
-            
-            .stats-card h5 {
-                font-size: 0.9rem;
-            }
-            
-            .stats-card h3 i {
-                font-size: 1.5rem;
-            }
-            
-            .btn-light {
-                font-size: 0.85rem;
-                padding: 0.25rem 0.75rem;
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .container {
-                padding-left: 15px;
-                padding-right: 15px;
-            }
-            
-            .stats-card .card-body {
-                padding: 1rem;
-            }
-            
-            .stats-card h4 {
-                font-size: 0.9rem;
-            }
-            
-            .stats-card h5 {
-                font-size: 0.85rem;
-                margin-bottom: 0;
-            }
-            
-            .stats-card h3 i {
-                font-size: 1.2rem;
-            }
-        }
-        
-        /* Welcome header animation */
-        .welcome-header {
-            animation: fadeInDown 0.5s ease;
-        }
-        
-        @keyframes fadeInDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        
-        /* Card grid responsiveness */
-        .row-cols-auto {
+        .quick-stats {
             display: flex;
-            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 20px;
         }
         
-        @media (min-width: 1400px) {
-            .col-xxl-3 {
-                flex: 0 0 auto;
-                width: 25%;
-            }
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+        }
+        
+        .pending-count {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+        
+        /* Custom card colors for new features */
+        .card-missing-courses {
+            background: linear-gradient(135deg, #ee5a24 0%, #d63031 100%);
+        }
+        
+        .card-ai-stats {
+            background: linear-gradient(135deg, #6c5ce7 0%, #a363d9 100%);
+        }
+        
+        .card-cache {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+        }
+        
+        .badge-count {
+            font-size: 18px;
+            font-weight: bold;
+            padding: 5px 12px;
         }
     </style>
-</head>
+<link rel="stylesheet" href="/static/css/tokens.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/critical.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></head>
 
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
             <a class="navbar-brand" href="#">
-                <i class="fas fa-graduation-cap me-2"></i>KUCCPS Admin
+                <i class="fas fa-graduation-cap me-2"></i>KUCCPS Admin Panel
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#adminNavbar">
-                <span class="navbar-toggler-icon"></span>
-            </button>
-            <div class="collapse navbar-collapse" id="adminNavbar">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <span class="navbar-text me-3">
-                            <i class="fas fa-user-shield me-1"></i> {{ session.get('admin_username', 'Admin') }}
-                        </span>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="{{ url_for('admin_logout') }}">
-                            <i class="fas fa-sign-out-alt me-1"></i>Logout
-                        </a>
-                    </li>
-                </ul>
+            <div class="navbar-nav ms-auto">
+                <span class="navbar-text me-3">
+                    <i class="fas fa-user-shield me-1"></i> {{ session.get('admin_username', 'Admin') }}
+                </span>
+                <a class="nav-link" href="{{ url_for('admin_logout') }}">
+                    <i class="fas fa-sign-out-alt me-1"></i>Logout
+                </a>
             </div>
         </div>
     </nav>
 
     <div class="container mt-4">
-        <div class="welcome-header">
-            <h2 class="mb-2">
-                <i class="fas fa-tachometer-alt me-2 text-primary"></i>Admin Dashboard
-            </h2>
-            <p class="text-muted mb-4">Welcome back, {{ session.get('admin_username', 'Admin') }}! Manage your KUCCPS platform from here.</p>
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2><i class="fas fa-tachometer-alt me-2"></i>Admin Dashboard</h2>
+                    <p class="mb-0">Welcome back, {{ session.get('admin_username', 'Admin') }}! Here's what's happening today.</p>
+                </div>
+                <div>
+                    <i class="fas fa-chart-line fa-3x"></i>
+                </div>
+            </div>
         </div>
 
+        <!-- Flash Messages -->
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
         {% for category, message in messages %}
-        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show shadow-sm">
+        <div class="alert alert-{{ 'danger' if category == 'error' else 'success' }} alert-dismissible fade show" role="alert">
             <i class="fas fa-{{ 'exclamation-circle' if category == 'error' else 'check-circle' }} me-2"></i>
             {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
         </div>
         {% endfor %}
         {% endif %}
         {% endwith %}
 
-        <!-- Dashboard Cards Grid -->
+        <!-- Admin Cards Row 1 -->
         <div class="row mt-4">
             <!-- Payments Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-primary h-100">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-primary h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-money-bill-wave"></i>
-                                </div>
-                                <h4 class="mb-1">Payments</h4>
-                                <h5 class="mb-3">Manage Transactions</h5>
+                                <h4><i class="fas fa-money-bill-wave"></i></h4>
+                                <h5 class="card-title mt-2">Payment Management</h5>
+                                <p class="card-text small">View and manage all user payments</p>
                             </div>
                             <h3><i class="fas fa-chart-bar"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_payments') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-eye me-1"></i>View Details
+                        <a href="{{ url_for('admin_payments') }}" class="btn btn-light btn-sm mt-3">
+                            <i class="fas fa-eye me-1"></i>View Payments
                         </a>
                     </div>
                 </div>
             </div>
 
             <!-- Users Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-success h-100">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-success h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-users"></i>
-                                </div>
-                                <h4 class="mb-1">Users</h4>
-                                <h5 class="mb-3">Manage Accounts</h5>
+                                <h4><i class="fas fa-users"></i></h4>
+                                <h5 class="card-title mt-2">User Management</h5>
+                                <p class="card-text small">View registered users and their activity</p>
                             </div>
                             <h3><i class="fas fa-user-friends"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_users') }}" class="btn btn-light btn-sm mt-2">
+                        <a href="{{ url_for('admin_users') }}" class="btn btn-light btn-sm mt-3">
                             <i class="fas fa-eye me-1"></i>View Users
                         </a>
                     </div>
@@ -234,83 +175,116 @@
             </div>
 
             <!-- Manual Activation Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-warning h-100">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-warning h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-tools"></i>
-                                </div>
-                                <h4 class="mb-1">Manual Activation</h4>
-                                <h5 class="mb-3">Activate Users</h5>
+                                <h4><i class="fas fa-tools"></i></h4>
+                                <h5 class="card-title mt-2">Manual Activation</h5>
+                                <p class="card-text small">Activate users who paid but didn't get access</p>
                             </div>
                             <h3><i class="fas fa-key"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_manual_activation') }}" class="btn btn-light btn-sm mt-2">
+                        <a href="{{ url_for('admin_manual_activation') }}" class="btn btn-light btn-sm mt-3">
                             <i class="fas fa-user-plus me-1"></i>Activate Users
                         </a>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Payment Analytics Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-dark h-100">
+        <!-- Admin Cards Row 2 -->
+        <div class="row">
+            <!-- Missing Courses Card - NEW & IMPORTANT -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white card-missing-courses h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-chart-line"></i>
-                                </div>
-                                <h4 class="mb-1">Payment Analytics</h4>
-                                <h5 class="mb-3">View Reports</h5>
+                                <h4><i class="fas fa-exclamation-triangle"></i></h4>
+                                <h5 class="card-title mt-2">Missing Courses Report</h5>
+                                <p class="card-text small">Payments with receipt but no courses generated</p>
+                            </div>
+                            <div>
+                                <span class="badge bg-danger text-white stat-badge badge-count" id="missingCoursesCount">Loading...</span>
+                                <h3><i class="fas fa-database"></i></h3>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{{ url_for('admin_missing_courses') }}" class="btn btn-light btn-sm">
+                                <i class="fas fa-search me-1"></i>View Missing Courses
+                            </a>
+                            <button class="btn btn-outline-light btn-sm ms-2" onclick="refreshMissingCoursesCount()">
+                                <i class="fas fa-sync-alt me-1"></i>Refresh
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Issues Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4><i class="fas fa-headset"></i></h4>
+                                <h5 class="card-title mt-2">Payment Issues</h5>
+                                <p class="card-text small">Manage user-reported payment problems</p>
+                            </div>
+                            <div>
+                                <span class="badge bg-danger text-white stat-badge pending-count" id="pendingIssuesCount">Loading...</span>
+                                <h3><i class="fas fa-question-circle"></i></h3>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{{ url_for('admin_payment_issues') }}" class="btn btn-light btn-sm">
+                                <i class="fas fa-list me-1"></i>View Pending Issues
+                            </a>
+                            <a href="{{ url_for('admin_all_payment_issues') }}" class="btn btn-outline-light btn-sm ms-2">
+                                <i class="fas fa-history me-1"></i>All Issues
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Analytics Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-dark h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4><i class="fas fa-chart-line"></i></h4>
+                                <h5 class="card-title mt-2">Payment Analytics</h5>
+                                <p class="card-text small">Revenue reports and statistics</p>
                             </div>
                             <h3><i class="fas fa-chart-pie"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_payment_management') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-chart-line me-1"></i>View Analytics
+                        <a href="{{ url_for('admin_payment_management') }}" class="btn btn-light btn-sm mt-3">
+                            <i class="fas fa-chart-bar me-1"></i>View Analytics
                         </a>
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Payment Issues Card - NEW -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white gradient-payment h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-exclamation-triangle"></i>
-                                </div>
-                                <h4 class="mb-1">Payment Issues</h4>
-                                <h5 class="mb-3">User Reports</h5>
-                            </div>
-                            <h3><i class="fas fa-flag"></i></h3>
-                        </div>
-                        <a href="{{ url_for('admin_payment_issues') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-tasks me-1"></i>View Issues
-                        </a>
-                    </div>
-                </div>
-            </div>
-
+        <!-- Admin Cards Row 3 -->
+        <div class="row">
             <!-- News Management Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white" style="background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-newspaper"></i>
-                                </div>
-                                <h4 class="mb-1">News Management</h4>
-                                <h5 class="mb-3">Manage Articles</h5>
+                                <h4><i class="fas fa-newspaper"></i></h4>
+                                <h5 class="card-title mt-2">News Management</h5>
+                                <p class="card-text small">Create and manage news articles</p>
                             </div>
                             <h3><i class="fas fa-bullhorn"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_news') }}" class="btn btn-light btn-sm mt-2">
+                        <a href="{{ url_for('admin_news') }}" class="btn btn-light btn-sm mt-3">
                             <i class="fas fa-edit me-1"></i>Manage News
                         </a>
                     </div>
@@ -318,128 +292,164 @@
             </div>
 
             <!-- System Health Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-info h-100">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-info h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-heartbeat"></i>
-                                </div>
-                                <h4 class="mb-1">System Health</h4>
-                                <h5 class="mb-3">Monitor Status</h5>
+                                <h4><i class="fas fa-heartbeat"></i></h4>
+                                <h5 class="card-title mt-2">System Health</h5>
+                                <p class="card-text small">Monitor system performance</p>
                             </div>
                             <h3><i class="fas fa-server"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_system_health') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-activity me-1"></i>Check Health
+                        <a href="{{ url_for('admin_system_health') }}" class="btn btn-light btn-sm mt-3">
+                            <i class="fas fa-stethoscope me-1"></i>Check Health
                         </a>
                     </div>
                 </div>
             </div>
 
             <!-- AI / Chat Assistant Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-secondary h-100">
+            <div class="col-md-4 mb-4">
+                <div class="card text-white card-ai-stats h-100">
                     <div class="card-body">
                         <div class="d-flex justify-content-between align-items-start">
                             <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-robot"></i>
-                                </div>
-                                <h4 class="mb-1">AI / Chat Assistant</h4>
-                                <h5 class="mb-3">Monitor AI Stats</h5>
+                                <h4><i class="fas fa-robot"></i></h4>
+                                <h5 class="card-title mt-2">AI / Chat Assistant</h5>
+                                <p class="card-text small">Monitor AI usage and cached responses</p>
                             </div>
-                            <h3><i class="fas fa-robot"></i></h3>
+                            <h3><i class="fas fa-brain"></i></h3>
                         </div>
-                        <a href="{{ url_for('admin_ai_stats') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-chart-simple me-1"></i>AI Stats
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Cached Answers Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-secondary h-100" style="background: #6c757d;">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-database"></i>
-                                </div>
-                                <h4 class="mb-1">Cached Answers</h4>
-                                <h5 class="mb-3">View Cache</h5>
-                            </div>
-                            <h3><i class="fas fa-cache"></i></h3>
+                        <div class="mt-3">
+                            <a href="{{ url_for('admin_ai_stats') }}" class="btn btn-light btn-sm">
+                                <i class="fas fa-chart-line me-1"></i>AI Stats
+                            </a>
+                            <a href="{{ url_for('admin_cached_answers') }}" class="btn btn-outline-light btn-sm ms-2">
+                                <i class="fas fa-database me-1"></i>Cached Answers
+                            </a>
                         </div>
-                        <a href="{{ url_for('admin_cached_answers') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-eye me-1"></i>View Cached Answers
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Clear Cache Card -->
-            <div class="col-md-6 col-lg-4 col-xl-3 mb-4">
-                <div class="card stats-card text-white bg-danger h-100">
-                    <div class="card-body">
-                        <div class="d-flex justify-content-between align-items-start">
-                            <div>
-                                <div class="card-icon">
-                                    <i class="fas fa-trash-alt"></i>
-                                </div>
-                                <h4 class="mb-1">Clear Cache</h4>
-                                <h5 class="mb-3">Manage Cache</h5>
-                            </div>
-                            <h3><i class="fas fa-broom"></i></h3>
-                        </div>
-                        <a href="{{ url_for('admin_clear_cache') }}" class="btn btn-light btn-sm mt-2">
-                            <i class="fas fa-eraser me-1"></i>Manage Cache
-                        </a>
                     </div>
                 </div>
             </div>
         </div>
 
-        <!-- Quick Stats Row (Optional) -->
+        <!-- Admin Cards Row 4 -->
+        <div class="row">
+            <!-- Clear Cache Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white card-cache h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4><i class="fas fa-trash-alt"></i></h4>
+                                <h5 class="card-title mt-2">Cache Management</h5>
+                                <p class="card-text small">Clear system and CDN cache</p>
+                            </div>
+                            <h3><i class="fas fa-broom"></i></h3>
+                        </div>
+                        <a href="{{ url_for('admin_clear_cache') }}" class="btn btn-light btn-sm mt-3">
+                            <i class="fas fa-eraser me-1"></i>Clear Cache
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Export Data Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-secondary h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4><i class="fas fa-file-export"></i></h4>
+                                <h5 class="card-title mt-2">Export Data</h5>
+                                <p class="card-text small">Export payments and user data</p>
+                            </div>
+                            <h3><i class="fas fa-download"></i></h3>
+                        </div>
+                        <a href="{{ url_for('admin_export_payments') }}" class="btn btn-light btn-sm mt-3">
+                            <i class="fas fa-file-csv me-1"></i>Export CSV
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Card -->
+            <div class="col-md-4 mb-4">
+                <div class="card text-white bg-dark h-100">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h4><i class="fas fa-bolt"></i></h4>
+                                <h5 class="card-title mt-2">Quick Actions</h5>
+                                <p class="card-text small">Common administrative tasks</p>
+                            </div>
+                            <h3><i class="fas fa-tasks"></i></h3>
+                        </div>
+                        <div class="mt-3">
+                            <a href="{{ url_for('index') }}" class="btn btn-light btn-sm">
+                                <i class="fas fa-home me-1"></i>View Site
+                            </a>
+                            <a href="{{ url_for('admin_activations') }}" class="btn btn-outline-light btn-sm ms-2">
+                                <i class="fas fa-list-alt me-1"></i>Activations
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity Section -->
         <div class="row mt-4">
             <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-light">
-                        <h5 class="mb-0">
-                            <i class="fas fa-chart-simple me-2 text-primary"></i>Quick System Overview
-                        </h5>
+                <div class="card">
+                    <div class="card-header bg-dark text-white">
+                        <i class="fas fa-history me-2"></i>Recent System Activity
                     </div>
                     <div class="card-body">
-                        <div class="row text-center">
-                            <div class="col-md-3 col-6 mb-3">
-                                <div class="p-3 border rounded">
-                                    <i class="fas fa-credit-card fa-2x text-primary mb-2"></i>
-                                    <h6 class="mb-0">Total Payments</h6>
-                                    <span class="h4" id="totalPayments">-</span>
+                        <div id="recentActivity">
+                            <div class="text-center py-3">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
                                 </div>
+                                <p class="mt-2 text-muted">Loading recent activity...</p>
                             </div>
-                            <div class="col-md-3 col-6 mb-3">
-                                <div class="p-3 border rounded">
-                                    <i class="fas fa-users fa-2x text-success mb-2"></i>
-                                    <h6 class="mb-0">Active Users</h6>
-                                    <span class="h4" id="activeUsers">-</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Quick Stats Footer -->
+        <div class="row mt-4 mb-4">
+            <div class="col-12">
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <div class="quick-stats">
+                            <div class="stat-item">
+                                <div class="stat-number" id="dbStatus">
+                                    <i class="fas fa-spinner fa-spin"></i>
                                 </div>
+                                <div class="stat-label">Database Status</div>
                             </div>
-                            <div class="col-md-3 col-6 mb-3">
-                                <div class="p-3 border rounded">
-                                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
-                                    <h6 class="mb-0">Pending Issues</h6>
-                                    <span class="h4" id="pendingIssues">-</span>
+                            <div class="stat-item">
+                                <div class="stat-number" id="serverTime">
+                                    Loading...
                                 </div>
+                                <div class="stat-label">Server Time</div>
                             </div>
-                            <div class="col-md-3 col-6 mb-3">
-                                <div class="p-3 border rounded">
-                                    <i class="fas fa-newspaper fa-2x text-info mb-2"></i>
-                                    <h6 class="mb-0">News Articles</h6>
-                                    <span class="h4" id="totalNews">-</span>
+                            <div class="stat-item">
+                                <div class="stat-number" id="activeSessions">
+                                    --
                                 </div>
+                                <div class="stat-label">Active Sessions</div>
+                            </div>
+                            <div class="stat-item">
+                                <div class="stat-number" id="apiStatus">
+                                    <i class="fas fa-spinner fa-spin"></i>
+                                </div>
+                                <div class="stat-label">API Status</div>
                             </div>
                         </div>
                     </div>
@@ -450,47 +460,212 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // Fetch quick stats for dashboard
-        async function fetchQuickStats() {
+        // Fetch pending issues count
+        async function fetchPendingIssuesCount() {
             try {
-                // You can add API endpoints to fetch actual stats
-                // For now, these are placeholders
-                document.getElementById('totalPayments').textContent = 'Loading...';
-                document.getElementById('activeUsers').textContent = 'Loading...';
-                document.getElementById('pendingIssues').textContent = 'Loading...';
-                document.getElementById('totalNews').textContent = 'Loading...';
-                
-                // Uncomment when you have API endpoints
-                /*
-                const response = await fetch('/admin/api/stats');
+                const response = await fetch('/api/pending-issues-count');
                 const data = await response.json();
-                if (data.success) {
-                    document.getElementById('totalPayments').textContent = data.totalPayments || 0;
-                    document.getElementById('activeUsers').textContent = data.activeUsers || 0;
-                    document.getElementById('pendingIssues').textContent = data.pendingIssues || 0;
-                    document.getElementById('totalNews').textContent = data.totalNews || 0;
+                const badge = document.getElementById('pendingIssuesCount');
+                if (badge) {
+                    const count = data.count || 0;
+                    badge.textContent = count;
+                    if (count > 0) {
+                        badge.classList.add('bg-danger', 'text-white', 'pending-count');
+                        badge.classList.remove('bg-success', 'bg-light', 'text-dark');
+                    } else {
+                        badge.classList.remove('bg-danger', 'pending-count');
+                        badge.classList.add('bg-success', 'text-white');
+                        badge.textContent = '✓ 0';
+                    }
                 }
-                */
             } catch (error) {
-                console.error('Error fetching stats:', error);
-                document.getElementById('totalPayments').textContent = 'N/A';
-                document.getElementById('activeUsers').textContent = 'N/A';
-                document.getElementById('pendingIssues').textContent = 'N/A';
-                document.getElementById('totalNews').textContent = 'N/A';
+                console.error('Error fetching pending issues:', error);
+                const badge = document.getElementById('pendingIssuesCount');
+                if (badge) {
+                    badge.textContent = 'Error';
+                    badge.classList.add('bg-danger', 'text-white');
+                }
             }
         }
-        
-        // Initialize on page load
-        document.addEventListener('DOMContentLoaded', function() {
-            fetchQuickStats();
-            
-            // Add hover sound effect (optional - remove if not needed)
-            const cards = document.querySelectorAll('.stats-card');
+
+        // Fetch missing courses count
+        async function fetchMissingCoursesCount() {
+            try {
+                const response = await fetch('/api/missing-courses-count');
+                const data = await response.json();
+                const badge = document.getElementById('missingCoursesCount');
+                if (badge) {
+                    const count = data.count || 0;
+                    badge.textContent = count;
+                    if (count > 0) {
+                        badge.classList.add('bg-danger', 'text-white');
+                        badge.classList.remove('bg-success');
+                    } else {
+                        badge.classList.remove('bg-danger');
+                        badge.classList.add('bg-success', 'text-white');
+                        badge.textContent = '✓ 0';
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching missing courses count:', error);
+                const badge = document.getElementById('missingCoursesCount');
+                if (badge) {
+                    badge.textContent = '?';
+                    badge.classList.add('bg-warning', 'text-dark');
+                }
+            }
+        }
+
+        function refreshMissingCoursesCount() {
+            fetchMissingCoursesCount();
+            // Show temporary refresh notification
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Refreshing...';
+            setTimeout(() => {
+                btn.innerHTML = originalText;
+            }, 1500);
+        }
+
+        // Fetch recent activity
+        async function fetchRecentActivity() {
+            try {
+                const response = await fetch('/api/recent-activity');
+                const data = await response.json();
+                const activityDiv = document.getElementById('recentActivity');
+                
+                if (data.activities && data.activities.length > 0) {
+                    let html = '<ul class="list-group list-group-flush">';
+                    data.activities.forEach(activity => {
+                        const iconClass = activity.icon || 'circle';
+                        const colorClass = activity.color || 'primary';
+                        html += `
+                            <li class="list-group-item d-flex justify-content-between align-items-center">
+                                <div>
+                                    <i class="fas fa-${iconClass} me-2 text-${colorClass}"></i>
+                                    <strong>${escapeHtml(activity.title)}</strong>
+                                    <br>
+                                    <small class="text-muted">${escapeHtml(activity.description)}</small>
+                                </div>
+                                <span class="badge bg-secondary">${escapeHtml(activity.time)}</span>
+                            </li>
+                        `;
+                    });
+                    html += '</ul>';
+                    activityDiv.innerHTML = html;
+                } else {
+                    activityDiv.innerHTML = `
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No recent activity to display</p>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                console.error('Error fetching recent activity:', error);
+                document.getElementById('recentActivity').innerHTML = `
+                    <div class="text-center py-4 text-danger">
+                        <i class="fas fa-exclamation-triangle fa-3x mb-3"></i>
+                        <p>Failed to load recent activity</p>
+                    </div>
+                `;
+            }
+        }
+
+        // Fetch system stats
+        async function fetchSystemStats() {
+            try {
+                const response = await fetch('/api/system-stats');
+                const data = await response.json();
+                
+                // Update database status
+                const dbStatus = document.getElementById('dbStatus');
+                if (data.database_connected) {
+                    dbStatus.innerHTML = '<i class="fas fa-check-circle text-success"></i> Connected';
+                    dbStatus.className = 'stat-number text-success';
+                } else {
+                    dbStatus.innerHTML = '<i class="fas fa-exclamation-circle text-danger"></i> Disconnected';
+                    dbStatus.className = 'stat-number text-danger';
+                }
+                
+                // Update server time
+                const serverTime = document.getElementById('serverTime');
+                if (data.server_time) {
+                    serverTime.innerHTML = data.server_time;
+                }
+                
+                // Update API status
+                const apiStatus = document.getElementById('apiStatus');
+                if (data.api_healthy) {
+                    apiStatus.innerHTML = '<i class="fas fa-check-circle text-success"></i> Healthy';
+                    apiStatus.className = 'stat-number text-success';
+                } else {
+                    apiStatus.innerHTML = '<i class="fas fa-exclamation-circle text-warning"></i> Degraded';
+                    apiStatus.className = 'stat-number text-warning';
+                }
+            } catch (error) {
+                console.error('Error fetching system stats:', error);
+            }
+        }
+
+        // Helper function to escape HTML
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Add click handlers for cards
+        function addCardClickHandlers() {
+            const cards = document.querySelectorAll('.card');
             cards.forEach(card => {
-                card.addEventListener('mouseenter', function() {
-                    this.style.transition = 'all 0.3s ease';
+                card.addEventListener('click', function(e) {
+                    // Don't trigger if clicking on a link or button
+                    if (e.target.tagName === 'A' || e.target.tagName === 'BUTTON' || 
+                        e.target.closest('a') || e.target.closest('button')) {
+                        return;
+                    }
+                    // Find the first link in the card and navigate to it
+                    const link = this.querySelector('a');
+                    if (link && link.href) {
+                        window.location.href = link.href;
+                    }
                 });
             });
+        }
+
+        // Auto-refresh data every 30 seconds
+        let refreshInterval;
+        
+        function startAutoRefresh() {
+            refreshInterval = setInterval(() => {
+                fetchPendingIssuesCount();
+                fetchMissingCoursesCount();
+                fetchRecentActivity();
+                fetchSystemStats();
+            }, 30000); // Refresh every 30 seconds
+        }
+        
+        function stopAutoRefresh() {
+            if (refreshInterval) {
+                clearInterval(refreshInterval);
+            }
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            fetchPendingIssuesCount();
+            fetchMissingCoursesCount();
+            fetchRecentActivity();
+            fetchSystemStats();
+            addCardClickHandlers();
+            startAutoRefresh();
+        });
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', function() {
+            stopAutoRefresh();
         });
     </script>
 </body>

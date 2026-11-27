@@ -1,21 +1,18 @@
 services:
   - type: web
-    name: kuccps-courses
-    runtime: python
-    buildCommand: pip install -r requirements.txt
-    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT
+    name: kuccps-app
+    env: python
+    buildCommand: "pip install -r requirements.txt"
+    startCommand: "gunicorn app:app"
+    autoDeploy: true
     envVars:
-      - key: FLASK_ENV
-        value: production
-      - key: PYTHON_VERSION
-        value: 3.11.0
       - key: MONGODB_URI
         sync: false
-      - key: PAYSTACK_SECRET_KEY
+      - key: MPESA_CONSUMER_KEY
         sync: false
-      - key: PAYSTACK_PUBLIC_KEY
+      - key: MPESA_CONSUMER_SECRET
         sync: false
-      - key: GEMINI_API_KEY
+      - key: MPESA_PASSKEY
         sync: false
-      - key: SERPAPI_KEY
+      - key: MPESA_SHORTCODE
         sync: false

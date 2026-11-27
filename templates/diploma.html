@@ -1,159 +1,160 @@
 {% extends "./base.html" %}
-{% block title %} KUCCPS Diploma Courses | Technical Programs in Kenya {% endblock %}
+{% block title %}Find Diploma & Technical Programs Matching Your KCSE Grades{% endblock %}
 
 {% block links %}
-<link rel="canonical" href="{{ get_canonical_url('diploma') }}" />
-<meta name="description" content="Find KUCCPS diploma courses and technical programs in Kenya. Match your KCSE grades with 2-year diploma programs in engineering, business, IT, hospitality, and more.">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Course",
-  "name": "KUCCPS Diploma & Technical Programs",
-  "description": "Explore KUCCPS diploma programs in Kenyan colleges and technical institutions. 2-year practical programs in engineering, business, IT, hospitality, and specialized technical fields.",
-  "provider": {
-    "@type": "Organization",
-    "name": "KUCCPS Courses Checker",
-    "url": "https://www.kuccpscourses.co.ke/"
-  },
-  "courseCode": "KUCCPS-DIPLOMA",
-  "educationalCredentialAwarded": "Diploma",
-  "timeToComplete": "P2Y",
-  "hasCourseInstance": {
-    "@type": "CourseInstance",
-    "courseMode": ["full-time", "part-time"],
-    "courseWorkload": "Practical technical training with industry focus"
-  }
-}
-</script>
-
 <!-- Microdata Schema for EducationalOccupationalProgram -->
-<div itemscope itemtype="https://schema.org/EducationalOccupationalProgram">
-    <meta itemprop="educationalProgramMode" content="classroom"/>
-    <meta itemprop="numberOfCredits" content="120"/>
-    <meta itemprop="occupationalCategory" content="Technical Education"/>
-    <meta itemprop="skills" content="practical technical skills, industry-specific competencies, hands-on training"/>
-</div>
-
 <link rel="stylesheet" href="{{ url_for('static', filename='styles-01.css') }}" />
-
-<!-- Enhanced Diploma Page Styling - Improved UI/UX -->
+<!-- Enhanced Diploma Page Styling - Modern Technical Theme -->
 <style>
-    /* Modern Color Scheme */
-    :root {
-        --diploma-primary: #2c3e50;
-        --diploma-secondary: #3498db;
-        --diploma-accent: #e67e22;
-        --diploma-success: #27ae60;
-        --diploma-light-bg: #f8f9fa;
-        --diploma-card-shadow: 0 10px 25px -5px rgba(0,0,0,0.08), 0 8px 10px -6px rgba(0,0,0,0.02);
+:root {
+        --dipprimary: #e17055;
+        --dipprimary-dark: #d63031;
+        --dipsecondary: #fab1a0;
+        --dipaccent: #fdcb6e;
+        --dipsuccess: #00b894;
+        --dipwarning: #fdcb6e;
+        --dipdark: #2d3436;
+        --diplight-bg: #fff0ee;
+        --dipcard-shadow: 0 10px 30px -8px rgba(0,0,0,0.1);
+        --diphover-shadow: 0 20px 35px -12px rgba(e17055,0.15);
     }
 
-    /* Hero Section */
-    .diploma-hero {
-        background: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
-        border-radius: 24px;
-        padding: 2rem 2rem;
+    @keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+    .animate-fade-in { animation: fadeIn 0.4s ease-out; }
+    .animate-fade-up { animation: fadeInUp 0.5s ease-out; }
+
+    .diphero {
+        background: linear-gradient(135deg, #d63031 0%, #e17055 50%, #fab1a0 100%);
+        border-radius: 28px;
+        padding: 2.5rem 2rem;
         margin-bottom: 2rem;
         color: white;
         text-align: center;
+        position: relative;
+        overflow: hidden;
     }
-    .diploma-hero h1 {
-        font-size: 2rem;
-        margin-bottom: 1rem;
+    .diphero::before {
+        content: "📜";
+        position: absolute;
+        font-size: 8rem;
+        opacity: 0.1;
+        bottom: -20px;
+        right: -20px;
+        transform: rotate(-15deg);
     }
-    .diploma-hero p {
-        font-size: 1.1rem;
-        opacity: 0.9;
-        max-width: 800px;
+    .diphero h1 {
+        font-size: 1.8rem;
+        margin-bottom: 0.75rem;
+        font-weight: 700;
+    }
+    .diphero p {
+        font-size: 1rem;
+        opacity: 0.92;
+        max-width: 750px;
         margin: 0 auto;
     }
 
-    /* Form Cards */
-    .form-card {
+    .dipcard {
         background: white;
-        border-radius: 20px;
-        box-shadow: var(--diploma-card-shadow);
+        border-radius: 24px;
+        box-shadow: var(--dipcard-shadow);
         padding: 1.8rem;
         margin-bottom: 2rem;
-        border: 1px solid rgba(0,0,0,0.05);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: none;
+        transition: all 0.3s ease;
     }
-    .form-card:hover {
+    .dipcard:hover {
+        box-shadow: var(--diphover-shadow);
         transform: translateY(-2px);
-        box-shadow: 0 20px 30px -12px rgba(0,0,0,0.12);
     }
 
-    /* Section Titles */
-    .section-title {
+    .dipsection-title {
         font-size: 1.5rem;
         font-weight: 700;
-        color: var(--diploma-primary);
-        border-left: 5px solid var(--diploma-secondary);
+        color: var(--dipdark);
+        border-left: 5px solid var(--dipprimary);
         padding-left: 1rem;
         margin-bottom: 1.5rem;
         margin-top: 0.5rem;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
-    .section-title i {
-        margin-right: 10px;
-        color: var(--diploma-secondary);
+    .dipsection-title i {
+        color: var(--dipprimary);
+        font-size: 1.3rem;
     }
 
-    /* Subject Group Headers */
-    .subject-group {
-        background: var(--diploma-light-bg);
-        border-radius: 16px;
-        padding: 1.2rem;
+    .dipsubject-group {
+        background: var(--diplight-bg);
+        border-radius: 20px;
+        padding: 1.2rem 1.5rem;
         margin-bottom: 1.5rem;
-        border-left: 4px solid var(--diploma-secondary);
+        transition: all 0.2s ease;
+        border: 1px solid rgba(e17055,0.1);
     }
-    .subject-group h2 {
-        font-size: 1.3rem;
+    .dipsubject-group:hover {
+        background: #e8ebf0;
+        border-color: var(--dipprimary);
+    }
+    .dipsubject-group h2 {
+        font-size: 1.2rem;
         font-weight: 600;
-        color: var(--diploma-primary);
+        color: var(--dipprimary-dark);
         margin-bottom: 1rem;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    .subject-group h2 i {
-        font-size: 1.3rem;
+    .dipsubject-group h2 i {
+        font-size: 1.2rem;
     }
 
-    /* Form Grid Layout */
-    .form-grid {
+    .dipform-grid {
         display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
         gap: 1rem;
     }
-    .form-group {
+    .dipform-group {
         margin-bottom: 0;
     }
-    .form-group label {
+    .dipform-group label {
         font-weight: 600;
-        color: #2c3e50;
+        color: #2d3436;
         margin-bottom: 0.4rem;
         display: block;
-        font-size: 0.9rem;
+        font-size: 0.85rem;
+        letter-spacing: 0.3px;
     }
-    .form-select {
+    .dipselect {
         border-radius: 12px;
-        border: 1px solid #dee2e6;
+        border: 1px solid #e0e0e0;
         padding: 0.6rem 0.8rem;
         background-color: white;
         transition: all 0.2s ease;
         font-size: 0.9rem;
+        width: 100%;
     }
-    .form-select:focus {
-        border-color: var(--diploma-secondary);
-        box-shadow: 0 0 0 3px rgba(52,152,219,0.15);
+    .dipselect:focus {
+        border-color: var(--dipprimary);
+        box-shadow: 0 0 0 3px rgba(e17055,0.15);
         outline: none;
     }
+    .dipselect:hover {
+        border-color: var(--dipprimary);
+    }
 
-    /* Overall Grade Special Styling */
-    .overall-grade-card {
-        background: linear-gradient(135deg, #e8f4f8 0%, #d1e9f0 100%);
-        border-radius: 16px;
-        padding: 1rem 1.5rem;
+    .overall-grade-section {
+        background: linear-gradient(135deg, #f8f4ff 0%, #f0ebff 100%);
+        border-radius: 20px;
+        padding: 1.2rem 1.8rem;
         margin-bottom: 1.5rem;
         display: flex;
         align-items: center;
@@ -161,20 +162,23 @@
         flex-wrap: wrap;
         gap: 1rem;
     }
-    .overall-grade-card label {
+    .overall-grade-section label {
         font-size: 1.2rem;
         font-weight: 700;
-        color: var(--diploma-primary);
+        color: var(--dipprimary-dark);
         margin-bottom: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
     }
-    .overall-grade-card .form-select {
-        width: 200px;
+    .overall-grade-section .dipselect {
+        width: 220px;
         font-weight: 500;
+        background: white;
     }
 
-    /* Submit Button */
-    .submit-btn {
-        background: linear-gradient(135deg, var(--diploma-success) 0%, #219653 100%);
+    .dipsubmit-btn {
+        background: linear-gradient(135deg, var(--dipprimary) 0%, var(--dipsecondary) 100%);
         border: none;
         padding: 14px 32px;
         font-size: 1.1rem;
@@ -185,202 +189,209 @@
         margin-top: 1rem;
         color: white;
         cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
     }
-    .submit-btn:hover {
+    .dipsubmit-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 20px rgba(39,174,96,0.3);
-        background: linear-gradient(135deg, #219653 0%, #1e8449 100%);
+        box-shadow: 0 8px 25px rgba(e17055,0.35);
+        background: linear-gradient(135deg, var(--dipsecondary) 0%, var(--dipprimary) 100%);
     }
 
-    /* Info Cards */
-    .info-card {
+    .dipinfo-card {
         border-radius: 20px;
         border: none;
-        box-shadow: var(--diploma-card-shadow);
+        box-shadow: var(--dipcard-shadow);
         height: 100%;
-        transition: transform 0.2s ease;
+        transition: all 0.2s ease;
+        overflow: hidden;
     }
-    .info-card:hover {
+    .dipinfo-card:hover {
         transform: translateY(-3px);
+        box-shadow: var(--diphover-shadow);
     }
-    .info-card .card-body {
+    .dipinfo-card .card-body {
         padding: 1.5rem;
     }
-    .info-card h5 {
+    .dipinfo-card h5 {
         font-weight: 700;
         margin-bottom: 1rem;
-        color: var(--diploma-primary);
+        color: var(--dipprimary-dark);
     }
-    .info-card ul {
+    .dipinfo-card ul {
         padding-left: 1.2rem;
         margin-bottom: 0;
     }
-    .info-card li {
-        margin-bottom: 0.5rem;
+    .dipinfo-card li {
+        margin-bottom: 0.6rem;
         line-height: 1.4;
     }
 
-    /* Alert Boxes */
-    .custom-alert {
+    .dipalert {
         border-radius: 20px;
         border: none;
         padding: 1.5rem;
+        margin-bottom: 1.5rem;
     }
-    .custom-alert h2 {
+    .dipalert h2 {
         font-size: 1.4rem;
         margin-bottom: 0.75rem;
+        font-weight: 700;
+    }
+    .dipalert-info {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdef5 100%);
+        color: #1565c0;
+    }
+    .dipalert-success {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        color: #2e7d32;
+    }
+    .dipalert-warning {
+        background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+        color: #e65100;
+    }
+    .dipalert-dark {
+        background: linear-gradient(135deg, #e8ecf1 0%, #d5dbe3 100%);
+        color: #2c3e50;
     }
 
-    /* Accordion Styling */
-    .accordion-item {
+    .dipaccordion-item {
         border: none;
         margin-bottom: 0.75rem;
         border-radius: 16px !important;
         overflow: hidden;
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    .accordion-button {
+    .dipaccordion-button {
         font-weight: 600;
         background-color: white;
         padding: 1rem 1.2rem;
+        color: var(--dipdark);
     }
-    .accordion-button:not(.collapsed) {
-        background-color: var(--diploma-light-bg);
-        color: var(--diploma-secondary);
+    .dipaccordion-button:not(.collapsed) {
+        background-color: var(--diplight-bg);
+        color: var(--dipprimary);
     }
-    .accordion-button:focus {
+    .dipaccordion-button:focus {
         box-shadow: none;
         border-color: rgba(0,0,0,0.1);
     }
-    .accordion-body {
+    .dipaccordion-body {
         padding: 1.2rem;
         background-color: #fefefe;
     }
 
-    /* Success Story Cards */
-    .story-card {
+    .dipstory-card {
         border-radius: 20px;
         border: none;
-        box-shadow: var(--diploma-card-shadow);
+        box-shadow: var(--dipcard-shadow);
         height: 100%;
         transition: all 0.2s ease;
+        background: white;
     }
-    .story-card:hover {
+    .dipstory-card:hover {
         transform: translateY(-3px);
-        box-shadow: 0 15px 30px -12px rgba(0,0,0,0.15);
+        box-shadow: var(--diphover-shadow);
     }
-    .story-card .card-body {
+    .dipstory-card .card-body {
         padding: 1.5rem;
     }
-    .story-card h5 {
+    .dipstory-card h5 {
         font-weight: 700;
-        color: var(--diploma-primary);
+        color: var(--dipprimary-dark);
         margin-bottom: 0.75rem;
     }
-    .story-card .text-success {
+    .dipstory-card .story-quote {
+        font-style: italic;
+        color: #555;
+        line-height: 1.5;
+    }
+    .dipstory-card .story-badge {
+        background: var(--dipsuccess);
+        color: white;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.75rem;
         font-weight: 600;
         display: inline-block;
         margin-top: 0.75rem;
     }
 
-    /* Feature Cards */
-    .feature-card {
-        background: var(--diploma-light-bg);
-        border-radius: 16px;
+    .dipfeature-card {
+        background: white;
+        border-radius: 18px;
         padding: 1.2rem;
         height: 100%;
         transition: all 0.2s ease;
+        border: 1px solid #eef2f7;
     }
-    .feature-card:hover {
-        background: white;
-        box-shadow: var(--diploma-card-shadow);
+    .dipfeature-card:hover {
+        background: linear-gradient(135deg, #fff 0%, #fff0ee 100%);
+        border-color: var(--dipprimary);
+        transform: translateY(-2px);
     }
-    .feature-card h5 {
+    .dipfeature-card h5 {
         font-weight: 700;
-        color: var(--diploma-secondary);
+        color: var(--dipprimary);
         margin-bottom: 0.5rem;
     }
-    .feature-card p {
-        color: #555;
+    .dipfeature-card p {
+        color: #666;
         margin-bottom: 0;
         font-size: 0.9rem;
+        line-height: 1.5;
     }
 
-    /* Animation */
-    @keyframes fadeInUp {
-        from {
-            opacity: 0;
-            transform: translateY(20px);
-        }
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    }
-    .form-card, .info-card, .story-card {
-        animation: fadeInUp 0.4s ease-out forwards;
+    .dipintro-text {
+        font-size: 1.1rem;
+        color: #555;
+        display: block;
+        margin-bottom: 1.8rem;
+        font-weight: 500;
+        text-align: center;
     }
 
-    /* Responsive Adjustments */
     @media (max-width: 768px) {
-        .diploma-hero {
-            padding: 1.5rem;
-        }
-        .diploma-hero h1 {
-            font-size: 1.5rem;
-        }
-        .form-card {
-            padding: 1rem;
-        }
-        .section-title {
-            font-size: 1.3rem;
-        }
-        .overall-grade-card {
-            flex-direction: column;
-            align-items: stretch;
-        }
-        .overall-grade-card .form-select {
-            width: 100%;
-        }
-        .form-grid {
-            grid-template-columns: 1fr;
-            gap: 0.8rem;
-        }
-        .subject-group {
-            padding: 1rem;
-        }
-        .submit-btn {
-            padding: 12px 20px;
-            font-size: 1rem;
-        }
+        .diphero { padding: 1.5rem; }
+        .diphero h1 { font-size: 1.4rem; }
+        .dipcard { padding: 1.2rem; }
+        .dipsection-title { font-size: 1.3rem; }
+        .overall-grade-section { flex-direction: column; align-items: stretch; text-align: center; }
+        .overall-grade-section .dipselect { width: 100%; }
+        .dipform-grid { grid-template-columns: 1fr; gap: 0.8rem; }
+        .dipsubject-group { padding: 1rem; }
+        .dipsubmit-btn { padding: 12px 20px; font-size: 1rem; }
+        .dipintro-text { font-size: 1rem; }
     }
 
-    /* Print Styles */
     @media print {
-        .submit-btn, .form-card {
+        .dipsubmit-btn, .dipcard, .diphero {
             break-inside: avoid;
         }
     }
 </style>
 {% endblock %}
 
-{% block displaytext %}Find Diploma Programs Matching Your Grades{% endblock %}
+{% block displaytext %}Find Diploma & Technical Programs Matching Your Grades{% endblock %}
 
 {% block content %}
 
+<div class="pathway-form-intro"><p class="pathway-form-eyebrow">KCSE COURSE CHECKER</p><h1>Check your diploma eligibility</h1><p>Enter your overall KCSE grade and the subject grades you achieved.</p></div>
+
 <div class="container">
-    <form action="{{ url_for('submit_diploma_grades') }}" method="post" id="diplomaForm">
-        
-        <!-- Diploma Program Qualifications Card -->
-        <div class="form-card">
-            <div class="section-title">
-                <i>📋</i> Diploma Program Qualification
+    
+
+    <form action="{{ url_for('submit_diploma_grades') }}" method="post" id="dipForm">
+        <div class="dipcard animate-fade-up">
+            <div class="dipsection-title">
+                <i>📋</i> Diploma Program Qualifications
             </div>
-            
-            <!-- Overall Grade Section - Styled -->
-            <div class="overall-grade-card">
-                <label for="overall">📊 Overall KCSE Grade:</label>
-                <select id="overall" name="overall" class="form-select" required>
+
+            <div class="overall-grade-section">
+                <label for="overall">🎯 Overall KCSE Grade:</label>
+                <select id="overall" name="overall" class="dipselect" required>
                     <option value="">Select Grade</option>
                     <option value="A">A</option>
                     <option value="A-">A-</option>
@@ -399,20 +410,20 @@
         </div>
 
         <!-- KCSE Grades Entry Card -->
-        <div class="form-card">
-            <div class="section-title">
+        <div class="dipcard animate-fade-up">
+            <div class="dipsection-title">
                 <i>📝</i> Enter Your KCSE Subject Grades
             </div>
-            <p class="text-muted mb-4">Select the grades you achieved in each subject. Only subjects you took will be considered for program matching.</p>
-            
+            <p class="text-muted mb-4" style="font-size: 0.9rem;">Select the grades you achieved in each subject. Diploma programs require good performance in core subjects and relevant technical subjects.</p>
+
             <div class="subjects">
                 <!-- Core Subjects -->
-                <div class="subject-group">
+                <div class="dipsubject-group">
                     <h2><i>⭐</i> Core Subjects</h2>
-                    <div class="form-grid">
-                        <div class="form-group">
+                    <div class="dipform-grid">
+                        <div class="dipform-group">
                             <label for="mathematics">Mathematics</label>
-                            <select id="mathematics" name="mathematics" class="form-select" required>
+                            <select id="mathematics" name="mathematics" class="dipselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -420,9 +431,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="english">English</label>
-                            <select id="english" name="english" class="form-select" required>
+                            <select id="english" name="english" class="dipselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -430,9 +441,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="kiswahili">Kiswahili</label>
-                            <select id="kiswahili" name="kiswahili" class="form-select" required>
+                            <select id="kiswahili" name="kiswahili" class="dipselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -444,12 +455,12 @@
                 </div>
 
                 <!-- Sciences -->
-                <div class="subject-group">
-                    <h2><i>🔬</i> Sciences</h2>
-                    <div class="form-grid">
-                        <div class="form-group">
+                <div class="dipsubject-group">
+                    <h2><i>🔬</i> Sciences </h2>
+                    <div class="dipform-grid">
+                        <div class="dipform-group">
                             <label for="chemistry">Chemistry</label>
-                            <select id="chemistry" name="chemistry" class="form-select">
+                            <select id="chemistry" name="chemistry" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -457,9 +468,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="biology">Biology</label>
-                            <select id="biology" name="biology" class="form-select">
+                            <select id="biology" name="biology" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -467,9 +478,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="physics">Physics</label>
-                            <select id="physics" name="physics" class="form-select">
+                            <select id="physics" name="physics" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -481,12 +492,12 @@
                 </div>
 
                 <!-- Humanities -->
-                <div class="subject-group">
+                <div class="dipsubject-group">
                     <h2><i>📖</i> Humanities</h2>
-                    <div class="form-grid">
-                        <div class="form-group">
+                    <div class="dipform-grid">
+                        <div class="dipform-group">
                             <label for="geography">Geography</label>
-                            <select id="geography" name="geography" class="form-select">
+                            <select id="geography" name="geography" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -494,9 +505,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="history">History</label>
-                            <select id="history" name="history" class="form-select">
+                            <select id="history" name="history" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -504,9 +515,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="cre">Christian Religious Education (CRE)</label>
-                            <select id="cre" name="cre" class="form-select">
+                            <select id="cre" name="cre" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -514,9 +525,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="ire">Islamic Religious Education (IRE)</label>
-                            <select id="ire" name="ire" class="form-select">
+                            <select id="ire" name="ire" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -524,9 +535,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="hre">Hindu Religious Education (HRE)</label>
-                            <select id="hre" name="hre" class="form-select">
+                            <select id="hre" name="hre" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -538,12 +549,12 @@
                 </div>
 
                 <!-- Technical Subjects -->
-                <div class="subject-group">
+                <div class="dipsubject-group">
                     <h2><i>⚙️</i> Technical Subjects</h2>
-                    <div class="form-grid">
-                        <div class="form-group">
+                    <div class="dipform-grid">
+                        <div class="dipform-group">
                             <label for="agriculture">Agriculture</label>
-                            <select id="agriculture" name="agriculture" class="form-select">
+                            <select id="agriculture" name="agriculture" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -551,9 +562,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="computer_studies">Computer Studies</label>
-                            <select id="computer_studies" name="computer_studies" class="form-select">
+                            <select id="computer_studies" name="computer_studies" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -561,9 +572,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="art_design">Art and Design</label>
-                            <select id="art_design" name="art_design" class="form-select">
+                            <select id="art_design" name="art_design" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -571,9 +582,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="woodwork">Woodwork</label>
-                            <select id="woodwork" name="woodwork" class="form-select">
+                            <select id="woodwork" name="woodwork" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -581,9 +592,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="home_science">Home Science</label>
-                            <select id="home_science" name="home_science" class="form-select">
+                            <select id="home_science" name="home_science" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -591,9 +602,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="business_studies">Business Studies</label>
-                            <select id="business_studies" name="business_studies" class="form-select">
+                            <select id="business_studies" name="business_studies" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -601,9 +612,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="music">Music</label>
-                            <select id="music" name="music" class="form-select">
+                            <select id="music" name="music" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -615,12 +626,12 @@
                 </div>
 
                 <!-- Other Subjects -->
-                <div class="subject-group">
+                <div class="dipsubject-group">
                     <h2><i>➕</i> Other Subjects</h2>
-                    <div class="form-grid">
-                        <div class="form-group">
+                    <div class="dipform-grid">
+                        <div class="dipform-group">
                             <label for="general_science">General Science</label>
-                            <select id="general_science" name="general_science" class="form-select">
+                            <select id="general_science" name="general_science" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -628,9 +639,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="building_construction">Building and Construction</label>
-                            <select id="building_construction" name="building_construction" class="form-select">
+                            <select id="building_construction" name="building_construction" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -638,9 +649,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="electricity">Electricity and Electronics</label>
-                            <select id="electricity" name="electricity" class="form-select">
+                            <select id="electricity" name="electricity" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -648,9 +659,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="metalwork">Metalwork</label>
-                            <select id="metalwork" name="metalwork" class="form-select">
+                            <select id="metalwork" name="metalwork" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -658,9 +669,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="french">French</label>
-                            <select id="french" name="french" class="form-select">
+                            <select id="french" name="french" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -668,9 +679,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="german">German</label>
-                            <select id="german" name="german" class="form-select">
+                            <select id="german" name="german" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -678,29 +689,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
-                            <label for="drawing_design">Drawing and Design</label>
-                            <select id="drawing_design" name="drawing_design" class="form-select">
-                                <option value="">Select Grade</option>
-                                <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
-                                <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
-                                <option value="C">C</option><option value="C-">C-</option><option value="D+">D+</option>
-                                <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="arabic">Arabic</label>
-                            <select id="arabic" name="arabic" class="form-select">
-                                <option value="">Select Grade</option>
-                                <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
-                                <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
-                                <option value="C">C</option><option value="C-">C-</option><option value="D+">D+</option>
-                                <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="kenya_sign_language">Kenya Sign Language</label>
-                            <select id="kenya_sign_language" name="kenya_sign_language" class="form-select">
+                            <select id="kenya_sign_language" name="kenya_sign_language" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -708,9 +699,29 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
+                            <label for="drawing_design">Drawing and Design</label>
+                            <select id="drawing_design" name="drawing_design" class="dipselect">
+                                <option value="">Select Grade</option>
+                                <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
+                                <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
+                                <option value="C">C</option><option value="C-">C-</option><option value="D+">D+</option>
+                                <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
+                            </select>
+                        </div>
+                        <div class="dipform-group">
+                            <label for="arabic">Arabic</label>
+                            <select id="arabic" name="arabic" class="dipselect">
+                                <option value="">Select Grade</option>
+                                <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
+                                <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
+                                <option value="C">C</option><option value="C-">C-</option><option value="D+">D+</option>
+                                <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
+                            </select>
+                        </div>
+                        <div class="dipform-group">
                             <label for="aviation">Aviation</label>
-                            <select id="aviation" name="aviation" class="form-select">
+                            <select id="aviation" name="aviation" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -718,9 +729,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="form-group">
+                        <div class="dipform-group">
                             <label for="power_mechanics">Power Mechanics</label>
-                            <select id="power_mechanics" name="power_mechanics" class="form-select">
+                            <select id="power_mechanics" name="power_mechanics" class="dipselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -734,244 +745,25 @@
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" class="submit-btn">
+        <button type="submit" class="dipsubmit-btn animate-fade-up">
             🔍 Find Diploma Programs I Qualify For
         </button>
     </form>
-</div>
-
-<!-- Diploma Programs Information Section -->
-<div class="container mt-5 mb-4">
-    <div class="custom-alert alert alert-secondary mb-4">
-        <h2 class="alert-heading">📚 KUCCPS Diploma Programs Overview</h2>
-        <p class="mb-2">
-            <strong>Diploma programs</strong> are 3-year technical and professional courses offered by colleges and technical institutions across Kenya.
-            These programs combine theoretical knowledge with practical skills for career-focused training.
-        </p>
-        <ul class="mb-0">
-            <li><strong>Duration:</strong> 3 years (accelerated career entry)</li>
-            <li><strong>Focus:</strong> Practical skills and professional competency</li>
-            <li><strong>Entry:</strong> Typically C- and above in KCSE overall</li>
-            <li><strong>Outcome:</strong> National Diploma recognized by employers nationwide</li>
-        </ul>
-    </div>
-    
-    <div class="row g-4">
-        <div class="col-md-6">
-            <div class="info-card card">
-                <div class="card-body">
-                    <h5 class="card-title">⚙️ Popular Diploma Programs</h5>
-                    <ul>
-                        <li>Engineering & Technology (Civil, Electrical, Mechanical)</li>
-                        <li>Information Technology & Computer Science</li>
-                        <li>Business & Accounting (CPA, CIFA, ATD pathway)</li>
-                        <li>Hospitality & Tourism Management</li>
-                        <li>Health Sciences (Nursing, Clinical Medicine)</li>
-                        <li>Agriculture & Environmental Studies</li>
-                        <li>Automotive & Mechanical Engineering</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="info-card card">
-                <div class="card-body">
-                    <h5 class="card-title">💼 Employment Pathways</h5>
-                    <ul>
-                        <li>Direct entry into skilled technical jobs</li>
-                        <li>Fast-track career progression to supervisory roles</li>
-                        <li>Self-employment and entrepreneurship opportunities</li>
-                        <li>Pathway to bachelor's degree programs (credit transfer)</li>
-                        <li>Specialized professional roles in various industries</li>
-                        <li>Technical supervisory and management positions</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Why Choose Diploma Programs -->
-<div class="container my-5">
-    <div class="info-card card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <h2 class="card-title mb-4" style="color: var(--diploma-primary);">📚 Why Choose Diploma & Technical Programs?</h2>
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <div class="feature-card">
-                        <h5>⏱️ 3-Year Fast Track</h5>
-                        <p>Complete your qualification in just 3 years compared to 4-year degrees, entering the workforce faster and starting your career earlier.</p>
-                    </div>
-                    <div class="feature-card mt-3">
-                        <h5>🛠️ Practical Skills Focus</h5>
-                        <p>Heavy emphasis on hands-on training and practical assignments directly applicable to your chosen career field.</p>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="feature-card">
-                        <h5>💰 Affordable Education</h5>
-                        <p>Lower fees than university degree programs while providing quality technical education and industry-recognized certifications.</p>
-                    </div>
-                    <div class="feature-card mt-3">
-                        <h5>🎯 Career Ready</h5>
-                        <p>Job placement partnerships with industries ensure you enter the employment market with relevant, in-demand certifications.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Diploma Program FAQs -->
-<div class="container my-5">
-    <h2 class="mb-4" style="color: var(--diploma-primary);">❓ Frequently Asked Questions About Diploma Programs</h2>
-    <div class="accordion" id="diplomaFAQ">
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#dfaq1">
-                    What's the difference between a diploma and a degree?
-                </button>
-            </h2>
-            <div id="dfaq1" class="accordion-collapse collapse show" data-bs-parent="#diplomaFAQ">
-                <div class="accordion-body">
-                    Diplomas are 2-year programs focused on practical, hands-on skills, while degrees are 4-year programs with more theoretical depth. Diploma graduates enter the workforce faster with technical expertise; degree holders have a broader academic foundation and higher long-term earning potential. Many diploma holders later upgrade to degrees through articulation programs.
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#dfaq2">
-                    Can I upgrade my diploma to a degree later?
-                </button>
-            </h2>
-            <div id="dfaq2" class="accordion-collapse collapse" data-bs-parent="#diplomaFAQ">
-                <div class="accordion-body">
-                    Yes, many universities offer degree upgrade programs specifically for diploma holders. You typically complete 2 additional years to earn a full bachelor's degree, and credits from your diploma may be recognized, reducing the total time needed.
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#dfaq3">
-                    What job prospects exist after completing a diploma?
-                </button>
-            </h2>
-            <div id="dfaq3" class="accordion-collapse collapse" data-bs-parent="#diplomaFAQ">
-                <div class="accordion-body">
-                    Diploma graduates find immediate employment in industries like engineering, nursing, IT, hospitality, agriculture, and construction. Many start earning within weeks of graduation and can progress to supervisory and management roles with experience and additional certifications.
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#dfaq4">
-                    Is internship included in diploma programs?
-                </button>
-            </h2>
-            <div id="dfaq4" class="accordion-collapse collapse" data-bs-parent="#diplomaFAQ">
-                <div class="accordion-body">
-                    Yes, most diploma programs include 6-12 months of industrial attachment or internship where you work in real companies. This provides invaluable practical experience and often leads to permanent employment offers upon graduation.
-                </div>
-            </div>
-        </div>
-        <div class="accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#dfaq5">
-                    What certifications do I get with a diploma?
-                </button>
-            </h2>
-            <div id="dfaq5" class="accordion-collapse collapse" data-bs-parent="#diplomaFAQ">
-                <div class="accordion-body">
-                    Besides the national diploma certificate, you often earn industry-recognized certifications like KNEC, KASNEB, or international certifications (CompTIA, Cisco, etc.) depending on your field. These certifications are directly valued by employers and enhance your job prospects.
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Diploma Success Stories -->
-<div class="container my-5">
-    <h2 class="mb-4" style="color: var(--diploma-primary);">🌟 Success Stories: Diploma Graduates</h2>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="story-card card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Moses Kariuki - Engineering Technician</h5>
-                    <p class="card-text"><em>"After my 3-year diploma in Mechanical Engineering, I got hired immediately at a manufacturing company. Within 5 years, I'm now a senior technician supervising 20 staff members."</em></p>
-                    <small class="text-success">✓ Now earning KES 120,000+ monthly</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="story-card card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">Grace Kipchoge - Registered Nurse</h5>
-                    <p class="card-text"><em>"My nursing diploma gave me immediate employment at a private hospital. The practical training was excellent, and I've built a successful healthcare career while pursuing my degree part-time."</em></p>
-                    <small class="text-success">✓ Now pursuing Degree in Nursing</small>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="story-card card h-100">
-                <div class="card-body">
-                    <h5 class="card-title">David Mwangi - IT Technician</h5>
-                    <p class="card-text"><em>"My IT diploma included hands-on training with real equipment. I started at an IT firm, gained valuable experience, and now I run my own computer services business with 5 employees."</em></p>
-                    <small class="text-success">✓ Successful Business Owner</small>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Diploma Prerequisites & Requirements -->
-<div class="container my-5 mb-5">
-    <div class="info-card card border-0 shadow-sm">
-        <div class="card-body p-4">
-            <h2 class="card-title mb-4" style="color: var(--diploma-primary);">📋 Diploma Program Prerequisites & Requirements</h2>
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <h5 class="mb-3" style="color: var(--diploma-secondary);">Minimum Academic Requirements</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><strong>📊 Overall KCSE Grade:</strong> Minimum C- (5 points) or equivalent</li>
-                        <li class="mb-2"><strong>🎯 Cluster Points:</strong> Generally lower than degrees (10-40 points)</li>
-                        <li class="mb-2"><strong>📖 Core Subjects:</strong> English required; Mathematics required for most technical courses</li>
-                        <li class="mb-2"><strong>✅ Entry Requirements:</strong> Form 4 completion with reasonable grades</li>
-                        <li class="mb-2"><strong>👤 Age Requirement:</strong> Usually 17+ years old at time of entry</li>
-                    </ul>
-                </div>
-                <div class="col-md-6">
-                    <h5 class="mb-3" style="color: var(--diploma-secondary);">Program-Specific Requirements</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><strong>🔧 Engineering Diplomas:</strong> Physics, Chemistry, Mathematics required</li>
-                        <li class="mb-2"><strong>🏥 Nursing/Health Diplomas:</strong> Biology and Chemistry requirements</li>
-                        <li class="mb-2"><strong>💻 IT/Computing Diplomas:</strong> Mathematics and Computer Studies helpful</li>
-                        <li class="mb-2"><strong>📈 Business Diplomas:</strong> English and Mathematics; accounting subjects beneficial</li>
-                        <li class="mb-2"><strong>🍽️ Hospitality Diplomas:</strong> No strict subject requirements; practical aptitude important</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
 </div>
 
 {% endblock %}
 
 {% block scripts %}
 <script>
-    // Form validation and enhancement script
     document.addEventListener('DOMContentLoaded', function() {
-        const form = document.getElementById('diplomaForm');
-        
+        const form = document.getElementById('dipForm');
         if (form) {
             form.addEventListener('submit', function(e) {
-                // Show loading state on submit
-                const submitBtn = form.querySelector('.submit-btn');
+                const submitBtn = form.querySelector('.dipsubmit-btn');
                 if (submitBtn) {
                     const originalText = submitBtn.innerHTML;
                     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
                     submitBtn.disabled = true;
-                    
-                    // Re-enable after timeout (in case of errors)
                     setTimeout(function() {
                         if (submitBtn.disabled) {
                             submitBtn.innerHTML = originalText;
@@ -981,8 +773,6 @@
                 }
             });
         }
-        
-        // Add validation for required core subjects
         const requiredSubjects = ['mathematics', 'english', 'kiswahili'];
         requiredSubjects.forEach(subject => {
             const select = document.getElementById(subject);
@@ -996,20 +786,16 @@
                 });
             }
         });
-        
-        // Auto-save form data to localStorage
         function saveFormData() {
             const formData = new FormData(form);
             const data = {};
             formData.forEach((value, key) => {
                 data[key] = value;
             });
-            localStorage.setItem('diplomaFormData', JSON.stringify(data));
+            localStorage.setItem('dipFormData', JSON.stringify(data));
         }
-        
-        // Function to restore form data from localStorage
         function restoreFormData() {
-            const savedData = localStorage.getItem('diplomaFormData');
+            const savedData = localStorage.getItem('dipFormData');
             if (savedData) {
                 const data = JSON.parse(savedData);
                 for (const [key, value] of Object.entries(data)) {
@@ -1018,20 +804,15 @@
                         element.value = value;
                     }
                 }
-                // Clear saved data after restore
-                localStorage.removeItem('diplomaFormData');
+                localStorage.removeItem('dipFormData');
             }
         }
-        
-        // Auto-save on input change
         if (form) {
             const inputs = form.querySelectorAll('input, select');
             inputs.forEach(input => {
                 input.addEventListener('change', saveFormData);
                 input.addEventListener('blur', saveFormData);
             });
-            
-            // Restore saved data if any
             restoreFormData();
         }
     });

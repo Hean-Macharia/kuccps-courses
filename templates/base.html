@@ -1,2965 +1,681 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
-    <!-- ============================================
-        META TAGS SECTION
-    ============================================= -->
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    
-    <!-- SEO Meta Tags -->
-    <meta name="description" content="Find KUCCPS courses that match your KCSE grades. Degree, Diploma, Certificate, KMTC, Artisan and TTC programs in Kenya.">
-    <meta name="keywords" content="KUCCPS, courses, KCSE, Kenya, degree, diploma, certificate, artisan, TTC, KMTC, university, college, admission 2026">
-    <meta name="author" content="Hean Njuki">
-    
-    <!-- PWA Meta Tags -->
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="{{ site_name }}">
-    
-    <!-- Open Graph & Twitter Meta Tags -->
-    <meta property="og:title" content="{{ title|default(site_name) }}">
-    <meta property="og:description" content="{{ meta_description|default(site_description) }}">
-    <meta property="og:url" content="{{ canonical_url|default(site_url) }}">
-    <meta property="og:image" content="{{ url_for('static', filename='images/og-image.jpg', _external=True) }}">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="KUCCPS Courses Checker">
-    
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="{{ title|default(site_name) }}">
-    <meta name="twitter:description" content="{{ meta_description|default(site_description) }}">
-    <meta name="twitter:image" content="{{ url_for('static', filename='images/twitter-card.jpg', _external=True) }}">
-    <meta name="twitter:creator" content="@kuccpschecker">
-    
-    <!-- Canonical URL -->
-    <link rel="canonical" href="{{ canonical_url|default(site_url) }}" />
-    
-    <!-- PWA Assets -->
-    <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
-    <meta name="theme-color" content="#0d6efd"> <!-- Changed to blue -->
-    
-    <!-- iOS Icons -->
-    <link rel="apple-touch-icon" href="{{ url_for('static', filename='icons/icon-152x152.png') }}">
-    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='icons/icon-180x180.png') }}">
-    <link rel="apple-touch-icon" sizes="167x167" href="{{ url_for('static', filename='icons/icon-167x167.png') }}">
-    
-    <!-- Favicon -->
-    <link rel="icon" href="https://img.icons8.com/color/96/000000/graduation-cap.png" type="image/x-icon">
-    
-    <!-- ============================================
-        PAGE TITLE
-    ============================================= -->
-    <title>{% block title %}{{ title|default('KUCCPS Courses Checker') }}{% endblock %}</title>
-    
-    <!-- ============================================
-        CSS LIBRARIES
-    ============================================= -->
-    <!-- Bootstrap 5 CSS -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
-    
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
-    
-    <!-- Animate.css -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
-    
-    <!-- JSON-LD Scripts (preserved) -->
-    <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "WebSite",
-  "name": "KUCCPS Courses Checker",
-  "url": "https://www.kuccpscourses.co.ke",
-  "description": "Find KUCCPS courses that match your KCSE grades. Degree, Diploma, Certificate, KMTC, Artisan and TTC programs.",
-  "potentialAction": {
-    "@type": "SearchAction",
-    "target": "https://www.kuccpscourses.co.ke/?search={search_term_string}",
-    "query-input": "required name=search_term_string"
-  }
-}
-</script>
+  <script>document.documentElement.classList.remove('no-js');document.documentElement.classList.add('js-enabled');</script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  {% set canonical_endpoint = request.endpoint|default('index', true) %}
+  {% set page_canonical = get_canonical_url(canonical_endpoint, **(request.view_args or {})) %}
+  {% set page_description = meta_description|default(site_description, true) %}
+  <meta name="description" content="{{ page_description|striptags|trim|e }}">
+  {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification|e }}">{% endif %}
+  {% if request.endpoint in ['results', 'show_results', 'verified_dashboard', 'verified_results_dashboard', 'show_verified_level_results', 'view_basket', 'payment', 'payment_wait', 'enter_details', 'user_info', 'auth', 'payment_issue', 'offline'] or (request.endpoint and request.endpoint.startswith('admin')) %}
+  <meta name="robots" content="noindex, nofollow">
+  {% else %}
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  {% endif %}
+  <link rel="canonical" href="{{ page_canonical|e }}" />
+  <meta property="og:title" content="{{ self.title()|striptags|trim|e }}">
+  <meta property="og:description" content="{{ page_description|striptags|trim|e }}">
+  <meta property="og:url" content="{{ page_canonical|e }}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Eligibility Checker - Kenya Course Matching">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ self.title()|striptags|trim|e }}">
+  <meta name="twitter:description" content="{{ page_description|striptags|trim|e }}">
+  <meta name="theme-color" content="#FFFFFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/static/icons/icon-152x152.png">
+  <link rel="icon" href="/static/icons/icon-192x192.png" type="image/png">
+  <title>{% block title %}Eligibility Checker — Find Courses Matching Your KCSE Grades{% endblock %}</title>
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Organization",
-  "name": "KUCCPS Courses Checker",
-  "url": "https://www.kuccpscourses.co.ke",
-  "logo": "https://www.kuccpscourses.co.ke/static/images/kuccps.png",
-  "description": "Intelligent KUCCPS course matching platform for Kenyan students",
-  "sameAs": [
-    "https://www.facebook.com/kuccpscourses",
-    "https://www.twitter.com/kuccpschecker"
-  ],
-  "contactPoint": {
-    "@type": "ContactPoint",
-    "telephone": "+254791196121",
-    "contactType": "Customer Service",
-    "email": "courseschecker@gmail.com"
-  }
-}
-</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" crossorigin="anonymous">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
 
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "ItemList",
-  "itemListElement": [
-    {
-      "@type": "Course",
-      "name": "KUCCPS Degree Programs",
-      "description": "Find KUCCPS degree programs matching your KCSE grades from Kenyan universities.",
-      "url": "https://www.kuccpscourses.co.ke/degree",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Higher Education",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "Course",
-      "name": "KUCCPS Diploma Programs",
-      "description": "Explore KUCCPS diploma programs with technical and vocational training in Kenya.",
-      "url": "https://www.kuccpscourses.co.ke/diploma",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Advanced Secondary / Tertiary",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "Course",
-      "name": "KUCCPS Certificate Programs",
-      "description": "Find KUCCPS certificate courses for skills development and career advancement in Kenya.",
-      "url": "https://www.kuccpscourses.co.ke/certificate",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Secondary / Tertiary",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "Course",
-      "name": "KMTC Healthcare Programs",
-      "description": "Explore Kenya Medical Training College (KMTC) healthcare and nursing diploma programs.",
-      "url": "https://www.kuccpscourses.co.ke/kmtc",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Advanced Secondary / Tertiary",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "Course",
-      "name": "TTC Teacher Training Programs",
-      "description": "Find TTC teacher training courses for primary and secondary education in Kenya.",
-      "url": "https://www.kuccpscourses.co.ke/ttc",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Advanced Secondary / Tertiary",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    },
-    {
-      "@type": "Course",
-      "name": "KUCCPS Artisan Programs",
-      "description": "Discover KUCCPS artisan courses and vocational skills training in Kenya.",
-      "url": "https://www.kuccpscourses.co.ke/artisan",
-      "provider": {
-        "@type": "Organization",
-        "name": "KUCCPS Courses Checker",
-        "url": "https://www.kuccpscourses.co.ke"
-      },
-      "educationalLevel": "Secondary",
-      "learningResourceType": "Course Guidance",
-      "inLanguage": "en"
-    }
-  ]
-}
-</script>
+  {% block links %}{% endblock %}
 
-    <!-- ============================================
-        CUSTOM STYLES - BLUE THEME (PRESERVING ALL STRUCTURE)
-    ============================================= -->
-    <style>
-        /* ============================================
-            CSS VARIABLES - CHANGED TO BLUE THEME
-        ============================================= */
-        :root {
-            /* Color Palette - Changed to Blue */
-            --primary-blue: #0d6efd;
-            --primary-dark-blue: #0b5ed7;
-            --primary-yellow: #FBC02D; /* Kept yellow as accent */
-            --light-grey: #F5F5F5;
-            --medium-grey: #9E9E9E;
-            --dark-grey: #424242;
-            --black: #000000;
-            --white: #FFFFFF;
-            --font-heading: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
-            
-            /* Semantic Colors - Updated to Blue */
-            --primary-color: var(--primary-blue);
-            --primary-dark: var(--primary-dark-blue);
-            --accent-yellow: var(--primary-yellow);
-            --success-green: #4CAF50;
-            --info-blue: #2196F3;
-            --warning-orange: #FF9800;
-            --danger-red: #D32F2F;
-            
-            /* Gradients - Changed to Blue */
-            --gradient-primary: linear-gradient(135deg, var(--primary-blue) 0%, var(--primary-dark-blue) 100%);
-            --gradient-yellow: linear-gradient(135deg, var(--primary-yellow) 0%, #F57F17 100%);
-            --gradient-grey: linear-gradient(135deg, var(--light-grey) 0%, #E0E0E0 100%);
-            
-            /* Shadows (unchanged) */
-            --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.08);
-            --shadow-md: 0 5px 20px rgba(0, 0, 0, 0.12);
-            --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.15);
-            --shadow-xl: 0 12px 40px rgba(0, 0, 0, 0.2);
-            
-            /* Border Radius (unchanged) */
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 16px;
-            --radius-xl: 20px;
-            --radius-full: 9999px;
-            
-            /* Spacing (unchanged) */
-            --space-xs: 4px;
-            --space-sm: 8px;
-            --space-md: 16px;
-            --space-lg: 24px;
-            --space-xl: 32px;
-            --space-2xl: 48px;
-            
-            /* Transitions (unchanged) */
-            --transition-fast: 150ms ease;
-            --transition-base: 300ms ease;
-            --transition-slow: 500ms ease;
-            
-            /* Z-index Layers (unchanged) */
-            --z-dropdown: 1000;
-            --z-sticky: 1020;
-            --z-fixed: 1030;
-            --z-modal-backdrop: 1040;
-            --z-modal: 1050;
-            --z-popover: 1060;
-            --z-tooltip: 1070;
-        }
-        
-        /* ============================================
-            BASE STYLES (unchanged structure)
-        ============================================= */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        html {
-            scroll-behavior: smooth;
-        }
-        
-        body {
-            font-family: var(--font-body);
-            background: var(--white);
-            color: var(--black);
-            line-height: 1.7;
-            min-height: 100vh;
-            overflow-x: hidden;
-            position: relative;
-        }
-        
-        img {
-            max-width: 100%;
-            height: auto;
-        }
-        
-        a {
-            text-decoration: none;
-            color: inherit;
-            transition: color var(--transition-base);
-        }
-        
-        button {
-            font-family: var(--font-body);
-        }
-        
-        /* ============================================
-            LAYOUT COMPONENTS (unchanged)
-        ============================================= */
-        .main-wrapper {
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        
-        .main-content {
-            flex: 1;
-            padding: var(--space-xl);
-            max-width: 1400px;
-            margin: 0 auto;
-            width: 100%;
-        }
-        
-        .container {
-            max-width: 1320px;
-        }
-        
-        /* ============================================
-            NAVIGATION - UPDATED TO BLUE
-        ============================================= */
-        .navbar-custom {
-            background: var(--white);
-            padding: var(--space-md) 0;
-            box-shadow: var(--shadow-sm);
-            position: sticky;
-            top: 0;
-            z-index: var(--z-sticky);
-            border-bottom: 3px solid var(--primary-blue);
-            transition: box-shadow var(--transition-base);
-        }
-        
-        .navbar-custom.scrolled {
-            box-shadow: var(--shadow-md);
-        }
-        
-        .navbar-brand {
-            font-family: var(--font-heading);
-            font-weight: 800;
-            font-size: 1.6rem;
-            color: var(--primary-blue);
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-            margin-left: 50px;
-        }
-        
-        .navbar-brand i {
-            color: var(--primary-yellow);
-        }
-        
-        .nav-link {
-            color: var(--dark-grey) !important;
-            font-weight: 600;
-            padding: var(--space-sm) var(--space-lg) !important;
-            margin: 0 var(--space-xs);
-            border-radius: var(--radius-md);
-            transition: all var(--transition-base);
-            position: relative;
-            font-size: 0.9rem;
-        }
-        
-        .nav-link:hover {
-            color: var(--primary-blue) !important;
-            background: rgba(13, 110, 253, 0.08);
-            transform: translateY(-2px);
-        }
-        
-        .nav-link.active {
-            background: var(--gradient-primary);
-            color: var(--white) !important;
-            box-shadow: var(--shadow-md);
-        }
-        
-        .nav-link i {
-            margin-right: var(--space-sm);
-            font-size: 1rem;
-        }
-        
-        .badge-notification {
-            position: absolute;
-            top: -5px;
-            right: 5px;
-            background: var(--primary-yellow);
-            color: var(--black);
-            font-size: 0.7rem;
-            padding: 2px 6px;
-            border-radius: 10px;
-            font-weight: 700;
-            border: 1px solid var(--black);
-        }
-        
-        .install-badge {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: var(--primary-yellow);
-            color: var(--black);
-            font-size: 0.7rem;
-            padding: 3px 8px;
-            border-radius: 12px;
-            font-weight: 700;
-            border: 1px solid var(--primary-blue);
-            animation: pulse 2s infinite;
-        }
-        
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
-        
-        /* ============================================
-            SIDEBAR - UPDATED TO BLUE
-        ============================================= */
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: -320px;
-            width: 320px;
-            height: 100vh;
-            background: var(--white);
-            z-index: var(--z-modal);
-            transition: transform var(--transition-slow) cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            padding-top: 80px;
-            box-shadow: var(--shadow-lg);
-            overflow-y: auto;
-            border-right: 4px solid var(--primary-blue);
-        }
-        
-        .sidebar.show {
-            transform: translateX(320px);
-        }
-        
-        .sidebar-header {
-            padding: var(--space-xl);
-            text-align: center;
-            background: var(--gradient-primary);
-            margin-bottom: var(--space-lg);
-            color: var(--white);
-        }
-        
-        .sidebar-header h3 {
-            font-weight: 700;
-            margin: 0;
-            font-size: 1.4rem;
-        }
-        
-        .sidebar-link {
-            color: var(--dark-grey);
-            padding: var(--space-lg) var(--space-xl);
-            display: flex;
-            align-items: center;
-            text-decoration: none;
-            transition: all var(--transition-base);
-            border-left: 4px solid transparent;
-            margin: 2px 0;
-            font-weight: 500;
-        }
-        
-        .sidebar-link:hover {
-            background: rgba(13, 110, 253, 0.08);
-            color: var(--primary-blue);
-            border-left: 4px solid var(--primary-yellow);
-            transform: translateX(5px);
-        }
-        
-        .sidebar-link.active {
-            background: var(--gradient-primary);
-            border-left: 4px solid var(--primary-yellow);
-            color: var(--white);
-        }
-        
-        .sidebar-link i {
-            width: 25px;
-            margin-right: var(--space-md);
-            font-size: 1.1rem;
-            color: var(--primary-blue);
-        }
-        
-        .sidebar-link.active i {
-            color: var(--white);
-        }
-        
-        .sidebar-section {
-            padding: var(--space-lg) var(--space-xl);
-            border-top: 1px solid var(--light-grey);
-        }
-        
-        .sidebar-section h4 {
-            font-family: var(--font-heading);
-            color: var(--primary-blue);
-            margin-bottom: var(--space-md);
-            font-size: 1.1rem;
-        }
-        
-        /* ============================================
-            UI COMPONENTS - UPDATED TO BLUE
-        ============================================= */
-        .menu-toggle {
-            position: fixed;
-            top: var(--space-md);
-            left: var(--space-md);
-            z-index: var(--z-fixed);
-            background: var(--gradient-primary);
-            border: 2px solid var(--white);
-            color: var(--white);
-            width: 48px;
-            height: 48px;
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.4rem;
-            box-shadow: var(--shadow-md);
-            transition: all var(--transition-base);
-            cursor: pointer;
-        }
-        
-        .menu-toggle:hover {
-            transform: scale(1.1) rotate(90deg);
-            background: var(--primary-blue);
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            z-index: var(--z-modal-backdrop);
-            opacity: 0;
-            visibility: hidden;
-            transition: all var(--transition-base);
-            backdrop-filter: blur(3px);
-        }
-        
-        .overlay.show {
-            opacity: 1;
-            visibility: visible;
-        }
-        
-        .back-to-top {
-            position: fixed;
-            bottom: var(--space-xl);
-            right: var(--space-xl);
-            width: 48px;
-            height: 48px;
-            background: var(--gradient-primary);
-            color: var(--white);
-            border: 2px solid var(--white);
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            opacity: 0;
-            visibility: hidden;
-            transition: all var(--transition-base);
-            z-index: 999;
-            box-shadow: var(--shadow-md);
-        }
-        
-        .back-to-top.show {
-            opacity: 1;
-            visibility: visible;
-        }
-        
-        .back-to-top:hover {
-            transform: translateY(-3px);
-            background: var(--primary-blue);
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .news-badge-container {
-            position: fixed;
-            top: 120px;
-            right: var(--space-lg);
-            z-index: var(--z-fixed);
-            transition: all var(--transition-base);
-        }
-        
-        .news-bell-btn {
-            width: 50px;
-            height: 50px;
-            border-radius: var(--radius-full);
-            background: var(--gradient-primary);
-            color: white;
-            border: 2px solid var(--white);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 1.2rem;
-            cursor: pointer;
-            box-shadow: var(--shadow-md);
-            transition: all var(--transition-base);
-            position: relative;
-        }
-        
-        .news-bell-btn:hover {
-            transform: scale(1.1) rotate(-10deg);
-            background: var(--primary-blue);
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .news-bell-btn.pulse {
-            animation: bell-pulse 2s infinite;
-        }
-        
-        @keyframes bell-pulse {
-            0% { 
-                transform: scale(1); 
-                box-shadow: 0 0 0 0 rgba(13, 110, 253, 0.7); 
-            }
-            70% { 
-                transform: scale(1.05); 
-                box-shadow: 0 0 0 10px rgba(13, 110, 253, 0); 
-            }
-            100% { 
-                transform: scale(1); 
-                box-shadow: 0 0 0 0 rgba(13, 110, 253, 0); 
-            }
-        }
-        
-        .news-badge-count {
-            position: absolute;
-            top: -8px;
-            right: -8px;
-            background: var(--primary-yellow);
-            color: var(--black);
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 3px 7px;
-            border-radius: var(--radius-full);
-            border: 2px solid var(--white);
-            min-width: 22px;
-            text-align: center;
-        }
-        
-        /* ============================================
-            ALERTS & NOTIFICATIONS (UPDATED COLORS)
-        ============================================= */
-        .alert-custom {
-            border: none;
-            border-radius: var(--radius-md);
-            padding: var(--space-lg) var(--space-xl);
-            margin-bottom: var(--space-lg);
-            box-shadow: var(--shadow-sm);
-            border-left: 5px solid;
-            animation: slideInDown 0.5s ease;
-            background: var(--white);
-        }
-        
-        .alert-success {
-            border-left-color: var(--success-green);
-            background: rgba(76, 175, 80, 0.1);
-            color: #2E7D32;
-        }
-        
-        .alert-info {
-            border-left-color: var(--primary-blue);
-            background: rgba(13, 110, 253, 0.1);
-            color: var(--primary-blue);
-        }
-        
-        .alert-warning {
-            border-left-color: var(--warning-orange);
-            background: rgba(255, 152, 0, 0.1);
-            color: #E65100;
-        }
-        
-        .alert-danger {
-            border-left-color: var(--danger-red);
-            background: rgba(211, 47, 47, 0.1);
-            color: var(--danger-red);
-        }
-        
-        @keyframes slideInDown {
-            from {
-                transform: translateY(-20px);
-                opacity: 0;
-            }
-            to {
-                transform: translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        /* ============================================
-            FORMS - UPDATED TO BLUE
-        ============================================= */
-        .form-control-custom {
-            border: 2px solid var(--light-grey);
-            border-radius: var(--radius-sm);
-            padding: var(--space-md);
-            font-size: 0.95rem;
-            transition: all var(--transition-base);
-            background: var(--white);
-            font-family: var(--font-body);
-        }
-        
-        .form-control-custom:focus {
-            border-color: var(--primary-blue);
-            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
-            outline: none;
-        }
-        
-        .form-label-custom {
-            font-weight: 600;
-            color: var(--dark-grey);
-            margin-bottom: var(--space-sm);
-            font-size: 0.95rem;
-            display: block;
-        }
-        
-        .input-group-custom .input-group-text {
-            background: var(--primary-blue);
-            color: var(--white);
-            border: none;
-            font-weight: 600;
-        }
-        
-        /* ============================================
-            BUTTONS - UPDATED TO BLUE
-        ============================================= */
-        .btn-custom {
-            padding: var(--space-md) var(--space-xl);
-            border-radius: var(--radius-md);
-            font-weight: 600;
-            font-size: 0.95rem;
-            transition: all var(--transition-base);
-            border: none;
-            position: relative;
-            overflow: hidden;
-            font-family: var(--font-body);
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: var(--space-sm);
-        }
-        
-        .btn-custom::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
-            transition: left 0.5s ease;
-        }
-        
-        .btn-custom:hover::before {
-            left: 100%;
-        }
-        
-        .btn-custom:hover {
-            transform: translateY(-2px);
-            box-shadow: var(--shadow-md);
-        }
-        
-        .btn-custom:active {
-            transform: translateY(0);
-        }
-        
-        .btn-primary-custom {
-            background: var(--gradient-primary);
-            color: var(--white);
-            box-shadow: var(--shadow-sm);
-        }
-        
-        .btn-primary-custom:hover {
-            background: var(--primary-blue);
-        }
-        
-        .btn-yellow-custom {
-            background: var(--gradient-yellow);
-            color: var(--black);
-            box-shadow: var(--shadow-sm);
-        }
-        
-        .btn-yellow-custom:hover {
-            background: var(--primary-yellow);
-        }
-        
-        .btn-outline-custom {
-            background: transparent;
-            border: 2px solid var(--primary-blue);
-            color: var(--primary-blue);
-        }
-        
-        .btn-outline-custom:hover {
-            background: var(--primary-blue);
-            color: var(--white);
-        }
-        
-        /* ============================================
-            CARDS - UPDATED TO BLUE
-        ============================================= */
-        .card-custom {
-            border: none;
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            background: var(--white);
-            box-shadow: var(--shadow-sm);
-            transition: all var(--transition-base);
-        }
-        
-        .card-custom:hover {
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .card-header-custom {
-            background: var(--gradient-primary);
-            color: var(--white);
-            padding: var(--space-lg) var(--space-xl);
-            border-bottom: none;
-            font-family: var(--font-heading);
-        }
-        
-        .card-body-custom {
-            padding: var(--space-xl);
-        }
-        
-        /* ============================================
-            MODALS - UPDATED TO BLUE
-        ============================================= */
-        .modal-custom .modal-content {
-            border: none;
-            border-radius: var(--radius-lg);
-            overflow: hidden;
-            box-shadow: var(--shadow-xl);
-            animation: modalFadeIn 0.4s ease;
-            background: var(--white);
-        }
-        
-        @keyframes modalFadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(-20px) scale(0.95);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0) scale(1);
-            }
-        }
-        
-        .modal-custom .modal-header {
-            background: var(--gradient-primary);
-            color: var(--white);
-            border-bottom: none;
-            padding: var(--space-lg) var(--space-xl);
-            position: relative;
-        }
-        
-        .modal-custom .modal-header::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            height: 3px;
-            background: var(--primary-yellow);
-        }
-        
-        .modal-custom .modal-title {
-            font-weight: 700;
-            font-size: 1.4rem;
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-        }
-        
-        .modal-custom .modal-body {
-            padding: var(--space-xl);
-        }
-        
-        .modal-custom .modal-footer {
-            border-top: 1px solid var(--light-grey);
-            padding: var(--space-lg) var(--space-xl);
-        }
-        
-        .modal-custom .btn-close {
-            filter: invert(1);
-            opacity: 0.8;
-            transition: opacity var(--transition-fast);
-        }
-        
-        .modal-custom .btn-close:hover {
-            opacity: 1;
-        }
-        
-        /* ============================================
-            PWA COMPONENTS - UPDATED TO BLUE
-        ============================================= */
-        .pwa-install-prompt {
-            position: fixed;
-            bottom: var(--space-xl);
-            left: 50%;
-            transform: translateX(-50%);
-            background: var(--white);
-            border: 2px solid var(--primary-blue);
-            border-radius: var(--radius-lg);
-            padding: var(--space-lg);
-            box-shadow: var(--shadow-xl);
-            z-index: var(--z-modal);
-            max-width: 400px;
-            width: 90%;
-            animation: slideUp 0.5s ease;
-        }
-        
-        @keyframes slideUp {
-            from {
-                transform: translateX(-50%) translateY(100px);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(-50%) translateY(0);
-                opacity: 1;
-            }
-        }
-        
-        .pwa-header {
-            display: flex;
-            align-items: center;
-            margin-bottom: var(--space-md);
-        }
-        
-        .pwa-icon {
-            width: 48px;
-            height: 48px;
-            border-radius: var(--radius-md);
-            background: var(--gradient-primary);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: var(--space-md);
-            color: white;
-            font-size: 1.5rem;
-            flex-shrink: 0;
-        }
-        
-        .pwa-title {
-            flex: 1;
-        }
-        
-        .pwa-title h5 {
-            color: var(--primary-blue);
-            margin-bottom: var(--space-xs);
-            font-weight: 700;
-        }
-        
-        .pwa-title small {
-            color: var(--medium-grey);
-            font-size: 0.85rem;
-        }
-        /* Sidebar Close Button */
-.sidebar-close-btn {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: rgba(255, 255, 255, 0.2);
-    border: 2px solid var(--white);
-    color: var(--white);
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.2rem;
-    cursor: pointer;
-    transition: all 0.3s ease;
-    z-index: 10;
+  <style>
+/* Courses Checker: white, ink navy, and emerald design tokens. */
+:root {
+  color-scheme: light;
+  --midnight:#071B2F;
+  --ink:#071B2F;
+  --white:#FFFFFF;
+  --emerald:#137E4E;
+  --blue:#137E4E;
+  --blue-600:#137E4E;
+  --blue-700:#0F6A42;
+  --blue-900:#08452F;
+  --blue-400:#3E966D;
+  --blue-300:#78B997;
+  --blue-200:#B9DEC8;
+  --blue-100:#EEF9F3;
+  --blue-50:#F7FCF9;
+  --bg:#FFFFFF;
+  --text:#071B2F;
+  --text-2:#475569;
+  --border:#E2E8F0;
+  --border-strong:#CBD5E1;
+  --grad-btn:#137E4E;
+  --grad-brand:#137E4E;
+  --shadow-card:0 8px 24px rgba(7,27,47,.06);
+  --shadow-lift:0 16px 32px rgba(7,27,47,.10);
+  --ease-expo:cubic-bezier(.22,1,.36,1);
+  --ease-spring:cubic-bezier(.22,1,.36,1);
+  --font-display:"Manrope","DM Sans",system-ui,sans-serif;
+  --font-body:"Manrope","DM Sans",system-ui,sans-serif;
+  --r-card:24px;
+  --r-panel:20px;
+  --r-pill:999px;
+  --space-safe-bottom:env(safe-area-inset-bottom,0px);
+  /* Keep legacy templates bound to the new semantic palette. */
+  --orange:var(--emerald);
+  --orange-light:var(--blue-400);
+  --orange-pale:var(--blue-100);
+  --orange-glow:rgba(19,126,78,.16);
+  --crimson:var(--midnight);
+  --crimson-deep:var(--blue-900);
+  --crimson-pale:var(--blue-50);
+  --bg-old:var(--bg);
+  --surface:var(--white);
+  --surface-2:#F8FAFC;
+  --text-1:var(--midnight);
+  --text-2:#475569;
+  --text-3:#64748B;
+  --text-inv:var(--white);
+  --grad-warm:var(--emerald);
+  --grad-radial:radial-gradient(ellipse at 50% 0%,rgba(19,126,78,.045),transparent 70%);
+  --grad-glass:#FFFFFF;
+  --grad-dark:var(--midnight);
+  --sh-xs:0 1px 2px rgba(7,27,47,.04);
+  --sh-sm:0 4px 12px rgba(7,27,47,.06);
+  --sh-md:var(--shadow-card);
+  --sh-lg:var(--shadow-lift);
+  --sh-xl:0 20px 42px rgba(7,27,47,.12);
+  --sh-orange:0 8px 20px rgba(19,126,78,.18);
+  --sh-inset:inset 0 1px 0 rgba(255,255,255,.8);
+  --r-xs:6px; --r-sm:10px; --r-md:14px; --r-lg:20px; --r-xl:28px; --r-2xl:36px; --r-full:9999px;
+  --ease-back:cubic-bezier(.22,1,.36,1); --ease-smooth:cubic-bezier(.22,1,.36,1);
+  --z-base:0; --z-card:10; --z-nav:100; --z-sidebar:200; --z-modal:300; --z-toast:400; --z-cursor:9999; --z-bottom:99999;
 }
 
-.sidebar-close-btn:hover {
-    background: rgba(255, 255, 255, 0.3);
-    transform: rotate(90deg);
-}
+/* Critical white-canvas layout and first-viewport styles. */
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;background:#fff;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-width:320px;background:#fff;color:#071B2F;font-family:Manrope,"DM Sans",system-ui,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:#137E4E;text-underline-offset:3px}
+button,a,input,select,textarea{touch-action:manipulation}
+:focus-visible{outline:3px solid #137E4E;outline-offset:3px}
+.main-wrapper,.page-wrapper{background:#fff;color:#071B2F}
+.navbar-glass{position:fixed;inset:0 0 auto;z-index:100;background:#fff;border-bottom:1px solid #E2E8F0;box-shadow:0 2px 10px rgba(7,27,47,.04)}
+.nav-inner{min-height:72px}
+.nav-logo{color:#071B2F;font-family:Manrope,"DM Sans",sans-serif;font-weight:800;text-decoration:none}
+.nav-logo-icon{background:#137E4E;color:#fff}
+.nav-links{background:#fff;border:1px solid #E2E8F0;border-radius:999px}
+.nav-links a{color:#475569}
+.nav-links a:hover,.nav-link-item.active a{color:#0F6A42;background:#EEF9F3}
+.btn-primary,.btn-primary.btn-sm,.hero-btn-primary{min-height:44px;border:0;border-radius:999px;background:#137E4E;color:#fff;font-weight:700}
+.hero-section-home{position:relative;overflow:hidden;min-height:560px;padding:clamp(44px,7vw,88px) 0;background:#fff;color:#071B2F}
+.hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr);align-items:center;gap:clamp(24px,6vw,72px);max-width:1100px;margin-inline:auto}
+.hero-title-home{max-width:680px;color:#071B2F;font-family:Manrope,"DM Sans",sans-serif;font-size:clamp(2.5rem,5.6vw,4.25rem);font-weight:800;line-height:1.06;letter-spacing:-.045em}
+.hero-subtitle-home{max-width:600px;color:#475569;font-size:clamp(1rem,1.35vw,1.15rem);line-height:1.7}
+@media(max-width:767px){.hero-section-home{min-height:0;padding:32px 0}.hero-inner{grid-template-columns:1fr;gap:8px}.hero-title-home{font-size:clamp(2.3rem,10vw,3.2rem)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
-/* Update sidebar-header to accommodate close button */
-.sidebar-header {
-    position: relative;
-    padding: var(--space-xl);
-    text-align: center;
-    background: var(--gradient-primary);
-    margin-bottom: var(--space-lg);
-    color: var(--white);
-}
+  </style>
+  <link rel="preload" href="/static/css/main.min.css?v=emerald-all-20261127" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/static/css/main.min.css?v=emerald-all-20261127"></noscript>
+  {% block extra_styles %}{% endblock %}
+  <link rel="preload" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127" as="style" onload="this.onload=null;this.rel='stylesheet'">
+  <noscript><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></noscript>
 
-/* Responsive adjustments */
-@media (max-width: 576px) {
-    .sidebar-close-btn {
-        width: 32px;
-        height: 32px;
-        font-size: 1rem;
-        top: 15px;
-        right: 15px;
-    }
-}
-        .pwa-buttons {
-            display: flex;
-            gap: var(--space-sm);
-            margin-top: var(--space-md);
-        }
-        
-        .pwa-close {
-            position: absolute;
-            top: var(--space-sm);
-            right: var(--space-sm);
-            background: none;
-            border: none;
-            color: var(--medium-grey);
-            cursor: pointer;
-            font-size: 1.2rem;
-            width: 30px;
-            height: 30px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: var(--radius-full);
-            transition: all var(--transition-fast);
-        }
-        
-        .pwa-close:hover {
-            background: var(--light-grey);
-            color: var(--dark-grey);
-        }
-        
-        .ios-install-guide {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.9);
-            z-index: var(--z-popover);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            padding: var(--space-lg);
-        }
-        
-        .ios-guide-content {
-            background: var(--white);
-            border-radius: var(--radius-lg);
-            padding: var(--space-xl);
-            max-width: 400px;
-            width: 100%;
-            text-align: center;
-        }
-        
-        .ios-steps {
-            text-align: left;
-            margin: var(--space-lg) 0;
-        }
-        
-        .ios-step {
-            margin-bottom: var(--space-md);
-            display: flex;
-            align-items: flex-start;
-        }
-        
-        .ios-step-number {
-            background: var(--primary-blue);
-            color: white;
-            width: 24px;
-            height: 24px;
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: var(--space-sm);
-            flex-shrink: 0;
-            font-weight: 600;
-            font-size: 0.9rem;
-        }
-        
-        /* ============================================
-            FOOTER (unchanged - dark grey works with blue)
-        ============================================= */
-        .footer {
-            background: var(--dark-grey);
-            color: var(--white);
-            padding: var(--space-2xl) 0 var(--space-lg);
-            margin-top: auto;
-            position: relative;
-        }
-        
-        .footer-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            text-align: center;
-            position: relative;
-            z-index: 1;
-        }
-        
-        .footer-logo {
-            font-family: var(--font-heading);
-            font-size: 1.8rem;
-            font-weight: 800;
-            color: var(--primary-yellow);
-            margin-bottom: var(--space-lg);
-            display: flex;
-            align-items: center;
-            gap: var(--space-sm);
-        }
-        
-        .footer-links {
-            display: flex;
-            gap: var(--space-xl);
-            margin-bottom: var(--space-xl);
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-        
-        .footer-links a {
-            color: rgba(255, 255, 255, 0.9);
-            text-decoration: none;
-            transition: all var(--transition-base);
-            font-weight: 500;
-            padding: var(--space-xs) 0;
-            position: relative;
-            font-size: 0.9rem;
-        }
-        
-        .footer-links a::after {
-            content: '';
-            position: absolute;
-            bottom: 0;
-            left: 0;
-            width: 0;
-            height: 2px;
-            background: var(--primary-yellow);
-            transition: width var(--transition-base);
-        }
-        
-        .footer-links a:hover {
-            color: var(--primary-yellow);
-        }
-        
-        .footer-links a:hover::after {
-            width: 100%;
-        }
-        
-        .social-icons {
-            display: flex;
-            gap: var(--space-md);
-            margin-bottom: var(--space-xl);
-        }
-        
-        .social-icons a {
-            width: 40px;
-            height: 40px;
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: var(--radius-full);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--white);
-            text-decoration: none;
-            transition: all var(--transition-base);
-            font-size: 1.1rem;
-        }
-        
-        .social-icons a:hover {
-            background: var(--primary-yellow);
-            color: var(--black);
-            transform: translateY(-3px);
-            box-shadow: var(--shadow-sm);
-        }
-        
-        .copyright {
-            color: rgba(255, 255, 255, 0.7);
-            font-size: 0.85rem;
-            padding-top: var(--space-lg);
-            border-top: 1px solid rgba(255, 255, 255, 0.2);
-            width: 100%;
-            line-height: 1.6;
-        }
-        
-        .copyright p {
-            margin-bottom: var(--space-xs);
-        }
-        
-        /* ============================================
-            UTILITY CLASSES (unchanged)
-        ============================================= */
-        .hover-lift {
-            transition: transform var(--transition-base), box-shadow var(--transition-base);
-        }
-        
-        .hover-lift:hover {
-            transform: translateY(-5px);
-            box-shadow: var(--shadow-lg);
-        }
-        
-        .spinner-custom {
-            width: 3rem;
-            height: 3rem;
-            color: var(--primary-blue);
-            animation: rotate 1s linear infinite;
-        }
-        
-        @keyframes rotate {
-            from { transform: rotate(0deg); }
-            to { transform: rotate(360deg); }
-        }
-        
-        .progress-bar-animated {
-            animation: progress-bar-stripes 1s linear infinite;
-        }
-        
-        @keyframes progress-bar-stripes {
-            from { background-position: 1rem 0; }
-            to { background-position: 0 0; }
-        }
-        
-        /* ============================================
-            CUSTOM SCROLLBAR - UPDATED TO BLUE
-        ============================================= */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        
-        ::-webkit-scrollbar-track {
-            background: var(--light-grey);
-            border-radius: var(--radius-sm);
-        }
-        
-        ::-webkit-scrollbar-thumb {
-            background: var(--primary-blue);
-            border-radius: var(--radius-sm);
-        }
-        
-        ::-webkit-scrollbar-thumb:hover {
-            background: var(--primary-dark-blue);
-        }
-        
-        /* ============================================
-            RESPONSIVE DESIGN (unchanged)
-        ============================================= */
-        @media (max-width: 1200px) {
-            .main-content {
-                padding: var(--space-lg);
-            }
-        }
-        
-        @media (max-width: 992px) {
-            .navbar-brand {
-                margin-left: 60px;
-                font-size: 1.4rem;
-            }
-            
-            .navbar-nav {
-                display: none !important;
-            }
-            
-            .pwa-install-prompt {
-                max-width: 90%;
-            }
-            
-            .news-badge-container {
-                top: 100px;
-                right: var(--space-md);
-            }
-        }
-        
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 280px;
-                left: -280px;
-            }
-            
-            .sidebar.show {
-                transform: translateX(280px);
-            }
-            
-            .modal-dialog.modal-lg {
-                margin: var(--space-sm);
-            }
-            
-            .footer-logo {
-                font-size: 1.6rem;
-            }
-            
-            .navbar-brand {
-                font-size: 1.3rem;
-                margin-left: 55px;
-            }
-            
-            .pwa-install-prompt {
-                bottom: var(--space-sm);
-                width: 95%;
-            }
-            
-            .news-badge-container {
-                top: 90px;
-                right: var(--space-sm);
-            }
-        }
-        
-        @media (max-width: 576px) {
-            .main-content {
-                padding: var(--space-md) var(--space-sm);
-            }
-            
-            .footer-links {
-                flex-direction: column;
-                gap: var(--space-md);
-            }
-            
-            .modal-custom .modal-header,
-            .modal-custom .modal-body,
-            .modal-custom .modal-footer {
-                padding: var(--space-lg);
-            }
-            
-            .btn-custom {
-                padding: var(--space-sm) var(--space-lg);
-                font-size: 0.9rem;
-            }
-            
-            .navbar-brand {
-                font-size: 1.2rem;
-                margin-left: 50px;
-            }
-            
-            .menu-toggle {
-                width: 42px;
-                height: 42px;
-                font-size: 1.2rem;
-                top: var(--space-sm);
-                left: var(--space-sm);
-            }
-            
-            .pwa-install-prompt {
-                padding: var(--space-md);
-            }
-            
-            .pwa-buttons {
-                flex-direction: column;
-            }
-            
-            .news-badge-container {
-                top: 80px;
-                right: var(--space-sm);
-            }
-            
-            .news-bell-btn {
-                width: 44px;
-                height: 44px;
-                font-size: 1.1rem;
-            }
-            
-            .news-badge-count {
-                font-size: 0.6rem;
-                padding: 2px 5px;
-                min-width: 18px;
-            }
-        }
-        
-        @media (max-width: 400px) {
-            .navbar-brand {
-                font-size: 1.1rem;
-                margin-left: 45px;
-            }
-            
-            .menu-toggle {
-                width: 38px;
-                height: 38px;
-                font-size: 1.1rem;
-            }
-            
-            .ios-guide-content {
-                padding: var(--space-lg);
-            }
-            
-            .news-badge-container {
-                top: 70px;
-                right: var(--space-xs);
-            }
-        }
-        
-        .standalone-mode .navbar-custom {
-            padding-top: env(safe-area-inset-top);
-        }
-        
-        .standalone-mode .main-content {
-            padding-top: calc(var(--space-xl) + env(safe-area-inset-top));
-        }
-        
-        @media print {
-            .navbar-custom,
-            .footer,
-            .menu-toggle,
-            .back-to-top,
-            .news-badge-container,
-            .pwa-install-prompt {
-                display: none !important;
-            }
-            
-            .main-content {
-                padding: 0;
-            }
-            
-            a {
-                text-decoration: none !important;
-                color: var(--black) !important;
-            }
-        }
 
-        /* ============================================
-            FLOATING CHAT BUTTON - REMOVED (as requested)
-        ============================================= */
-        .floating-chat-btn {
-            display: none !important;
-        }
-    </style>
-    
-    <!-- ============================================
-        SCHEMA MARKUP (JSON-LD) - PRESERVED
-    ============================================= -->
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@graph": [
-            {
-                "@type": "Organization",
-                "name": "{{ site_name }}",
-                "alternateName": "KUCCPS Course Checker",
-                "url": "{{ site_url }}",
-                "logo": "{{ url_for('static', filename='images/kuccps.png', _external=True) }}",
-                "description": "{{ site_description }}",
-                "foundingDate": "2024",
-                "founder": {
-                    "@type": "Person",
-                    "name": "Hean Njuki"
-                },
-                "contactPoint": {
-                    "@type": "ContactPoint",
-                    "contactType": "customer service",
-                    "telephone": "+254791196121",
-                    "email": "courseschecker@gmail.com",
-                    "availableLanguage": ["English", "Swahili"],
-                    "areaServed": "KE"
-                },
-                "sameAs": [
-                    "https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw"
-                ]
-            },
-            {
-                "@type": "WebSite",
-                "name": "KUCCPS Courses Checker",
-                "url": "https://www.kuccpscourses.co.ke/",
-                "description": "Find KUCCPS courses that match your KCSE grades. Degree, Diploma, Certificate, KMTC, Artisan and TTC programs in Kenya.",
-                "potentialAction": {
-                    "@type": "SearchAction",
-                    "target": {
-                        "@type": "EntryPoint",
-                        "urlTemplate": "https://www.kuccpscourses.co.ke/search?q={search_term_string}"
-                    },
-                    "query-input": "required name=search_term_string"
-                }
-            }
-        ]
-    }
-    </script>
-    
-    {% block links %}{% endblock %}
+
+
 </head>
 
-<body class="{% block body_class %}{% endblock %}">
-    <!-- ============================================
-        BACK TO TOP BUTTON
-    ============================================= -->
-    <button class="back-to-top" id="backToTop" aria-label="Back to top">
-        <i class="fas fa-arrow-up"></i>
+<body>
+<!-- Page Load Curtain -->
+  <div class="page-curtain" id="pageCurtain">
+    <div class="curtain-logo"><i class="fas fa-graduation-cap"></i></div>
+  </div>
+
+  <!-- Ambient Background -->
+  <div class="scene-bg" aria-hidden="true"></div>
+  <div class="orb orb-1" aria-hidden="true"></div>
+  <div class="orb orb-2" aria-hidden="true"></div>
+  <div class="orb orb-3" aria-hidden="true"></div>
+  <div id="particleCanvas" aria-hidden="true"></div>
+
+  <!-- Custom Cursor -->
+  <div class="cursor-dot" id="cursorDot" aria-hidden="true"></div>
+  <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
+
+  <!-- Toast Tray -->
+  <div class="toast-tray" id="toastTray" role="region" aria-label="Notifications"></div>
+
+  <!-- News Bell -->
+  <div class="news-bell" id="newsBellWrap">
+    <button class="news-bell-btn" id="newsBellBtn" data-bs-toggle="modal" data-bs-target="#newsModal" aria-label="View news and updates">
+      <i class="fas fa-bell"></i>
+      <span class="news-bell-badge" id="newsBadgeNum"></span>
     </button>
+  </div>
 
-    <!-- ============================================
-        NEWS NOTIFICATION BADGE
-    ============================================= -->
-    <div class="news-badge-container" id="newsBadgeContainer" style="display: none;">
-        <button class="news-bell-btn" id="newsBellBtn" data-bs-toggle="modal" data-bs-target="#newsModal">
-            <i class="fas fa-bell"></i>
-            <span class="news-badge-count" id="newsBadgeCount">0</span>
+  <!-- Navbar -->
+  <nav class="navbar-glass" id="mainNav" role="navigation" aria-label="Main navigation">
+    <div class="nav-inner container-main">
+      <!-- Hamburger moved to LEFT -->
+      <button class="ham-btn" id="hamBtn" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mobileSidebar">
+        <span></span><span></span><span></span>
+      </button>
+
+      <a class="nav-logo" href="/" aria-label="Courses Checker Home">
+        <div class="nav-logo-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+        <span>Courses Checker</span>
+      </a>
+
+      <ul class="nav-links" role="list">
+        <li class="nav-link-item"><a href="/"><i class="fas fa-home" aria-hidden="true"></i>Home</a></li>
+        <li class="nav-link-item"><a href="#" data-bs-toggle="modal" data-bs-target="#retrieveModal"><i class="fas fa-search" aria-hidden="true"></i>Retrieve Results</a></li>
+        <li class="nav-link-item"><a href="https://students.kuccps.net/login" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>Student Portal</a></li>
+        <li class="nav-link-item"><a href="https://short-courses.onrender.com/" rel="noopener noreferrer"><i class="fas fa-laptop-code" aria-hidden="true"></i>Short Courses</a></li>
+        <li class="nav-link-item"><a href="/news"><i class="fas fa-newspaper" aria-hidden="true"></i>News</a></li>
+        <li class="nav-link-item" id="navBasketItem" style="display:none;">
+          <a href="/basket" id="navBasketLink">
+            <i class="fas fa-bookmark" aria-hidden="true"></i>Basket
+            <span class="badge-pill badge-new" id="navBasketCount">0</span>
+          </a>
+        </li>
+        <li class="nav-link-item"><a href="#" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="fas fa-question-circle" aria-hidden="true"></i>Help</a></li>
+      </ul>
+
+      <div class="nav-cta">
+        <a href="/#course-categories" class="btn-primary btn-sm">
+          <i class="fas fa-bolt" aria-hidden="true"></i> Get Started
+        </a>
+      </div>
+    
+      <!-- Mobile News Bell -->
+      <div class="news-bell-mobile" id="newsBellWrapMobile" style="display:none;">
+        <button class="news-bell-btn" id="newsBellBtnMobile" data-bs-toggle="modal" data-bs-target="#newsModal" aria-label="View news and updates">
+          <i class="fas fa-bell"></i>
+          <span class="news-bell-badge" id="newsBadgeNumMobile"></span>
         </button>
-    </div>
+      </div></div>
+  </nav>
 
-    <!-- ============================================
-        PWA INSTALLATION PROMPT
-    ============================================= -->
-    <div id="pwaInstallPrompt" class="pwa-install-prompt" style="display: none;">
-        <button class="pwa-close" id="closePwaPrompt" aria-label="Close">&times;</button>
-        <div class="pwa-header">
-            <div class="pwa-icon">
-                <i class="fas fa-graduation-cap"></i>
-            </div>
-            <div class="pwa-title">
-                <h5 class="mb-0">Install KUCCPS App</h5>
-                <small class="text-muted">Get faster access</small>
-            </div>
-        </div>
-        <p>Install the KUCCPS Course Checker app on your device for quick access, even offline.</p>
-        <div class="pwa-buttons">
-            <button class="btn btn-primary-custom" id="installAppBtn">
-                <i class="fas fa-download me-2"></i>Install App
-            </button>
-            <button class="btn btn-outline-secondary" id="dismissPwaPrompt">
-                Not Now
-            </button>
-        </div>
+  <!-- Mobile Sidebar — now slides from LEFT -->
+  <div class="sidebar-overlay" id="sidebarOverlay" role="presentation" tabindex="-1"></div>
+  <aside class="sidebar" id="mobileSidebar" role="navigation" aria-label="Mobile navigation">
+    <div class="sidebar-head">
+      <a href="/" class="sidebar-head-logo">
+        <div class="nav-logo-icon" style="width:32px;height:32px;font-size:0.8rem;" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+        Courses Checker
+      </a>
+      <button class="sidebar-close" id="sidebarClose" aria-label="Close navigation"><i class="fas fa-times"></i></button>
     </div>
+    <div class="sidebar-body">
+      <div class="sidebar-group-label">Navigation</div>
+      <a href="/" class="sidebar-link active" onclick="closeSidebar()"><i class="fas fa-home"></i>Home</a>
+      <a href="/news" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-newspaper"></i>News & Updates</a>
+      <a href="#" class="sidebar-link" onclick="closeSidebar()" data-bs-toggle="modal" data-bs-target="#retrieveModal"><i class="fas fa-search"></i>Retrieve My Results</a>
+      <a href="https://students.kuccps.net/login" rel="noopener noreferrer" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-external-link-alt"></i>Student Portal</a>
+      <a href="#" class="sidebar-link" onclick="closeSidebar()" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="fas fa-question-circle"></i>Help & Support</a>
+      <a href="/basket" class="sidebar-link" id="sidebarBasketLink" style="display:none;" onclick="closeSidebar()"><i class="fas fa-bookmark"></i>My Basket <span class="badge-pill badge-new ms-auto" id="sidebarBasketCount">0</span></a>
 
-    <!-- ============================================
-        iOS INSTALLATION GUIDE
-    ============================================= -->
-    <div id="iosInstallGuide" class="ios-install-guide">
-        <div class="ios-guide-content">
-            <h4 class="mb-4" style="color: var(--primary-blue);">
-                <i class="fas fa-mobile-alt me-2"></i>Install KUCCPS App on iOS
-            </h4>
-            <div class="ios-steps">
-                <div class="ios-step">
-                    <div class="ios-step-number">1</div>
-                    <div>Tap the <strong>Share</strong> button <i class="fas fa-share-square"></i> at the bottom of Safari</div>
-                </div>
-                <div class="ios-step">
-                    <div class="ios-step-number">2</div>
-                    <div>Scroll down and tap <strong>"Add to Home Screen"</strong></div>
-                </div>
-                <div class="ios-step">
-                    <div class="ios-step-number">3</div>
-                    <div>Tap <strong>"Add"</strong> in the top right corner</div>
-                </div>
-            </div>
-            <button class="btn btn-primary-custom w-100 mt-4" id="closeIosGuide">
-                Got it!
-            </button>
-        </div>
+      <div class="sidebar-group-label" style="margin-top:14px;">Programs</div>
+      <a href="/degree" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-university"></i>Degree Programs</a>
+      <a href="/diploma" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-graduation-cap"></i>Diploma Courses</a>
+      <a href="/certificate" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-certificate"></i>Certificate Courses</a>
+      <a href="/kmtc" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-hospital"></i>KMTC Healthcare</a>
+      <a href="/artisan" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-tools"></i>Artisan Courses</a>
+      <a href="/ttc" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-chalkboard-teacher"></i>TTC Programs</a>
+
+      <a href="https://short-courses.onrender.com/" rel="noopener noreferrer" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-laptop-code"></i>Short Courses</a>
+      <div class="sidebar-group-label" style="margin-top:14px;">Guides</div>
+      <a href="/guides" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-list"></i>All Guides</a>
+      <a href="/guides/cluster-points" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-chart-bar"></i>Cluster Points</a>
+      <a href="/guides/kcse-requirements" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-file-alt"></i>KCSE Requirements</a>
+      <a href="/guides/scholarships" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-hand-holding-usd"></i>Scholarships</a>
+
+      <div class="sidebar-group-label" style="margin-top:14px;">Company</div>
+      <a href="/about" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-info-circle"></i>About Us</a>
+      <a href="/contact" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-envelope"></i>Contact Us</a>
+      <a href="/user-guide" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-book"></i>User Guide</a>
     </div>
+    <div class="sidebar-footer">
+      <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" rel="noopener noreferrer" class="btn-primary" style="width:100%;justify-content:center;"><i class="fab fa-whatsapp"></i> WhatsApp Support</a>
+      <a href="tel:+254750732841" class="btn-ghost" style="width:100%;justify-content:center;"><i class="fas fa-phone"></i> 0750 732 841</a>
+    </div>
+  </aside>
 
-    <!-- ============================================
-        MAIN NAVIGATION
-    ============================================= -->
-    <nav class="navbar navbar-expand-lg navbar-custom">
-        <div class="container">
-            <a class="navbar-brand" href="/" aria-label="KUCCPS Course Checker Home">
-                <i class="fas fa-graduation-cap"></i>
-                KUCCPS Course Checker
+  <!-- Page Wrapper -->
+  <div class="page-wrapper">
+    <main class="main-wrapper">
+      <div class="container-main">
+
+        {% if show_flash_messages %}
+          {% include 'includes/flash_messages.html' %}
+        {% endif %}
+
+        <!-- Hero Block — empty default so child pages don't inherit homepage hero -->
+        {% block hero %}{% endblock %}
+
+        <!-- Main Content Block — empty default so child pages show only their own content -->
+        {% block content %}{% endblock %}
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer" role="contentinfo">
+      <div class="container-main">
+        <div class="footer-grid">
+          <div class="footer-brand">
+            <a href="/" class="footer-logo">
+              <div class="nav-logo-icon" style="width:32px;height:32px;font-size:0.8rem;" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
+              Courses Checker
             </a>
-            
-            <!-- Desktop Navigation -->
-            <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item">
-                        <a class="nav-link active" href="/">
-                            <i class="fas fa-home"></i> Home
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#verifyPaymentModal">
-                            <i class="fas fa-check-circle"></i> My Paid Courses
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="https://students.kuccps.net/login" target="_blank" rel="noopener noreferrer">
-                            <i class="fas fa-external-link-alt"></i> KUCCPS Portal
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#helpModal">
-                            <i class="fas fa-question-circle"></i> Help
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link position-relative" href="/basket" id="basketNavLink" style="display: none;">
-                            <i class="fas fa-shopping-basket"></i> Basket
-                            <span class="badge-notification" id="basketNavCount">0</span>
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="/news">
-                            <i class="fas fa-newspaper"></i> News
-                        </a>
-                    </li>
-                    <li class="nav-item" id="navInstallItem" style="display: none;">
-                        <a class="nav-link position-relative" href="#" id="navInstallBtn">
-                            <i class="fas fa-download"></i> Install App
-                            <span class="install-badge">NEW</span>
-                        </a>
-                    </li>
-                </ul>
+            <p class="footer-tagline">Find programmes that match your KCSE results.</p>
+            <div class="footer-socials">
+              <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" class="social-btn" rel="noopener noreferrer" aria-label="WhatsApp Group"><i class="fab fa-whatsapp"></i></a>
+              <a href="mailto:kuccpsconsultant@gmail.com" class="social-btn" aria-label="Email us"><i class="fas fa-envelope"></i></a>
             </div>
+          </div>
+          <div class="footer-links-grid">
+          <div class="footer-col-block">
+            <h3 class="footer-col-title">Explore programmes</h3>
+            <ul class="footer-links">
+              <li><a href="/degree">Degree</a></li>
+              <li><a href="/diploma">Diploma</a></li>
+              <li><a href="/kmtc">KMTC</a></li>
+              <li><a href="/certificate">Certificate</a></li>
+              <li><a href="/artisan">Artisan</a></li>
+              <li><a href="/ttc">Teacher training</a></li>
+              <li><a href="https://short-courses.onrender.com/" rel="noopener noreferrer">Short courses</a></li>
+            </ul>
+          </div>
+          <div class="footer-col-block">
+            <h3 class="footer-col-title">Help & resources</h3>
+            <ul class="footer-links">
+              <li><a href="/guides">Guides</a></li>
+              <li><a href="/news">News</a></li>
+              <li><a href="/chat">AI assistant</a></li>
+              <li><a href="/about">About</a></li>
+              <li><a href="/contact">Contact</a></li>
+              <li><a href="https://students.kuccps.net/login" rel="noopener noreferrer">Official student portal</a></li>
+            </ul>
+          </div>
+          <div class="footer-legal-links">
+            <a href="/user-guide">User guide</a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy</a>
+            <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms</a>
+          </div>
         </div>
-    </nav>
-
-    <!-- ============================================
-    MOBILE SIDEBAR WITH CLOSE BUTTON
-============================================= -->
-<button class="menu-toggle" onclick="toggleSidebar()" aria-label="Toggle navigation menu">
-    <i class="fas fa-bars"></i>
-</button>
-
-<div class="sidebar" id="sidebarMenu">
-    <!-- Sidebar Header with Close Button -->
-    <div class="sidebar-header">
-        <button class="sidebar-close-btn" onclick="toggleSidebar()" aria-label="Close sidebar">
-            <i class="fas fa-times"></i>
-        </button>
-        <h3><i class="fas fa-graduation-cap me-2"></i>KUCCPS Course Checker</h3>
-    </div>
-    
-    <!-- Mobile Navigation Links -->
-    <a href="/" class="sidebar-link active">
-        <i class="fas fa-home"></i> Home
-    </a>
-    <a href="https://short-courses.onrender.com" target="_blank" class="sidebar-link" onclick="toggleSidebar();" rel="noopener noreferrer">
-        <i class="fas fa-crown"></i> Premium Programs
-    </a>
-    <a href="/news" class="sidebar-link">
-        <i class="fas fa-newspaper"></i> News & Updates
-    </a>
-    <a href="#" class="sidebar-link" onclick="toggleSidebar();" data-bs-toggle="modal" data-bs-target="#verifyPaymentModal">
-        <i class="fas fa-check-circle"></i> My Paid Courses
-    </a>
-    <a href="https://students.kuccps.net/login" target="_blank" class="sidebar-link" onclick="toggleSidebar();" rel="noopener noreferrer">
-        <i class="fas fa-external-link-alt"></i> KUCCPS Portal
-    </a>
-    <a href="#" class="sidebar-link" onclick="toggleSidebar();" data-bs-toggle="modal" data-bs-target="#helpModal">
-        <i class="fas fa-question-circle"></i> Help
-    </a>
-    <a href="/contact" class="sidebar-link" onclick="toggleSidebar();">
-        <i class="fas fa-envelope"></i> Contact Us
-    </a>
-    <a href="mailto:courseschecker@gmail.com" class="sidebar-link" onclick="toggleSidebar();">
-        <i class="fas fa-at"></i> Email Us
-    </a>
-    <a href="/about" class="sidebar-link" onclick="toggleSidebar();">
-        <i class="fas fa-info-circle"></i> About Us
-    </a>
-    <a href="/user-guide" target="_blank" class="sidebar-link" onclick="toggleSidebar();">
-        <i class="fas fa-book"></i> User Guide
-    </a>
-    <a href="/basket" class="sidebar-link" id="sidebarBasketLink" style="display: none;" onclick="toggleSidebar();">
-        <i class="fas fa-shopping-basket"></i> My Basket
-        <span class="badge-notification" id="sidebarBasketCount">0</span>
-    </a>
-    <a href="#" class="sidebar-link" id="sidebarInstallLink" style="display: none;" onclick="toggleSidebar(); showPwaInstallPrompt();">
-        <i class="fas fa-download"></i> Install App
-        <span class="install-badge" style="position: absolute; right: 20px;">NEW</span>
-    </a>
-    
-    <!-- Guides Section -->
-    <div class="sidebar-section">
-        <h4><i class="fas fa-book me-2"></i>Guides</h4>
-        <a href="{{ url_for('kuccps_guides.guides_index') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-list"></i> All Guides
-        </a>
-        <a href="{{ url_for('kuccps_guides.cluster_points') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-chart-bar"></i> Cluster Points
-        </a>
-        <a href="{{ url_for('kuccps_guides.kcse_admission') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-graduation-cap"></i> KCSE Requirements
-        </a>
-        <a href="{{ url_for('kuccps_guides.diploma_courses') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-certificate"></i> Diploma Courses
-        </a>
-        <a href="{{ url_for('kuccps_guides.certificate_courses') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-file-certificate"></i> Certificate Courses
-        </a>
-        <a href="{{ url_for('kuccps_guides.kuccps_application') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-edit"></i> Apply to KUCCPS
-        </a>
-        <a href="{{ url_for('kuccps_guides.scholarships') }}" class="sidebar-link" onclick="toggleSidebar();">
-            <i class="fas fa-hand-holding-usd"></i> Scholarships
-        </a>
-    </div>
-</div>
-<div class="overlay" id="overlay" onclick="toggleSidebar()"></div>
-    <!-- ============================================
-        MAIN CONTENT AREA
-    ============================================= -->
-    <div class="main-wrapper">
-        <div class="main-content container">
-            <!-- Flash Messages -->
-            {% with messages = get_flashed_messages(with_categories=true) %}
-                {% if messages %}
-                    {% for category, message in messages %}
-                        <div class="alert alert-{{ category }} alert-custom alert-dismissible fade show" role="alert">
-                            <div class="d-flex align-items-center">
-                                {% set icon = {
-                                    'success': 'check-circle',
-                                    'warning': 'exclamation-triangle',
-                                    'info': 'info-circle',
-                                    'danger': 'exclamation-circle'
-                                }[category] or 'info-circle' %}
-                                <i class="fas fa-{{ icon }} me-3" style="font-size: 1.3rem;"></i>
-                                <div>
-                                    <h5 class="alert-heading mb-1">{{ message }}</h5>
-                                    {% if category == 'warning' %}
-                                        <div class="mt-2">
-                                            <button class="btn btn-yellow-custom btn-sm" data-bs-toggle="modal" data-bs-target="#verifyPaymentModal">
-                                                <i class="fas fa-credit-card me-1"></i>Already Made Payment?
-                                            </button>
-                                        </div>
-                                    {% endif %}
-                                </div>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                        </div>
-                    {% endfor %}
-                {% endif %}
-            {% endwith %}
-
-            <!-- KUCCPS Logo -->
-            <div class="text-center mb-4 animate__animated animate__fadeIn">
-               <picture>
-  <source srcset="{{ url_for('static', filename='images/kuccps.png') }}" type="image/webp">
-  <img src="{{ url_for('static', filename='images/kuccps.png') }}" 
-       alt="KUCCPS Logo" 
-       class="kuccps-logo img-fluid"
-       width="1000" height="200" loading="lazy">
-       
-</picture>
-            </div>
-
-            <!-- Page Content Blocks -->
-            {% block hero %}{% endblock %}
-            {% block course_buttons %}{% endblock %}
-            {% block content %}{% endblock %}
-            
-            <!-- PWA Installation CTA -->
-            <div class="card-custom mt-5 hover-lift" id="pwaCtaCard">
-                <div class="card-body-custom text-center">
-                    <div class="pwa-icon mb-3" style="width: 80px; height: 80px; margin: 0 auto;">
-                        <i class="fas fa-graduation-cap" style="font-size: 2.5rem;"></i>
-                    </div>
-                    <h4 class="mb-3" style="color: var(--primary-blue);">
-                        <i class="fas fa-mobile-alt me-2"></i>Get the KUCCPS App
-                    </h4>
-                    <p class="text-muted mb-4">Install our app for faster access, offline viewing, and notifications about new courses.</p>
-                    <div class="d-flex flex-wrap gap-2 justify-content-center">
-                        <button class="btn btn-primary-custom" onclick="showPwaInstallPrompt()">
-                            <i class="fas fa-download me-2"></i>Install Now
-                        </button>
-                        <a href="/install-app" class="btn btn-outline-custom">
-                            <i class="fas fa-info-circle me-2"></i>Learn More
-                        </a>
-                    </div>
-                </div>
-            </div>
         </div>
-
-        <!-- ============================================
-            FOOTER
-        ============================================= -->
-        <footer class="footer">
-            <div class="container">
-                <div class="footer-content">
-                    <div class="footer-logo">
-                        <i class="fas fa-graduation-cap"></i>
-                        KUCCPS Course Checker
-                    </div>
-                    
-                    <div class="footer-links">
-                        <a href="/">Home</a>
-                        <a href="/about">About Us</a>
-                        <a href="/contact">Contact</a>
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Privacy Policy</a>
-                        <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Terms of Service</a>
-                        <a href="#" onclick="showPwaInstallPrompt()">Install App</a>
-                    </div>
-                    
-                    <div class="social-icons">
-                        <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" target="_blank" rel="noopener noreferrer" title="WhatsApp Group" aria-label="Join our WhatsApp group">
-                            <i class="fab fa-whatsapp"></i>
-                        </a>
-                        <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Follow us on Facebook">
-                            <i class="fab fa-facebook-f"></i>
-                        </a>
-                        <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" title="Twitter" aria-label="Follow us on Twitter">
-                            <i class="fab fa-twitter"></i>
-                        </a>
-                        <a href="https://instagram.com" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Follow us on Instagram">
-                            <i class="fab fa-instagram"></i>
-                        </a>
-                        <a href="mailto:courseschecker@gmail.com" title="Email us" aria-label="Send us an email">
-                            <i class="fas fa-envelope"></i>
-                        </a>
-                    </div>
-                    
-                    <div class="copyright">
-                        <p>&copy; 2026 KUCCPS Course Checker. All rights reserved.</p>
-                        <p class="mb-1">Empowering students' academic journeys across Kenya</p>
-                        <p class="mt-1">Designed by Hean Njuki</p>
-                    </div>
-                </div>
-            </div>
-        </footer>
-    </div>
-
-    <!-- ============================================
-        MODALS - ALL PRESERVED
-    ============================================= -->
-    
-    <!-- Help Modal -->
-    <div class="modal fade modal-custom" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="helpModalLabel">
-                        <i class="fas fa-headset me-2"></i>Need Help? Contact Us
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="text-center mb-4">
-                        <div class="icon-circle mb-3" style="width: 70px; height: 70px; background: var(--gradient-primary); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;">
-                            <i class="fas fa-hands-helping" style="font-size: 2rem; color: white;"></i>
-                        </div>
-                        <h6 class="text-muted">We're here to help you succeed</h6>
-                    </div>
-                    <div class="contact-options">
-                        <div class="contact-option mb-3">
-                            <h6 class="mb-2"><i class="fab fa-whatsapp me-2" style="color: #25D366;"></i>WhatsApp Support</h6>
-                            <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" target="_blank" rel="noopener noreferrer" class="btn btn-yellow-custom w-100">
-                                <i class="fab fa-whatsapp me-2"></i>Join WhatsApp Group
-                            </a>
-                            <small class="text-muted mt-2 d-block">Get instant responses from our support team</small>
-                        </div>
-                        <div class="contact-option mb-3">
-                            <h6 class="mb-2"><i class="fas fa-phone me-2" style="color: var(--primary-blue);"></i>Phone Support</h6>
-                            <a href="tel:+254791196121" class="btn btn-primary-custom w-100">
-                                <i class="fas fa-phone me-2"></i>Call: 0791 196 121
-                            </a>
-                            <small class="text-muted mt-2 d-block">Available Monday to Friday, 8 AM - 6 PM</small>
-                        </div>
-                        <div class="contact-option">
-                            <h6 class="mb-2"><i class="fas fa-envelope me-2" style="color: var(--primary-yellow);"></i>Email Support</h6>
-                            <a href="mailto:courseschecker@gmail.com" class="btn btn-yellow-custom w-100">
-                                <i class="fas fa-envelope me-2"></i>Email: courseschecker@gmail.com
-                            </a>
-                            <small class="text-muted mt-2 d-block">We respond within 24 hours</small>
-                        </div>
-                    </div>
-                    <div class="mt-4 pt-3 border-top">
-                        <p class="text-center mb-0 text-muted">
-                            <i class="fas fa-clock me-1"></i>24/7 Online Support Available
-                        </p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
+        <div class="footer-disclaimer">
+          <p>Eligibility guidance only. Course Checker is independent and does not guarantee KUCCPS placement or admission.</p>
         </div>
-    </div>
-
-    <!-- VERIFY PAYMENT MODAL - M-PESA ONLY -->
-    <div class="modal fade modal-custom" id="verifyPaymentModal" tabindex="-1" aria-labelledby="verifyPaymentLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="verifyPaymentLabel">
-                        <i class="fas fa-check-circle me-2"></i>Access Your Paid Courses
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="alert alert-info alert-custom mb-4">
-                        <div class="d-flex align-items-start">
-                            <i class="fas fa-info-circle me-3 mt-1" style="font-size: 1.1rem;"></i>
-                            <div>
-                                <h6 class="alert-heading">How to Access Your Courses</h6>
-                                <p class="mb-0">Enter your KCSE index number and the M-Pesa receipt number you received via SMS after payment.</p>
-                            </div>
-                        </div>
-                    </div>
-
-                    <form id="verifyPaymentForm" class="needs-validation" novalidate>
-                        <div class="row g-3">
-                            <div class="col-md-12 mb-3">
-                                <label for="index_number_verify" class="form-label-custom">
-                                    <i class="fas fa-id-card me-2"></i>KCSE Index Number *
-                                </label>
-                                <div class="input-group input-group-custom">
-                                    <span class="input-group-text">
-                                        <i class="fas fa-graduation-cap"></i>
-                                    </span>
-                                    <input type="text" class="form-control form-control-custom" id="index_number_verify"
-                                           name="index_number" placeholder="12345678901/2024" required
-                                           pattern="\d{11}/\d{4}">
-                                </div>
-                                <div class="form-text text-muted mt-1">
-                                    <i class="fas fa-lightbulb me-1"></i>Format: 12345678901/2024 (11 digits/year)
-                                </div>
-                            </div>
-                            
-                            <div class="col-md-12">
-                                <label for="mpesa_receipt" class="form-label-custom">
-                                    <i class="fas fa-receipt me-2"></i>M-Pesa Receipt Number *
-                                </label>
-                                <div class="input-group input-group-custom">
-                                    <span class="input-group-text">
-                                        <i class="fas fa-mobile-alt"></i>
-                                    </span>
-                                    <input type="text" class="form-control form-control-custom" id="mpesa_receipt" 
-                                           name="mpesa_receipt" placeholder="UBG9D6ZO3J" required
-                                           pattern="[A-Z0-9]{8,10}" maxlength="10">
-                                </div>
-                                <div class="form-text text-muted mt-1">
-                                    <i class="fas fa-lightbulb me-1"></i>8-10 character code from your M-Pesa confirmation SMS (e.g., UBG9D6ZO3J)
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Error Message -->
-                        <div id="verifyError" class="alert alert-danger alert-custom mt-3" role="alert" style="display:none;"></div>
-
-                        <!-- Loading State -->
-                        <div id="verifyLoading" class="text-center mt-4" style="display: none;">
-                            <div class="spinner-border spinner-custom" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                            <p class="mt-3 fw-semibold">Verifying your payment...</p>
-                            <div class="progress mt-3" style="height: 6px; border-radius: 10px; overflow: hidden;">
-                                <div class="progress-bar progress-bar-striped progress-bar-animated" 
-                                     style="width: 100%; background: var(--gradient-primary);"></div>
-                            </div>
-                        </div>
-
-                        <!-- Results Preview -->
-                        <div id="verifyPreview" class="mt-4" style="display: none;">
-                            <div class="card-custom hover-lift">
-                                <div class="card-header-custom">
-                                    <h6 class="mb-0">
-                                        <i class="fas fa-check-circle me-2"></i>Payment Verified Successfully!
-                                    </h6>
-                                </div>
-                                <div class="card-body-custom">
-                                    <div id="previewInfo" class="mb-4"></div>
-                                    
-                                    <div class="mb-4">
-                                        <h6 class="fw-semibold mb-3" style="color: var(--dark-grey);">
-                                            <i class="fas fa-layer-group me-2"></i>Your Paid Course Categories:
-                                        </h6>
-                                        <div id="courseLevels" class="d-flex flex-wrap gap-2"></div>
-                                    </div>
-                                    
-                                    <div class="alert alert-success alert-custom">
-                                        <i class="fas fa-check-circle me-2"></i>
-                                        <span id="totalCoursesMessage"></span>
-                                    </div>
-                                    
-                                    <div class="d-flex flex-wrap gap-2 justify-content-end mt-4">
-                                        <button type="button" id="showResultsBtn" class="btn btn-yellow-custom">
-                                            <i class="fas fa-graduation-cap me-2"></i>View My Courses
-                                        </button>
-                                        <button type="button" id="cancelPreviewBtn" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                                            Close
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Form Actions -->
-                        <div class="d-grid gap-2 mt-4">
-                            <button type="submit" class="btn btn-primary-custom py-2" id="verifySubmitBtn">
-                                <i class="fas fa-search me-2"></i>Verify & Access Courses
-                            </button>
-                            <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">
-                                Cancel
-                            </button>
-                        </div>
-                    </form>
-                </div>
-            </div>
+        <div class="footer-bottom">
+          <p class="footer-copy">&copy; 2026 Courses Checker</p>
         </div>
-    </div>
+      </div>
+    </footer>
+  </div>
 
-    <!-- Privacy Policy Modal -->
-    <div class="modal fade modal-custom" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="privacyModalLabel">
-                        <i class="fas fa-shield-alt me-2"></i>Privacy Policy
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <h6 class="fw-bold mb-3">Your Privacy Matters</h6>
-                    <p>We are committed to protecting your personal information and ensuring your data security. Our privacy policy outlines how we collect, use, and protect your information when you use our services.</p>
-                    
-                    <h6 class="fw-bold mt-4 mb-3">Information We Collect</h6>
-                    <ul class="list-unstyled">
-                        <li><i class="fas fa-check-circle text-success me-2"></i>KCSE index numbers for course matching</li>
-                        <li><i class="fas fa-check-circle text-success me-2"></i>Payment verification details</li>
-                        <li><i class="fas fa-check-circle text-success me-2"></i>Course preferences and selections</li>
-                        <li><i class="fas fa-check-circle text-success me-2"></i>Anonymous usage statistics</li>
-                    </ul>
-                    
-                    <h6 class="fw-bold mt-4 mb-3">Data Protection</h6>
-                    <p>All sensitive data is encrypted and stored securely. We never share your personal information with third parties without your explicit consent.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary-custom" data-bs-dismiss="modal">Close</button>
-                </div>
-            </div>
+  <!-- Floating Buttons -->
+  <div class="float-btn-group left" role="complementary" aria-label="Payment support">
+    <button class="float-btn float-btn-surface" data-bs-toggle="modal" data-bs-target="#paymentIssueModal" aria-label="Payment issues help">
+      <i class="fas fa-question-circle"></i>
+      <span class="float-label">Payment Issues?</span>
+    </button>
+  </div>
+  <div class="float-btn-group right" role="complementary" aria-label="AI assistant">
+    <a href="/chat" class="float-btn float-btn-primary" aria-label="AI Course Assistant">
+      <i class="fas fa-robot"></i>
+      <span class="float-label">AI Assistant</span>
+    </a>
+  </div>
+
+  <!-- Back to Top -->
+  <button class="back-top" id="backTop" aria-label="Back to top"><i class="fas fa-arrow-up"></i></button>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav" aria-label="Mobile quick navigation">
+    <a href="/" class="bn-item active" data-nav="home"><i class="fas fa-home"></i><span>Home</span></a>
+    <a href="/degree" class="bn-item" data-nav="degree"><i class="fas fa-university"></i><span>Degree</span></a>
+    <a href="/diploma" class="bn-item" data-nav="diploma"><i class="fas fa-graduation-cap"></i><span>Diploma</span></a>
+    <a href="/certificate" class="bn-item" data-nav="certificate"><i class="fas fa-certificate"></i><span>Cert</span></a>
+    <a href="/kmtc" class="bn-item" data-nav="kmtc"><i class="fas fa-hospital"></i><span>KMTC</span></a>
+    <a href="/artisan" class="bn-item" data-nav="artisan"><i class="fas fa-tools"></i><span>Artisan</span></a>
+    <a href="/ttc" class="bn-item" data-nav="ttc"><i class="fas fa-chalkboard-teacher"></i><span>TTC</span></a>
+  <a href="https://short-courses.onrender.com/" class="bn-item" data-nav="shortcourses" rel="noopener noreferrer"><i class="fas fa-laptop-code"></i><span>Short</span></a>
+  </nav>
+
+  <!-- PWA Install Prompt -->
+  <div class="pwa-prompt" id="pwaPrompt" role="dialog" aria-label="Install app prompt" aria-modal="true">
+    <button class="pwa-close-x" id="pwaCloseBtn" aria-label="Close"><i class="fas fa-times"></i></button>
+    <div class="pwa-prompt-head">
+      <div class="pwa-prompt-icon"><i class="fas fa-graduation-cap"></i></div>
+      <div>
+        <div class="pwa-prompt-title">Install Courses Checker</div>
+        <div class="pwa-prompt-sub">Quick access on your device</div>
+      </div>
+    </div>
+    <p class="pwa-prompt-desc">Install our app for instant access to course matching, offline support, and notifications about new courses and deadlines.</p>
+    <div class="pwa-prompt-btns">
+      <button class="btn-primary" id="pwaInstallBtn"><i class="fas fa-download"></i> Install App</button>
+      <button class="btn-ghost" id="pwaDismissBtn">Not Now</button>
+    </div>
+  </div>
+
+  <!-- iOS Install Guide -->
+  <div class="ios-guide" id="iosGuide" role="dialog" aria-label="iOS installation guide" aria-modal="true">
+    <div class="ios-guide-box">
+      <div class="pwa-prompt-icon" style="width:56px;height:56px;font-size:1.5rem;margin:0 auto 18px;"><i class="fas fa-graduation-cap"></i></div>
+      <h2 style="font-family:var(--font-display);font-size:1.2rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:22px;">Install on iOS</h2>
+      <div class="ios-step"><div class="ios-step-num">1</div><div>Tap the <strong>Share</strong> button <i class="fas fa-share-square text-orange"></i> in Safari</div></div>
+      <div class="ios-step"><div class="ios-step-num">2</div><div>Scroll and tap <strong>"Add to Home Screen"</strong></div></div>
+      <div class="ios-step"><div class="ios-step-num">3</div><div>Tap <strong>"Add"</strong> to confirm</div></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;margin-top:20px;" id="iosGuideDone">Got it!</button>
+    </div>
+  </div>
+
+  <!-- HELP MODAL -->
+  <div class="modal fade" id="helpModal" tabindex="-1" aria-labelledby="helpModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="helpModalLabel"><i class="fas fa-headset me-2" aria-hidden="true"></i>Need Help? Contact Us</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-    </div>
-
-    <!-- Terms of Service Modal -->
-    <div class="modal fade modal-custom" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="termsModalLabel">
-                        <i class="fas fa-file-contract me-2"></i>Terms of Service
-                    </h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <h6 class="fw-bold mb-3">Terms of Service Agreement</h6>
-                    <p>By using KUCCPS Course Checker, you agree to these terms of service. Please read them carefully.</p>
-                    
-                    <h6 class="fw-bold mt-4 mb-3">Service Description</h6>
-                    <p>KUCCPS Course Checker is a platform that helps students find suitable courses based on their KCSE results. We provide course recommendations, institution information, and application guidance.</p>
-                    
-                    <h6 class="fw-bold mt-4 mb-3">User Responsibilities</h6>
-                    <ul class="list-unstyled">
-                        <li><i class="fas fa-check-circle text-primary me-2"></i>Provide accurate KCSE information</li>
-                        <li><i class="fas fa-check-circle text-primary me-2"></i>Use the service for legitimate educational purposes</li>
-                        <li><i class="fas fa-check-circle text-primary me-2"></i>Respect the intellectual property rights</li>
-                        <li><i class="fas fa-check-circle text-primary me-2"></i>Comply with all applicable laws and regulations</li>
-                    </ul>
-                    
-                    <h6 class="fw-bold mt-4 mb-3">Disclaimer</h6>
-                    <p>While we strive to provide accurate information, course availability and requirements may change. Always verify information with the respective institutions before making decisions.</p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary-custom" data-bs-dismiss="modal">Close</button>
-                </div>
+        <div class="modal-body">
+          <div style="text-align:center;margin-bottom:24px;">
+            <div style="width:56px;height:56px;background:var(--grad-brand);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px;box-shadow:var(--sh-orange);">
+              <i class="fas fa-hands-helping" style="font-size:1.4rem;color:white;" aria-hidden="true"></i>
             </div>
+            <p style="font-size:0.85rem;color:var(--text-2);">We're here to help you succeed</p>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px;">
+            <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" rel="noopener noreferrer" class="btn-primary" style="width:100%;justify-content:center;padding:13px;">
+              <i class="fab fa-whatsapp" aria-hidden="true"></i> Join WhatsApp Group
+            </a>
+            <a href="tel:+254750732841" class="btn-ghost" style="width:100%;justify-content:center;padding:12px;">
+              <i class="fas fa-phone" aria-hidden="true"></i> Call: 0791 196 121
+            </a>
+            <a href="mailto:kuccpscourses@gmail.com" class="btn-ghost" style="width:100%;justify-content:center;padding:12px;">
+              <i class="fas fa-envelope" aria-hidden="true"></i> kuccpscourses@gmail.com
+            </a>
+          </div>
+          <p style="text-align:center;font-size:0.75rem;color:var(--text-3);margin-top:18px;"><i class="fas fa-clock me-1" aria-hidden="true"></i>24/7 Online Support Available</p>
         </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <!-- News Modal -->
-    <div class="modal fade modal-custom" id="newsModal" tabindex="-1" aria-labelledby="newsModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title text-white" id="newsModalLabel">
-                        <i class="fas fa-newspaper me-2"></i>Latest News & Updates
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close" id="closeNewsModalBtn"></button>
+  <!-- RETRIEVE RESULTS MODAL -->
+  <div class="modal fade" id="retrieveModal" tabindex="-1" aria-labelledby="retrieveModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="retrieveModalLabel"><i class="fas fa-search me-2" aria-hidden="true"></i>Retrieve My Results</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert-info-custom mb-4" role="note">
+            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>
+            Enter your M-Pesa receipt number and KCSE index number to instantly view all your qualified courses.
+          </div>
+          <form id="verifyPaymentForm" novalidate>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label for="mpesa_receipt" class="form-label-custom"><i class="fas fa-receipt" aria-hidden="true"></i>M-Pesa Receipt Number *</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-mobile-alt" aria-hidden="true"></i></span>
+                  <input type="text" class="form-control form-control-custom" id="mpesa_receipt" name="mpesa_receipt" placeholder="RJ89A5LBQ2" required maxlength="10" pattern="[A-Z0-9]{10}" autocomplete="off">
                 </div>
-                <div class="modal-body">
-                    <div id="newsContent">
-                        <div class="text-center py-5">
-                            <div class="spinner-border spinner-custom" role="status">
-                                <span class="visually-hidden">Loading news...</span>
-                            </div>
-                            <p class="mt-3">Loading latest news...</p>
-                        </div>
-                    </div>
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">10-character code from your M-Pesa confirmation</small>
+              </div>
+              <div class="col-md-6">
+                <label for="index_number_verify" class="form-label-custom"><i class="fas fa-id-card" aria-hidden="true"></i>KCSE Index Number *</label>
+                <div class="input-group">
+                  <span class="input-group-text"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span>
+                  <input type="text" class="form-control form-control-custom" id="index_number_verify" name="index_number" placeholder="12345678902/2025" required pattern="\d{11}/\d{4}" autocomplete="off">
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary-custom" onclick="redirectToHome()">
-                        <i class="fas fa-home me-2"></i>Go to Home
-                    </button>
-                    <a href="/news" class="btn btn-outline-secondary">View All News</a>
-                </div>
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Format: 12345678902/2025 (11 digits/year)</small>
+              </div>
             </div>
-        </div>
-    </div>
-
-    <!-- Article View Modal -->
-    <div class="modal fade modal-custom" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title text-white" id="articleModalLabel">
-                        <i class="fas fa-newspaper me-2"></i>News Article
-                    </h5>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="articleModalContent">
-                        <!-- Article content will be loaded here dynamically -->
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary-custom" data-bs-dismiss="modal">Close</button>
-                </div>
+            <div id="verifyError" class="alert-danger-custom mt-3" role="alert" style="display:none;"></div>
+            <div id="verifyLoading" style="display:none;text-align:center;padding:24px 0;">
+              <div class="spinner" style="margin:0 auto 12px;"></div>
+              <p style="font-size:0.85rem;color:var(--text-2);font-weight:600;">Verifying your credentials…</p>
             </div>
+            <div class="verified-preview" id="verifyPreview" style="display:none;" role="status">
+              <div class="verified-preview-head"><i class="fas fa-check-circle" aria-hidden="true"></i> Payment Verified Successfully!</div>
+              <div class="verified-preview-body">
+                <div id="previewInfo" style="font-size:0.84rem;margin-bottom:14px;"></div>
+                <div>
+                  <p style="font-size:0.8rem;font-weight:600;color:var(--text-1);margin-bottom:8px;"><i class="fas fa-layer-group me-2 text-orange" aria-hidden="true"></i>Available Course Levels:</p>
+                  <div id="courseLevels"></div>
+                </div>
+                <div class="alert-info-custom mt-3" style="font-size:0.78rem;">
+                  <i class="fas fa-lightbulb me-2 text-orange" aria-hidden="true"></i>
+                  You can now explore all courses available for your KCSE results.
+                </div>
+                <div style="display:flex;gap:8px;margin-top:14px;justify-content:flex-end;">
+                  <button type="button" id="showResultsBtn" class="btn-primary btn-sm"><i class="fas fa-graduation-cap" aria-hidden="true"></i> View All Courses</button>
+                  <button type="button" id="cancelPreviewBtn" class="btn-ghost btn-sm">Close</button>
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:20px;">
+              <button type="submit" id="verifySubmitBtn" class="btn-primary" style="width:100%;justify-content:center;padding:13px;">
+                <i class="fas fa-search" aria-hidden="true"></i> Verify & View Courses
+              </button>
+              <button type="button" class="btn-ghost" data-bs-dismiss="modal" style="width:100%;justify-content:center;">Cancel</button>
+            </div>
+          </form>
         </div>
+      </div>
     </div>
+  </div>
 
-    <!-- ============================================
-        JAVASCRIPT LIBRARIES
-    ============================================= -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
-    
-    <!-- Custom JS Files -->
-    <script defer src="{{ url_for('static', filename='js/offline-storage.js') }}"></script>
-    <script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script>
-    
-    {% block scripts %}{% endblock %}
-    
-    <!-- ============================================
-        MAIN JAVASCRIPT - COMPLETELY PRESERVED
-    ============================================= -->
-    <script>
-        // ============================================
-        // UTILITY FUNCTIONS
-        // ============================================
-        
-        /**
-         * Toggle sidebar menu
-         */
-        function toggleSidebar() {
-            const sidebar = document.getElementById('sidebarMenu');
-            const overlay = document.getElementById('overlay');
-            const menuToggle = document.querySelector('.menu-toggle');
-            
-            const isShowing = sidebar.classList.toggle('show');
-            overlay.classList.toggle('show');
-            
-            menuToggle.innerHTML = isShowing ? 
-                '<i class="fas fa-times"></i>' : 
-                '<i class="fas fa-bars"></i>';
-            menuToggle.setAttribute('aria-expanded', isShowing);
-            menuToggle.setAttribute('aria-label', 
-                isShowing ? 'Close navigation menu' : 'Open navigation menu');
-            
-            document.body.style.overflow = isShowing ? 'hidden' : '';
-        }
-        
-        /**
-         * Redirect to home page
-         */
-        function redirectToHome() {
-            const newsModal = bootstrap.Modal.getInstance(document.getElementById('newsModal'));
-            if (newsModal) {
-                newsModal.hide();
-            }
-            setTimeout(() => {
-                window.location.href = '/';
-            }, 300);
-        }
-        
-        // ============================================
-        // DOM CONTENT LOADED
-        // ============================================
-        document.addEventListener('DOMContentLoaded', function() {
-            // Initialize all components
-            initNavigation();
-            initBackToTop();
-            initVerifyPaymentForm(); // Simplified M-Pesa verification
-            initPWAFeatures();
-            initNewsSystem();
-            initScrollEffects();
-            initModals();
-        });
-        
-        // ============================================
-        // NAVIGATION FUNCTIONS
-        // ============================================
-        function initNavigation() {
-            // Close sidebar when clicking on overlay
-            document.getElementById('overlay').addEventListener('click', toggleSidebar);
-            
-            // Auto-close sidebar when clicking on sidebar links on mobile
-            document.querySelectorAll('.sidebar-link').forEach(link => {
-                link.addEventListener('click', function() {
-                    if (window.innerWidth < 992) {
-                        toggleSidebar();
-                    }
-                });
-            });
-        }
-        
-        /**
-         * Show/hide basket navigation
-         */
-        function showBasketNavigation(basketCount) {
-            const basketNavLink = document.getElementById('basketNavLink');
-            const sidebarBasketLink = document.getElementById('sidebarBasketLink');
-            const basketNavCount = document.getElementById('basketNavCount');
-            const sidebarBasketCount = document.getElementById('sidebarBasketCount');
-            
-            if (basketNavLink && basketCount > 0) {
-                basketNavLink.style.display = 'block';
-                if (sidebarBasketLink) sidebarBasketLink.style.display = 'block';
-                if (basketNavCount) basketNavCount.textContent = basketCount;
-                if (sidebarBasketCount) sidebarBasketCount.textContent = basketCount;
-            }
-        }
-        
-        function hideBasketNavigation() {
-            const basketNavLink = document.getElementById('basketNavLink');
-            const sidebarBasketLink = document.getElementById('sidebarBasketLink');
-            if (basketNavLink) basketNavLink.style.display = 'none';
-            if (sidebarBasketLink) sidebarBasketLink.style.display = 'none';
-        }
-        
-        // ============================================
-        // BACK TO TOP FUNCTIONALITY
-        // ============================================
-        function initBackToTop() {
-            const backToTopButton = document.getElementById('backToTop');
-            
-            window.addEventListener('scroll', () => {
-                if (window.pageYOffset > 300) {
-                    backToTopButton.classList.add('show');
-                } else {
-                    backToTopButton.classList.remove('show');
-                }
-            });
-            
-            backToTopButton.addEventListener('click', () => {
-                window.scrollTo({
-                    top: 0,
-                    behavior: 'smooth'
-                });
-            });
-        }
-        
-        // ============================================
-        // SCROLL EFFECTS
-        // ============================================
-        function initScrollEffects() {
-            // Navbar shadow on scroll
-            window.addEventListener('scroll', function() {
-                const navbar = document.querySelector('.navbar-custom');
-                if (window.scrollY > 50) {
-                    navbar.classList.add('scrolled');
-                } else {
-                    navbar.classList.remove('scrolled');
-                }
-            });
-        }
-        
-        // ============================================
-        // VERIFY PAYMENT FORM - SIMPLIFIED M-PESA ONLY
-        // ============================================
-        function initVerifyPaymentForm() {
-            const verifyPaymentForm = document.getElementById('verifyPaymentForm');
-            const verifyPaymentModal = document.getElementById('verifyPaymentModal');
-            
-            if (!verifyPaymentForm) return;
-            
-            verifyPaymentForm.addEventListener('submit', async function(e) {
-                e.preventDefault();
-                
-                const indexNumber = document.getElementById('index_number_verify').value.trim();
-                const mpesaReceipt = document.getElementById('mpesa_receipt').value.trim().toUpperCase();
-                
-                const errorDiv = document.getElementById('verifyError');
-                const loadingDiv = document.getElementById('verifyLoading');
-                const submitBtn = document.getElementById('verifySubmitBtn');
-                const previewDiv = document.getElementById('verifyPreview');
-                
-                // Reset UI
-                errorDiv.style.display = 'none';
-                loadingDiv.style.display = 'block';
-                submitBtn.disabled = true;
-                previewDiv.style.display = 'none';
-                
-                // Validate inputs
-                if (!indexNumber || !mpesaReceipt) {
-                    showVerificationError('Please enter both Index Number and M-Pesa Receipt');
-                    return;
-                }
-                
-                if (!/^\d{11}\/\d{4}$/.test(indexNumber)) {
-                    showVerificationError('Invalid index number format. Must be: 12345678901/2024 (11 digits/year)');
-                    return;
-                }
-                
-                if (mpesaReceipt.length < 5) {
-                    showVerificationError('Invalid M-Pesa receipt. Please enter the receipt from your SMS');
-                    return;
-                }
-                
-                try {
-                    console.log('Sending verification request:', {
-                        index_number: indexNumber,
-                        payment_reference: mpesaReceipt
-                    });
-                    
-                    const response = await fetch('/verify-payment', {
-                        method: 'POST',
-                        headers: {
-                            'Content-Type': 'application/json',
-                        },
-                        body: JSON.stringify({
-                            index_number: indexNumber,
-                            payment_reference: mpesaReceipt
-                        })
-                    });
-                    
-                    const data = await response.json();
-                    console.log('Response received:', data);
-                    
-                    loadingDiv.style.display = 'none';
-                    submitBtn.disabled = false;
-                    
-                    if (data.success) {
-                        // Payment verified successfully
-                        handleVerificationSuccess(data, indexNumber, mpesaReceipt);
-                    } else {
-                        showVerificationError(data.error || 'Verification failed. Please check your details and try again.');
-                    }
-                } catch (error) {
-                    console.error('Verification error:', error);
-                    loadingDiv.style.display = 'none';
-                    submitBtn.disabled = false;
-                    showVerificationError('Network error. Please check your connection.');
-                }
-            });
-            
-            // Reset form when modal is hidden
-            if (verifyPaymentModal) {
-                verifyPaymentModal.addEventListener('hidden.bs.modal', function() {
-                    verifyPaymentForm.reset();
-                    errorDiv.style.display = 'none';
-                    loadingDiv.style.display = 'none';
-                    previewDiv.style.display = 'none';
-                    submitBtn.disabled = false;
-                });
-            }
-        }
-        
-        function showVerificationError(message) {
-            const errorDiv = document.getElementById('verifyError');
-            errorDiv.innerHTML = `<i class="fas fa-exclamation-circle me-2"></i>${message}`;
-            errorDiv.style.display = 'block';
-            const loadingDiv = document.getElementById('verifyLoading');
-            if (loadingDiv) loadingDiv.style.display = 'none';
-            const submitBtn = document.getElementById('verifySubmitBtn');
-            if (submitBtn) submitBtn.disabled = false;
-        }
-        
-        function handleVerificationSuccess(data, indexNumber, mpesaReceipt) {
-            console.log('Success! Data:', data);
-            
-            // Store verification in sessionStorage
-            sessionStorage.setItem('userVerified', 'true');
-            sessionStorage.setItem('userIndex', indexNumber);
-            sessionStorage.setItem('mpesaReceipt', mpesaReceipt);
-            
-            // Show preview with course information
-            showVerificationPreview(data, indexNumber, mpesaReceipt);
-        }
-        
-        function showVerificationPreview(data, indexNumber, mpesaReceipt) {
-            const previewDiv = document.getElementById('verifyPreview');
-            const previewInfo = document.getElementById('previewInfo');
-            const courseLevels = document.getElementById('courseLevels');
-            const showResultsBtn = document.getElementById('showResultsBtn');
-            const totalCoursesMessage = document.getElementById('totalCoursesMessage');
-            
-            if (!previewDiv || !previewInfo || !courseLevels || !showResultsBtn) {
-                console.error('Preview elements not found');
-                return;
-            }
-            
-            // Update preview information
-            previewInfo.innerHTML = `
-                <div class="alert alert-success mb-3">
-                    <i class="fas fa-check-circle me-2"></i>Payment Verified Successfully!
-                </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <p><strong><i class="fas fa-id-card me-2"></i>Index Number:</strong><br>${indexNumber}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p><strong><i class="fas fa-receipt me-2"></i>M-Pesa Receipt:</strong><br>${mpesaReceipt}</p>
-                    </div>
-                </div>
-                <div class="row mt-2">
-                    <div class="col-12">
-                        <p><strong><i class="fas fa-graduation-cap me-2"></i>Total Courses Found:</strong> ${data.courses_count || 0}</p>
-                    </div>
-                </div>
-            `;
-            
-            // Update course levels
-            updateCourseLevelsDisplay(data.levels, data.level_details);
-            
-            // Update total courses message
-            if (totalCoursesMessage) {
-                totalCoursesMessage.textContent = `You have access to ${data.courses_count || 0} courses across ${data.levels?.length || 0} categories.`;
-            }
-            
-            // Update show results button
-            showResultsBtn.onclick = function() {
-                if (data.redirect_url) {
-                    window.location.href = data.redirect_url;
-                } else {
-                    window.location.href = `/verified-dashboard?index=${indexNumber}&receipt=${mpesaReceipt}`;
-                }
-            };
-            
-            // Show preview
-            previewDiv.style.display = 'block';
-            previewDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-        
-        function updateCourseLevelsDisplay(levels, levelDetails) {
-            const courseLevels = document.getElementById('courseLevels');
-            if (!courseLevels) return;
-            
-            courseLevels.innerHTML = '';
-            
-            if (levels && levels.length > 0) {
-                levels.forEach(level => {
-                    const count = levelDetails && levelDetails[level] ? levelDetails[level].count : 0;
-                    const badge = document.createElement('span');
-                    badge.className = 'badge px-3 py-2 me-2 mb-2';
-                    badge.style.cssText = 'background: var(--gradient-primary)!important; font-size: 0.9rem; color: white; border-radius: 20px;';
-                    
-                    // Map level to display name
-                    let displayName = level;
-                    if (level === 'degree') displayName = 'Degree';
-                    else if (level === 'diploma') displayName = 'Diploma';
-                    else if (level === 'certificate') displayName = 'Certificate';
-                    else if (level === 'artisan') displayName = 'Artisan';
-                    else if (level === 'kmtc') displayName = 'KMTC';
-                    else if (level === 'ttc') displayName = 'TTC';
-                    
-                    badge.innerHTML = `<i class="fas fa-university me-1"></i>${displayName} (${count})`;
-                    courseLevels.appendChild(badge);
-                });
-            } else {
-                courseLevels.innerHTML = '<p class="text-muted">No paid course categories found</p>';
-            }
-        }
-        
-        // ============================================
-        // PWA FUNCTIONALITY
-        // ============================================
-        function initPWAFeatures() {
-            let deferredPrompt;
-            const installPrompt = document.getElementById('pwaInstallPrompt');
-            const installBtn = document.getElementById('installAppBtn');
-            const dismissBtn = document.getElementById('dismissPwaPrompt');
-            const closeBtn = document.getElementById('closePwaPrompt');
-            const iosGuide = document.getElementById('iosInstallGuide');
-            const closeIosGuideBtn = document.getElementById('closeIosGuide');
-            const navInstallItem = document.getElementById('navInstallItem');
-            const sidebarInstallLink = document.getElementById('sidebarInstallLink');
-            const navInstallBtn = document.getElementById('navInstallBtn');
-            
-            // Check if app is already installed
-            function isAppInstalled() {
-                return window.matchMedia('(display-mode: standalone)').matches || 
-                       window.navigator.standalone === true ||
-                       document.referrer.includes('android-app://');
-            }
-            
-            // Detect iOS
-            function isIOS() {
-                return /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
-            }
-            
-            // Detect Android Chrome
-            function isAndroidChrome() {
-                return /Android/.test(navigator.userAgent) && 
-                       /Chrome/.test(navigator.userAgent) && 
-                       !/Edge/.test(navigator.userAgent);
-            }
-            
-            // Show PWA installation prompt
-            window.showPwaInstallPrompt = function() {
-                if (isAppInstalled()) {
-                    alert('App is already installed!');
-                    return;
-                }
-                
-                if (isIOS()) {
-                    iosGuide.style.display = 'flex';
-                } else if (isAndroidChrome() && deferredPrompt) {
-                    installPrompt.style.display = 'block';
-                } else {
-                    installPrompt.style.display = 'block';
-                }
-            };
-            
-            // Handle beforeinstallprompt event
-            window.addEventListener('beforeinstallprompt', (e) => {
-                e.preventDefault();
-                deferredPrompt = e;
-                
-                // Show install buttons
-                if (navInstallItem) navInstallItem.style.display = 'block';
-                if (sidebarInstallLink) sidebarInstallLink.style.display = 'block';
-                
-                // Clear deferredPrompt after 30 seconds
-                setTimeout(() => {
-                    deferredPrompt = null;
-                }, 30000);
-            });
-            
-            // Install button click handler
-            if (installBtn) {
-                installBtn.addEventListener('click', async () => {
-                    if (deferredPrompt) {
-                        // Android Chrome
-                        try {
-                            deferredPrompt.prompt();
-                            const { outcome } = await deferredPrompt.userChoice;
-                            
-                            if (outcome === 'accepted') {
-                                console.log('User accepted the install prompt');
-                                hideInstallButtons();
-                            } else {
-                                console.log('User dismissed the install prompt');
-                            }
-                        } catch (error) {
-                            console.error('Installation error:', error);
-                        }
-                        
-                        deferredPrompt = null;
-                        installPrompt.style.display = 'none';
-                    } else if (isIOS()) {
-                        // iOS - show guide
-                        installPrompt.style.display = 'none';
-                        iosGuide.style.display = 'flex';
-                    } else {
-                        // Fallback
-                        alert('To install the app:\n1. Open your browser menu\n2. Tap "Add to Home Screen"\n3. Follow the prompts');
-                        installPrompt.style.display = 'none';
-                    }
-                    
-                    savePwaDismissal();
-                });
-            }
-            
-            // Dismiss button handlers
-            if (dismissBtn) {
-                dismissBtn.addEventListener('click', () => {
-                    installPrompt.style.display = 'none';
-                    savePwaDismissal();
-                });
-            }
-            
-            if (closeBtn) {
-                closeBtn.addEventListener('click', () => {
-                    installPrompt.style.display = 'none';
-                    savePwaDismissal();
-                });
-            }
-            
-            if (closeIosGuideBtn) {
-                closeIosGuideBtn.addEventListener('click', () => {
-                    iosGuide.style.display = 'none';
-                    savePwaDismissal();
-                });
-            }
-            
-            // Close iOS guide when clicking outside
-            if (iosGuide) {
-                iosGuide.addEventListener('click', (e) => {
-                    if (e.target === iosGuide) {
-                        iosGuide.style.display = 'none';
-                        savePwaDismissal();
-                    }
-                });
-            }
-            
-            // Nav install button handler
-            if (navInstallBtn) {
-                navInstallBtn.addEventListener('click', (e) => {
-                    e.preventDefault();
-                    showPwaInstallPrompt();
-                });
-            }
-            
-            // Hide install buttons if app is installed
-            function hideInstallButtons() {
-                if (navInstallItem) navInstallItem.style.display = 'none';
-                if (sidebarInstallLink) sidebarInstallLink.style.display = 'none';
-                const pwaCtaCard = document.getElementById('pwaCtaCard');
-                if (pwaCtaCard) pwaCtaCard.style.display = 'none';
-            }
-            
-            // Save dismissal to localStorage
-            function savePwaDismissal() {
-                localStorage.setItem('pwaPromptDismissed', 'true');
-                localStorage.setItem('pwaPromptDismissedTime', Date.now().toString());
-            }
-            
-            // Show install prompt after delay
-            function showInstallPromptAfterDelay() {
-                if (isAppInstalled()) {
-                    document.body.classList.add('standalone-mode');
-                    hideInstallButtons();
-                    return;
-                }
-                
-                const hasDismissed = localStorage.getItem('pwaPromptDismissed');
-                const dismissalTime = localStorage.getItem('pwaPromptDismissedTime');
-                
-                if (hasDismissed) {
-                    const now = Date.now();
-                    const daysSinceDismissal = (now - parseInt(dismissalTime)) / (1000 * 60 * 60 * 24);
-                    if (daysSinceDismissal < 7) return;
-                }
-                
-                setTimeout(() => {
-                    if (isIOS()) {
-                        iosGuide.style.display = 'flex';
-                    } else {
-                        installPrompt.style.display = 'block';
-                    }
-                }, 5000);
-            }
-            
-            // Show prompt
-            setTimeout(showInstallPromptAfterDelay, 1000);
-            
-            // Register service worker
-            if ('serviceWorker' in navigator) {
-                window.addEventListener('load', () => {
-                    navigator.serviceWorker.register('/service-worker.js')
-                        .then(registration => {
-                            console.log('ServiceWorker registered with scope:', registration.scope);
-                            
-                            // Check for updates
-                            registration.onupdatefound = () => {
-                                const newWorker = registration.installing;
-                                newWorker.onstatechange = () => {
-                                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                                        console.log('New content available; please refresh.');
-                                    }
-                                };
-                            };
-                        })
-                        .catch(error => {
-                            console.log('ServiceWorker registration failed:', error);
-                        });
-                });
-            }
-        }
-        
-        // ============================================
-        // NEWS SYSTEM
-        // ============================================
-        function initNewsSystem() {
-            loadLatestNews();
-            setInterval(checkForNewNews, 10 * 60 * 1000);
-            
-            // News modal close handler
-            const closeNewsModalBtn = document.getElementById('closeNewsModalBtn');
-            if (closeNewsModalBtn) {
-                closeNewsModalBtn.addEventListener('click', redirectToHome);
-            }
-        }
-        
-        async function loadLatestNews() {
-            try {
-                const response = await fetch('/api/news/latest?limit=1');
-                const data = await response.json();
-                
-                if (data.success && data.news.length > 0) {
-                    const latestArticle = data.news[0];
-                    const lastSeenNewsId = localStorage.getItem('lastSeenNewsId');
-                    
-                    showNewsBadge();
-                    
-                    if (lastSeenNewsId !== latestArticle._id) {
-                        startBadgePulse();
-                    }
-                    
-                    localStorage.setItem('latestNewsId', latestArticle._id);
-                    loadNewsModal();
-                }
-            } catch (error) {
-                console.error('Error loading latest news:', error);
-            }
-        }
-        
-        async function loadNewsModal() {
-            try {
-                const response = await fetch('/api/news/latest?limit=5');
-                const data = await response.json();
-                
-                if (data.success && data.news.length > 0) {
-                    const newsContent = document.getElementById('newsContent');
-                    let newsHTML = '';
-                    
-                    data.news.forEach((article, index) => {
-                        const articleDate = new Date(article.published_at || article.created_at);
-                        const formattedDate = articleDate.toLocaleDateString('en-US', {
-                            month: 'long',
-                            day: 'numeric',
-                            year: 'numeric'
-                        });
-                        
-                        newsHTML += `
-                            <div class="news-modal-item mb-4 ${index < data.news.length - 1 ? 'border-bottom pb-4' : ''}">
-                                <div class="d-flex align-items-start">
-                                    ${article.image_url ? `
-                                    <div class="flex-shrink-0 me-3">
-                                        <img src="${article.image_url}" alt="${article.title}" 
-                                             class="img-fluid rounded" style="max-width: 80px; max-height: 60px; object-fit: cover;"
-                                             onerror="this.src='https://via.placeholder.com/80x60?text=News'">
-                                    </div>
-                                    ` : ''}
-                                    
-                                    <div class="flex-grow-1">
-                                        <h6 class="mb-1">
-                                            ${article.is_featured ? '<i class="fas fa-star text-warning me-1"></i>' : ''}
-                                            ${article.title}
-                                        </h6>
-                                        <p class="text-muted mb-2 small">
-                                            ${article.excerpt || article.content.substring(0, 80) + '...'}
-                                        </p>
-                                        <div class="d-flex justify-content-between align-items-center">
-                                            <small class="text-muted">
-                                                <i class="fas fa-calendar-alt me-1"></i>${formattedDate}
-                                            </small>
-                                            <button class="btn btn-sm btn-outline-primary" onclick="viewNewsArticle('${article._id}')">
-                                                Read <i class="fas fa-arrow-right ms-1"></i>
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-                    });
-                    
-                    newsContent.innerHTML = newsHTML;
-                } else {
-                    document.getElementById('newsContent').innerHTML = `
-                        <div class="text-center py-4">
-                            <i class="fas fa-newspaper fa-3x text-muted mb-3"></i>
-                            <h5>No News Available</h5>
-                            <p class="text-muted">Check back later for updates.</p>
-                        </div>
-                    `;
-                }
-            } catch (error) {
-                console.error('Error loading news modal:', error);
-                document.getElementById('newsContent').innerHTML = `
-                    <div class="text-center py-4">
-                        <i class="fas fa-exclamation-triangle fa-3x text-danger mb-3"></i>
-                        <h5>Error Loading News</h5>
-                        <p class="text-muted">Please try again later.</p>
-                    </div>
-                `;
-            }
-        }
-        
-        function showNewsBadge() {
-            const newsBadgeContainer = document.getElementById('newsBadgeContainer');
-            const newsBadgeCount = document.getElementById('newsBadgeCount');
-            
-            if (newsBadgeContainer) {
-                newsBadgeContainer.style.display = 'block';
-                const unreadCount = localStorage.getItem('unreadNewsCount') || 1;
-                if (newsBadgeCount) {
-                    newsBadgeCount.textContent = unreadCount;
-                }
-            }
-        }
-        
-        function startBadgePulse() {
-            const newsBellBtn = document.getElementById('newsBellBtn');
-            if (newsBellBtn) {
-                newsBellBtn.classList.add('pulse');
-                setTimeout(() => {
-                    newsBellBtn.classList.remove('pulse');
-                }, 10000);
-            }
-        }
-        
-        async function checkForNewNews() {
-            try {
-                const response = await fetch('/api/news/latest?limit=1');
-                const data = await response.json();
-                
-                if (data.success && data.news.length > 0) {
-                    const latestArticle = data.news[0];
-                    const latestStoredId = localStorage.getItem('latestNewsId');
-                    
-                    if (latestStoredId !== latestArticle._id) {
-                        localStorage.setItem('latestNewsId', latestArticle._id);
-                        
-                        let unreadCount = parseInt(localStorage.getItem('unreadNewsCount') || '0');
-                        unreadCount++;
-                        localStorage.setItem('unreadNewsCount', unreadCount);
-                        
-                        const newsBadgeCount = document.getElementById('newsBadgeCount');
-                        if (newsBadgeCount) {
-                            newsBadgeCount.textContent = unreadCount;
-                        }
-                        
-                        startBadgePulse();
-                        loadNewsModal();
-                    }
-                }
-            } catch (error) {
-                console.error('Error checking for new news:', error);
-            }
-        }
-        
-        async function viewNewsArticle(articleId) {
-            try {
-                const response = await fetch('/api/news/latest?limit=50');
-                const data = await response.json();
-                
-                if (data.success) {
-                    const article = data.news.find(a => a._id === articleId);
-                    if (article) {
-                        // Increment view count
-                        await fetch(`/api/news/increment-views/${articleId}`, { method: 'POST' });
-                        
-                        // Mark as read
-                        localStorage.setItem('lastSeenNewsId', articleId);
-                        decreaseUnreadCount();
-                        
-                        // Show article
-                        showArticleModal(article);
-                    }
-                }
-            } catch (error) {
-                console.error('Error viewing article:', error);
-                alert('Error loading article. Please try again.');
-            }
-        }
-        
-        function decreaseUnreadCount() {
-            let unreadCount = parseInt(localStorage.getItem('unreadNewsCount') || '0');
-            if (unreadCount > 0) {
-                unreadCount--;
-                localStorage.setItem('unreadNewsCount', unreadCount);
-                
-                const newsBadgeCount = document.getElementById('newsBadgeCount');
-                if (newsBadgeCount) {
-                    newsBadgeCount.textContent = unreadCount;
-                    if (unreadCount === 0) {
-                        newsBadgeCount.textContent = '0';
-                    }
-                }
-            }
-        }
-        
-        function showArticleModal(article) {
-            const articleDate = new Date(article.published_at || article.created_at);
-            const formattedDate = articleDate.toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric'
-            });
-            
-            const articleHTML = `
-                <div class="article-modal-view">
-                    ${article.image_url ? `
-                    <div class="text-center mb-4">
-                        <img src="${article.image_url}" alt="${article.title}" 
-                             class="img-fluid rounded" style="max-height: 300px; object-fit: cover;"
-                             onerror="this.src='https://via.placeholder.com/800x300?text=KUCCPS+News'">
-                    </div>
-                    ` : ''}
-                    
-                    <h4 class="mb-3">${article.title}</h4>
-                    
-                    <div class="d-flex align-items-center mb-4">
-                        <span class="badge bg-light text-dark me-3">
-                            <i class="fas fa-calendar-alt me-1"></i>${formattedDate}
-                        </span>
-                        ${article.is_featured ? `
-                        <span class="badge bg-warning">
-                            <i class="fas fa-star me-1"></i>Featured
-                        </span>
-                        ` : ''}
-                    </div>
-                    
-                    <div class="article-content mb-4" style="line-height: 1.7;">
-                        ${article.content.replace(/\n/g, '<br>')}
-                    </div>
-                    
-                    ${article.external_link ? `
-                    <div class="alert alert-info">
-                        <i class="fas fa-link me-2"></i>
-                        <strong>Source:</strong>
-                        <a href="${article.external_link}" target="_blank" class="alert-link ms-2" rel="noopener noreferrer">
-                            View original article
-                        </a>
-                    </div>
-                    ` : ''}
-                </div>
-            `;
-            
-            const articleModal = new bootstrap.Modal(document.getElementById('articleModal'));
-            document.getElementById('articleModalContent').innerHTML = articleHTML;
-            document.getElementById('articleModalLabel').innerHTML = `
-                <i class="fas fa-newspaper me-2"></i>${article.title.substring(0, 30)}...
-            `;
-            
-            // Close news modal if open
-            const newsModal = bootstrap.Modal.getInstance(document.getElementById('newsModal'));
-            if (newsModal) {
-                newsModal.hide();
-            }
-            
-            articleModal.show();
-        }
-        
-        // ============================================
-        // MODAL INITIALIZATION
-        // ============================================
-        function initModals() {
-            // Initialize tooltips
-            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-            tooltipTriggerList.map(function(tooltipTriggerEl) {
-                return new bootstrap.Tooltip(tooltipTriggerEl);
-            });
-            
-            // Mark all news as read when news modal is opened
-            const newsModal = document.getElementById('newsModal');
-            if (newsModal) {
-                newsModal.addEventListener('shown.bs.modal', function() {
-                    const latestNewsId = localStorage.getItem('latestNewsId');
-                    if (latestNewsId) {
-                        localStorage.setItem('lastSeenNewsId', latestNewsId);
-                        localStorage.setItem('unreadNewsCount', '0');
-                        
-                        const newsBadgeCount = document.getElementById('newsBadgeCount');
-                        if (newsBadgeCount) {
-                            newsBadgeCount.textContent = '0';
-                        }
-                        
-                        const newsBellBtn = document.getElementById('newsBellBtn');
-                        if (newsBellBtn) {
-                            newsBellBtn.classList.remove('pulse');
-                        }
-                    }
-                });
-            }
-        }
-    </script>
+  <!-- CLUSTER WARNING MODAL -->
+  <div class="modal fade" id="clusterWarningModal" tabindex="-1" aria-labelledby="clusterWarningLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content" style="overflow:hidden;">
+        <div class="cluster-warn-head">
+          <div class="cluster-warn-icon" aria-hidden="true"><i class="fas fa-exclamation-triangle"></i></div>
+          <h2 class="modal-title" id="clusterWarningLabel">⚠️ Important Notice</h2>
+        </div>
+        <div class="cluster-warn-body">
+          <div class="error-margin-box">
+            <h3 style="font-size:0.95rem;font-weight:700;margin-bottom:6px;">THIS SYSTEM ISN'T 100% ACCURATE</h3>
+            <p style="font-size:0.83rem;color:var(--text-2);margin:0;">Error margin: ±5 points. Official cut-offs are only calculated and provided by KUCCPS.</p>
+          </div>
+          <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-md);padding:16px;margin-bottom:16px;">
+            <h4 style="font-size:0.83rem;font-weight:700;margin-bottom:8px;">Service Details:</h4>
+            <ul style="font-size:0.8rem;color:var(--text-2);margin:0;padding-left:16px;line-height:1.8;">
+              <li>Approximate cluster point calculation for all 20 clusters</li>
+              <li>Estimated error margin: ±5 points</li>
+              <li>Service fee: <strong>KES 100</strong></li>
+              <li style="color:var(--crimson);font-weight:600;">For estimation purposes only</li>
+            </ul>
+          </div>
+          <p style="text-align:center;font-size:0.83rem;color:var(--text-2);">Do you want to continue with approximation?</p>
+        </div>
+        <div class="modal-footer" style="gap:8px;">
+          <button type="button" class="btn-ghost btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn-primary btn-sm" onclick="redirectToClusterPoints()">
+            <i class="fas fa-check-circle" aria-hidden="true"></i> I Understand
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
-    <!-- Floating chat button is completely removed as requested -->
+  <!-- PAYMENT ISSUE MODAL -->
+  <div class="modal fade" id="paymentIssueModal" tabindex="-1" aria-labelledby="paymentIssueLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="paymentIssueLabel"><i class="fas fa-headset me-2" aria-hidden="true"></i>Payment Issues? Get Help</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert-info-custom mb-3" role="note">
+            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>Submit your details and we'll resolve the issue within 24 hours.
+          </div>
+          <form id="paymentIssueForm">
+            <div style="display:flex;flex-direction:column;gap:14px;">
+              <div>
+                <label for="issue_email" class="form-label-custom"><i class="fas fa-envelope" aria-hidden="true"></i>Email Address *</label>
+                <input type="email" class="form-control form-control-custom" id="issue_email" name="email" required placeholder="yourname@gmail.com">
+              </div>
+              <div>
+                <label for="issue_index" class="form-label-custom"><i class="fas fa-id-card" aria-hidden="true"></i>KCSE Index Number *</label>
+                <input type="text" class="form-control form-control-custom" id="issue_index" name="index_number" required placeholder="12345678901/2024" pattern="\d{11}/\d{4}">
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Format: 12345678901/2024</small>
+              </div>
+              <div>
+                <label for="issue_receipt" class="form-label-custom"><i class="fas fa-receipt" aria-hidden="true"></i>M-Pesa Receipt *</label>
+                <input type="text" class="form-control form-control-custom" id="issue_receipt" name="mpesa_receipt" required placeholder="RJ89A5LBQ2" maxlength="10" pattern="[A-Z0-9]{10}">
+              </div>
+              <div>
+                <label for="issue_screenshot" class="form-label-custom"><i class="fas fa-camera" aria-hidden="true"></i>M-Pesa Screenshot *</label>
+                <input type="file" class="form-control form-control-custom" id="issue_screenshot" accept="image/jpeg,image/png,image/webp" required>
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Upload JPEG, PNG, or WebP, max 5MB</small>
+              </div>
+            </div>
+            <div id="issueError" class="alert-danger-custom mt-3" role="alert" style="display:none;"></div>
+            <div id="issueSuccess" class="alert-success-custom mt-3" role="status" style="display:none;"></div>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-top:18px;">
+              <button type="submit" id="submitIssueBtn" class="btn-primary" style="width:100%;justify-content:center;padding:13px;">
+                <i class="fas fa-paper-plane" aria-hidden="true"></i> Submit Issue
+              </button>
+              <button type="button" class="btn-ghost" data-bs-dismiss="modal" style="width:100%;justify-content:center;">Cancel</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NEWS MODAL -->
+  <div class="modal fade" id="newsModal" tabindex="-1" aria-labelledby="newsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="newsModalLabel"><i class="fas fa-newspaper me-2" aria-hidden="true"></i>Latest News & Updates</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" id="closeNewsModalBtn" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div id="newsModalContent">
+            <div style="text-align:center;padding:40px 0;">
+              <div class="spinner" style="margin:0 auto 12px;"></div>
+              <p style="font-size:0.85rem;color:var(--text-2);">Loading latest news…</p>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary btn-sm" onclick="redirectToHome()"><i class="fas fa-home" aria-hidden="true"></i> Go to Home</button>
+          <a href="/news" class="btn-ghost btn-sm">View All News</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ARTICLE MODAL -->
+  <div class="modal fade" id="articleModal" tabindex="-1" aria-labelledby="articleModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="articleModalLabel"><i class="fas fa-newspaper me-2" aria-hidden="true"></i>News Article</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body"><div id="articleModalBody"></div></div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary btn-sm" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRIVACY MODAL -->
+  <div class="modal fade" id="privacyModal" tabindex="-1" aria-labelledby="privacyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="privacyModalLabel"><i class="fas fa-shield-alt me-2" aria-hidden="true"></i>Privacy Policy</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="font-size:0.88rem;line-height:1.7;color:var(--text-2);">
+          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text-1);margin-bottom:10px;">Your Privacy Matters</h3>
+          <p>We are committed to protecting your personal information. Our privacy policy outlines how we collect, use, and protect your data when you use our services.</p>
+          <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">Information We Collect</h3>
+          <ul style="padding-left:18px;line-height:2;">
+            <li>KCSE index numbers for course matching</li>
+            <li>Payment verification details</li>
+            <li>Course preferences and selections</li>
+            <li>Anonymous usage statistics</li>
+          </ul>
+          <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">Data Protection</h3>
+          <p>All sensitive data is encrypted and stored securely. We never share your personal information with third parties without your explicit consent.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary btn-sm" data-bs-dismiss="modal">I Understand</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMS MODAL -->
+  <div class="modal fade" id="termsModal" tabindex="-1" aria-labelledby="termsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title" id="termsModalLabel"><i class="fas fa-file-contract me-2" aria-hidden="true"></i>Terms of Service</h2>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" style="font-size:0.88rem;line-height:1.7;color:var(--text-2);">
+          <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text-1);margin-bottom:10px;">Terms of Service Agreement</h3>
+          <p>By using Courses Checker, you agree to these terms of service. Please read them carefully before using the service.</p>
+          <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">Service Description</h3>
+          <p>Courses Checker is a platform that helps students find suitable courses based on their KCSE results. We provide course recommendations, institution information, and application guidance.</p>
+          <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">User Responsibilities</h3>
+          <ul style="padding-left:18px;line-height:2;">
+            <li>Provide accurate KCSE information</li>
+            <li>Use the service for legitimate educational purposes only</li>
+            <li>Respect the intellectual property rights</li>
+            <li>Comply with all applicable laws and regulations</li>
+          </ul>
+          <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">Disclaimer</h3>
+          <p>While we strive to provide accurate information, course availability and requirements may change. Always verify information with the respective institutions and KUCCPS before making decisions.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-primary btn-sm" data-bs-dismiss="modal">I Agree</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" crossorigin="anonymous"></script>
+  <script defer src="/static/js/offline-storage.js"></script>
+  <script defer src="/static/js/pwa.js?v=emerald-all-20261127"></script>
+  <script defer src="/static/js/ui-motion.min.js?v=emerald-all-20261127"></script>
+  <script defer src="/static/js/writing.min.js?v=typewriter-sections-loop-20261127"></script>
+
+  <script defer src="/static/js/base-ui.min.js?v=emerald-all-20261127"></script>
+
+  {% block scripts %}{% endblock %}
 </body>
 </html>

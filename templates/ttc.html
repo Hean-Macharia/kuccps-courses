@@ -1,57 +1,24 @@
-{% extends "./base.html" %} 
-{% block title %}KUCCPS Teacher Training Colleges (TTC) | Education Programs in Kenya{% endblock %} 
+{% extends "./base.html" %}
+{% block title %}Find Teacher Training College (TTC) Programs Matching Your Grades{% endblock %}
 
 {% block links %}
-<link rel="canonical" href="{{ get_canonical_url('ttc') }}" />
-<meta name="description" content="Find KUCCPS teacher training college (TTC) programs in Kenya. Match your KCSE grades with 2-year education diploma programs for primary, secondary, and technical teacher training.">
-<script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Course",
-  "name": "Teacher Training College (TTC) Programs",
-  "description": "Explore Teacher Training College programs across Kenya. 2-year education diploma programs preparing students for teaching careers in primary schools, secondary schools, and technical institutions.",
-  "provider": {
-    "@type": "Organization",
-    "name": "KUCCPS Courses Checker",
-    "url": "https://www.kuccpscourses.co.ke/"
-  },
-  "courseCode": "KUCCPS-TTC",
-  "educationalCredentialAwarded": "Diploma in Education",
-  "timeToComplete": "P3Y",
-  "hasCourseInstance": {
-    "@type": "CourseInstance",
-    "courseMode": "full-time",
-    "courseWorkload": "3-year teacher training with classroom practice and teaching methodology"
-  }
-}
-</script>
-
 <!-- Microdata Schema for EducationalOccupationalProgram -->
-<div itemscope itemtype="https://schema.org/EducationalOccupationalProgram">
-    <meta itemprop="educationalProgramMode" content="classroom practice"/>
-    <meta itemprop="numberOfCredits" content="120"/>
-    <meta itemprop="occupationalCategory" content="Teacher Education"/>
-    <meta itemprop="skills" content="teaching methodology, pedagogy, classroom management, subject expertise"/>
-</div>
 <link rel="stylesheet" href="{{ url_for('static', filename='styles-01.css') }}" />
-
-<!-- Enhanced TTC Page Styling - Modern Education Theme -->
+<!-- Enhanced Ttc Page Styling - Modern Education Theme -->
 <style>
-    /* Modern Color Scheme for TTC - Education Theme */
-    :root {
-        --ttc-primary: #4a90e2;
-        --ttc-primary-dark: #2c5f8a;
-        --ttc-secondary: #9b59b6;
-        --ttc-accent: #e67e22;
-        --ttc-success: #27ae60;
-        --ttc-warning: #f1c40f;
-        --ttc-dark: #2c3e50;
-        --ttc-light-bg: #f4f7fb;
-        --ttc-card-shadow: 0 10px 30px -8px rgba(0,0,0,0.08);
-        --ttc-hover-shadow: 0 20px 35px -12px rgba(74,144,226,0.15);
+:root {
+        --ttcprimary: #4a90e2;
+        --ttcprimary-dark: #2c5f8a;
+        --ttcsecondary: #9b59b6;
+        --ttcaccent: #e67e22;
+        --ttcsuccess: #27ae60;
+        --ttcwarning: #f1c40f;
+        --ttcdark: #2c3e50;
+        --ttclight-bg: #f4f7fb;
+        --ttccard-shadow: 0 10px 30px -8px rgba(0,0,0,0.1);
+        --ttchover-shadow: 0 20px 35px -12px rgba(4a90e2,0.15);
     }
 
-    /* Animations */
     @keyframes fadeInUp {
         from { opacity: 0; transform: translateY(20px); }
         to { opacity: 1; transform: translateY(0); }
@@ -60,16 +27,10 @@
         from { opacity: 0; }
         to { opacity: 1; }
     }
-    @keyframes slideInRight {
-        from { opacity: 0; transform: translateX(-20px); }
-        to { opacity: 1; transform: translateX(0); }
-    }
     .animate-fade-in { animation: fadeIn 0.4s ease-out; }
     .animate-fade-up { animation: fadeInUp 0.5s ease-out; }
-    .animate-slide-right { animation: slideInRight 0.4s ease-out; }
 
-    /* Hero Section */
-    .ttc-hero {
+    .ttchero {
         background: linear-gradient(135deg, #2c5f8a 0%, #4a90e2 50%, #9b59b6 100%);
         border-radius: 28px;
         padding: 2.5rem 2rem;
@@ -79,48 +40,46 @@
         position: relative;
         overflow: hidden;
     }
-    .ttc-hero::before {
+    .ttchero::before {
         content: "👨‍🏫";
         position: absolute;
         font-size: 8rem;
-        opacity: 0.08;
+        opacity: 0.1;
         bottom: -20px;
         right: -20px;
         transform: rotate(-15deg);
     }
-    .ttc-hero h1 {
+    .ttchero h1 {
         font-size: 1.8rem;
         margin-bottom: 0.75rem;
         font-weight: 700;
     }
-    .ttc-hero p {
+    .ttchero p {
         font-size: 1rem;
         opacity: 0.92;
         max-width: 750px;
         margin: 0 auto;
     }
 
-    /* Form Cards */
-    .ttc-card {
+    .ttccard {
         background: white;
         border-radius: 24px;
-        box-shadow: var(--ttc-card-shadow);
+        box-shadow: var(--ttccard-shadow);
         padding: 1.8rem;
         margin-bottom: 2rem;
         border: none;
         transition: all 0.3s ease;
     }
-    .ttc-card:hover {
-        box-shadow: var(--ttc-hover-shadow);
+    .ttccard:hover {
+        box-shadow: var(--ttchover-shadow);
         transform: translateY(-2px);
     }
 
-    /* Section Titles */
-    .ttc-section-title {
+    .ttcsection-title {
         font-size: 1.5rem;
         font-weight: 700;
-        color: var(--ttc-dark);
-        border-left: 5px solid var(--ttc-primary);
+        color: var(--ttcdark);
+        border-left: 5px solid var(--ttcprimary);
         padding-left: 1rem;
         margin-bottom: 1.5rem;
         margin-top: 0.5rem;
@@ -128,55 +87,53 @@
         align-items: center;
         gap: 10px;
     }
-    .ttc-section-title i {
-        color: var(--ttc-primary);
+    .ttcsection-title i {
+        color: var(--ttcprimary);
         font-size: 1.3rem;
     }
 
-    /* Subject Group Headers */
-    .ttc-subject-group {
-        background: var(--ttc-light-bg);
+    .ttcsubject-group {
+        background: var(--ttclight-bg);
         border-radius: 20px;
         padding: 1.2rem 1.5rem;
         margin-bottom: 1.5rem;
         transition: all 0.2s ease;
-        border: 1px solid rgba(74,144,226,0.1);
+        border: 1px solid rgba(4a90e2,0.1);
     }
-    .ttc-subject-group:hover {
-        background: #eef3fc;
-        border-color: var(--ttc-primary);
+    .ttcsubject-group:hover {
+        background: #e8ebf0;
+        border-color: var(--ttcprimary);
     }
-    .ttc-subject-group h2 {
+    .ttcsubject-group h2 {
         font-size: 1.2rem;
         font-weight: 600;
-        color: var(--ttc-primary-dark);
+        color: var(--ttcprimary-dark);
         margin-bottom: 1rem;
         display: flex;
         align-items: center;
         gap: 8px;
     }
-    .ttc-subject-group h2 i {
+    .ttcsubject-group h2 i {
         font-size: 1.2rem;
     }
 
-    /* Form Grid Layout */
-    .ttc-form-grid {
+    .ttcform-grid {
         display: grid;
         grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
         gap: 1rem;
     }
-    .ttc-form-group {
+    .ttcform-group {
         margin-bottom: 0;
     }
-    .ttc-form-group label {
+    .ttcform-group label {
         font-weight: 600;
-        color: #2c3e50;
+        color: #2d3436;
         margin-bottom: 0.4rem;
         display: block;
         font-size: 0.85rem;
         letter-spacing: 0.3px;
     }
-    .ttc-select {
+    .ttcselect {
         border-radius: 12px;
         border: 1px solid #e0e0e0;
         padding: 0.6rem 0.8rem;
@@ -185,18 +142,17 @@
         font-size: 0.9rem;
         width: 100%;
     }
-    .ttc-select:focus {
-        border-color: var(--ttc-primary);
-        box-shadow: 0 0 0 3px rgba(74,144,226,0.15);
+    .ttcselect:focus {
+        border-color: var(--ttcprimary);
+        box-shadow: 0 0 0 3px rgba(4a90e2,0.15);
         outline: none;
     }
-    .ttc-select:hover {
-        border-color: var(--ttc-primary);
+    .ttcselect:hover {
+        border-color: var(--ttcprimary);
     }
 
-    /* Overall Grade Special Styling */
     .overall-grade-section {
-        background: linear-gradient(135deg, #e8f0fe 0%, #d4e2fc 100%);
+        background: linear-gradient(135deg, #f8f4ff 0%, #f0ebff 100%);
         border-radius: 20px;
         padding: 1.2rem 1.8rem;
         margin-bottom: 1.5rem;
@@ -209,21 +165,20 @@
     .overall-grade-section label {
         font-size: 1.2rem;
         font-weight: 700;
-        color: var(--ttc-primary-dark);
+        color: var(--ttcprimary-dark);
         margin-bottom: 0;
         display: flex;
         align-items: center;
         gap: 10px;
     }
-    .overall-grade-section .ttc-select {
+    .overall-grade-section .ttcselect {
         width: 220px;
         font-weight: 500;
         background: white;
     }
 
-    /* Submit Button */
-    .ttc-submit-btn {
-        background: linear-gradient(135deg, var(--ttc-primary) 0%, var(--ttc-secondary) 100%);
+    .ttcsubmit-btn {
+        background: linear-gradient(135deg, var(--ttcprimary) 0%, var(--ttcsecondary) 100%);
         border: none;
         padding: 14px 32px;
         font-size: 1.1rem;
@@ -239,114 +194,122 @@
         justify-content: center;
         gap: 12px;
     }
-    .ttc-submit-btn:hover {
+    .ttcsubmit-btn:hover {
         transform: translateY(-2px);
-        box-shadow: 0 8px 25px rgba(74,144,226,0.35);
-        background: linear-gradient(135deg, var(--ttc-secondary) 0%, var(--ttc-primary) 100%);
+        box-shadow: 0 8px 25px rgba(4a90e2,0.35);
+        background: linear-gradient(135deg, var(--ttcsecondary) 0%, var(--ttcprimary) 100%);
     }
 
-    /* Info Cards */
-    .ttc-info-card {
+    .ttcinfo-card {
         border-radius: 20px;
         border: none;
-        box-shadow: var(--ttc-card-shadow);
+        box-shadow: var(--ttccard-shadow);
         height: 100%;
         transition: all 0.2s ease;
         overflow: hidden;
     }
-    .ttc-info-card:hover {
+    .ttcinfo-card:hover {
         transform: translateY(-3px);
-        box-shadow: var(--ttc-hover-shadow);
+        box-shadow: var(--ttchover-shadow);
     }
-    .ttc-info-card .card-body {
+    .ttcinfo-card .card-body {
         padding: 1.5rem;
     }
-    .ttc-info-card h5 {
+    .ttcinfo-card h5 {
         font-weight: 700;
         margin-bottom: 1rem;
-        color: var(--ttc-primary-dark);
+        color: var(--ttcprimary-dark);
     }
-    .ttc-info-card ul {
+    .ttcinfo-card ul {
         padding-left: 1.2rem;
         margin-bottom: 0;
     }
-    .ttc-info-card li {
+    .ttcinfo-card li {
         margin-bottom: 0.6rem;
         line-height: 1.4;
     }
 
-    /* Alert Boxes */
-    .ttc-alert {
+    .ttcalert {
         border-radius: 20px;
         border: none;
         padding: 1.5rem;
         margin-bottom: 1.5rem;
     }
-    .ttc-alert h2 {
+    .ttcalert h2 {
         font-size: 1.4rem;
         margin-bottom: 0.75rem;
         font-weight: 700;
     }
-    .ttc-alert-dark {
+    .ttcalert-info {
+        background: linear-gradient(135deg, #e3f2fd 0%, #bbdef5 100%);
+        color: #1565c0;
+    }
+    .ttcalert-success {
+        background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+        color: #2e7d32;
+    }
+    .ttcalert-warning {
+        background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+        color: #e65100;
+    }
+    .ttcalert-dark {
         background: linear-gradient(135deg, #e8ecf1 0%, #d5dbe3 100%);
         color: #2c3e50;
     }
 
-    /* Accordion Styling */
-    .ttc-accordion-item {
+    .ttcaccordion-item {
         border: none;
         margin-bottom: 0.75rem;
         border-radius: 16px !important;
         overflow: hidden;
         box-shadow: 0 2px 8px rgba(0,0,0,0.05);
     }
-    .ttc-accordion-button {
+    .ttcaccordion-button {
         font-weight: 600;
         background-color: white;
         padding: 1rem 1.2rem;
-        color: var(--ttc-dark);
+        color: var(--ttcdark);
     }
-    .ttc-accordion-button:not(.collapsed) {
-        background-color: var(--ttc-light-bg);
-        color: var(--ttc-primary);
+    .ttcaccordion-button:not(.collapsed) {
+        background-color: var(--ttclight-bg);
+        color: var(--ttcprimary);
     }
-    .ttc-accordion-button:focus {
+    .ttcaccordion-button:focus {
         box-shadow: none;
         border-color: rgba(0,0,0,0.1);
     }
-    .ttc-accordion-body {
+    .ttcaccordion-body {
         padding: 1.2rem;
         background-color: #fefefe;
     }
 
-    /* Success Story Cards */
-    .ttc-story-card {
+    .ttcstory-card {
         border-radius: 20px;
         border: none;
-        box-shadow: var(--ttc-card-shadow);
+        box-shadow: var(--ttccard-shadow);
         height: 100%;
         transition: all 0.2s ease;
         background: white;
     }
-    .ttc-story-card:hover {
+    .ttcstory-card:hover {
         transform: translateY(-3px);
-        box-shadow: var(--ttc-hover-shadow);
+        box-shadow: var(--ttchover-shadow);
     }
-    .ttc-story-card .card-body {
+    .ttcstory-card .card-body {
         padding: 1.5rem;
     }
-    .ttc-story-card h5 {
+    .ttcstory-card h5 {
         font-weight: 700;
-        color: var(--ttc-primary-dark);
+        color: var(--ttcprimary-dark);
         margin-bottom: 0.75rem;
     }
-    .ttc-story-card .story-quote {
+    .ttcstory-card .story-quote {
         font-style: italic;
         color: #555;
         line-height: 1.5;
     }
-    .ttc-story-card .story-badge {
-        background: var(--ttc-success);
+    .ttcstory-card .story-badge {
+        background: var(--ttcsuccess);
         color: white;
         padding: 4px 12px;
         border-radius: 20px;
@@ -356,8 +319,7 @@
         margin-top: 0.75rem;
     }
 
-    /* Feature Cards */
-    .ttc-feature-card {
+    .ttcfeature-card {
         background: white;
         border-radius: 18px;
         padding: 1.2rem;
@@ -365,25 +327,24 @@
         transition: all 0.2s ease;
         border: 1px solid #eef2f7;
     }
-    .ttc-feature-card:hover {
-        background: linear-gradient(135deg, #fff 0%, #e8f0fe 100%);
-        border-color: var(--ttc-primary);
+    .ttcfeature-card:hover {
+        background: linear-gradient(135deg, #fff 0%, #f4f7fb 100%);
+        border-color: var(--ttcprimary);
         transform: translateY(-2px);
     }
-    .ttc-feature-card h5 {
+    .ttcfeature-card h5 {
         font-weight: 700;
-        color: var(--ttc-primary);
+        color: var(--ttcprimary);
         margin-bottom: 0.5rem;
     }
-    .ttc-feature-card p {
+    .ttcfeature-card p {
         color: #666;
         margin-bottom: 0;
         font-size: 0.9rem;
         line-height: 1.5;
     }
 
-    /* Intro Text */
-    .ttc-intro-text {
+    .ttcintro-text {
         font-size: 1.1rem;
         color: #555;
         display: block;
@@ -392,90 +353,45 @@
         text-align: center;
     }
 
-    /* Responsive Adjustments */
     @media (max-width: 768px) {
-        .ttc-hero {
-            padding: 1.5rem;
-        }
-        .ttc-hero h1 {
-            font-size: 1.4rem;
-        }
-        .ttc-card {
-            padding: 1.2rem;
-        }
-        .ttc-section-title {
-            font-size: 1.3rem;
-        }
-        .overall-grade-section {
-            flex-direction: column;
-            align-items: stretch;
-            text-align: center;
-        }
-        .overall-grade-section .ttc-select {
-            width: 100%;
-        }
-        .ttc-form-grid {
-            grid-template-columns: 1fr;
-            gap: 0.8rem;
-        }
-        .ttc-subject-group {
-            padding: 1rem;
-        }
-        .ttc-submit-btn {
-            padding: 12px 20px;
-            font-size: 1rem;
-        }
-        .ttc-intro-text {
-            font-size: 1rem;
-        }
+        .ttchero { padding: 1.5rem; }
+        .ttchero h1 { font-size: 1.4rem; }
+        .ttccard { padding: 1.2rem; }
+        .ttcsection-title { font-size: 1.3rem; }
+        .overall-grade-section { flex-direction: column; align-items: stretch; text-align: center; }
+        .overall-grade-section .ttcselect { width: 100%; }
+        .ttcform-grid { grid-template-columns: 1fr; gap: 0.8rem; }
+        .ttcsubject-group { padding: 1rem; }
+        .ttcsubmit-btn { padding: 12px 20px; font-size: 1rem; }
+        .ttcintro-text { font-size: 1rem; }
     }
 
-    /* Print Styles */
     @media print {
-        .ttc-submit-btn, .ttc-card, .ttc-hero {
+        .ttcsubmit-btn, .ttccard, .ttchero {
             break-inside: avoid;
         }
     }
-
-    /* Special Badges */
-    .teaching-badge {
-        background: var(--ttc-primary);
-        color: white;
-        padding: 6px 14px;
-        border-radius: 30px;
-        font-size: 0.8rem;
-    }
-    .requirement-badge {
-        background: var(--ttc-warning);
-        color: #2c3e50;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        display: inline-block;
-    }
 </style>
-{% endblock %} 
+{% endblock %}
 
 {% block displaytext %}Find Teacher Training Programs Matching Your Grades{% endblock %}
 
 {% block content %}
 
+<div class="pathway-form-intro"><p class="pathway-form-eyebrow">KCSE COURSE CHECKER</p><h1>Check your teacher training eligibility</h1><p>Enter your overall KCSE grade and the subject grades you achieved.</p></div>
+
 <div class="container">
-    <span class="ttc-intro-text animate-fade-up">✨ Fill in your KCSE grades and submit to see all teacher training programs you qualify for!</span>
     
+
     <form action="{{ url_for('submit_ttc_grades') }}" method="post" id="ttcForm">
-        
-        <!-- TTC Program Qualifications Card -->
-        <div class="ttc-card animate-fade-up">
-            <div class="ttc-section-title">
+        <div class="ttccard animate-fade-up">
+            <div class="ttcsection-title">
                 <i>📋</i> Teacher Training Qualifications
             </div>
-            
-            <!-- Overall Grade Section - Styled -->
+
             <div class="overall-grade-section">
                 <label for="overall">🎯 Overall KCSE Grade:</label>
-                <select id="overall" name="overall" class="ttc-select" required>
+                <select id="overall" name="overall" class="ttcselect" required>
                     <option value="">Select Grade</option>
                     <option value="A">A</option>
                     <option value="A-">A-</option>
@@ -494,20 +410,20 @@
         </div>
 
         <!-- KCSE Grades Entry Card -->
-        <div class="ttc-card animate-fade-up">
-            <div class="ttc-section-title">
+        <div class="ttccard animate-fade-up">
+            <div class="ttcsection-title">
                 <i>📝</i> Enter Your KCSE Subject Grades
             </div>
             <p class="text-muted mb-4" style="font-size: 0.9rem;">Select the grades you achieved in each subject. Teaching programs require good performance in core subjects like English and Mathematics.</p>
-            
+
             <div class="subjects">
                 <!-- Core Subjects -->
-                <div class="ttc-subject-group">
+                <div class="ttcsubject-group">
                     <h2><i>⭐</i> Core Subjects</h2>
-                    <div class="ttc-form-grid">
-                        <div class="ttc-form-group">
+                    <div class="ttcform-grid">
+                        <div class="ttcform-group">
                             <label for="mathematics">Mathematics</label>
-                            <select id="mathematics" name="mathematics" class="ttc-select" required>
+                            <select id="mathematics" name="mathematics" class="ttcselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -515,9 +431,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="english">English</label>
-                            <select id="english" name="english" class="ttc-select" required>
+                            <select id="english" name="english" class="ttcselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -525,9 +441,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="kiswahili">Kiswahili</label>
-                            <select id="kiswahili" name="kiswahili" class="ttc-select" required>
+                            <select id="kiswahili" name="kiswahili" class="ttcselect" required>
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -539,12 +455,12 @@
                 </div>
 
                 <!-- Sciences -->
-                <div class="ttc-subject-group">
-                    <h2><i>🔬</i> Sciences</h2>
-                    <div class="ttc-form-grid">
-                        <div class="ttc-form-group">
+                <div class="ttcsubject-group">
+                    <h2><i>🔬</i> Sciences </h2>
+                    <div class="ttcform-grid">
+                        <div class="ttcform-group">
                             <label for="chemistry">Chemistry</label>
-                            <select id="chemistry" name="chemistry" class="ttc-select">
+                            <select id="chemistry" name="chemistry" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -552,9 +468,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="biology">Biology</label>
-                            <select id="biology" name="biology" class="ttc-select">
+                            <select id="biology" name="biology" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -562,9 +478,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="physics">Physics</label>
-                            <select id="physics" name="physics" class="ttc-select">
+                            <select id="physics" name="physics" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -576,12 +492,12 @@
                 </div>
 
                 <!-- Humanities -->
-                <div class="ttc-subject-group">
+                <div class="ttcsubject-group">
                     <h2><i>📖</i> Humanities</h2>
-                    <div class="ttc-form-grid">
-                        <div class="ttc-form-group">
+                    <div class="ttcform-grid">
+                        <div class="ttcform-group">
                             <label for="geography">Geography</label>
-                            <select id="geography" name="geography" class="ttc-select">
+                            <select id="geography" name="geography" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -589,9 +505,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="history">History</label>
-                            <select id="history" name="history" class="ttc-select">
+                            <select id="history" name="history" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -599,9 +515,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="cre">Christian Religious Education (CRE)</label>
-                            <select id="cre" name="cre" class="ttc-select">
+                            <select id="cre" name="cre" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -609,9 +525,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="ire">Islamic Religious Education (IRE)</label>
-                            <select id="ire" name="ire" class="ttc-select">
+                            <select id="ire" name="ire" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -619,9 +535,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="hre">Hindu Religious Education (HRE)</label>
-                            <select id="hre" name="hre" class="ttc-select">
+                            <select id="hre" name="hre" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -633,12 +549,12 @@
                 </div>
 
                 <!-- Technical Subjects -->
-                <div class="ttc-subject-group">
+                <div class="ttcsubject-group">
                     <h2><i>⚙️</i> Technical Subjects</h2>
-                    <div class="ttc-form-grid">
-                        <div class="ttc-form-group">
+                    <div class="ttcform-grid">
+                        <div class="ttcform-group">
                             <label for="agriculture">Agriculture</label>
-                            <select id="agriculture" name="agriculture" class="ttc-select">
+                            <select id="agriculture" name="agriculture" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -646,9 +562,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="computer_studies">Computer Studies</label>
-                            <select id="computer_studies" name="computer_studies" class="ttc-select">
+                            <select id="computer_studies" name="computer_studies" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -656,9 +572,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="art_design">Art and Design</label>
-                            <select id="art_design" name="art_design" class="ttc-select">
+                            <select id="art_design" name="art_design" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -666,9 +582,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="woodwork">Woodwork</label>
-                            <select id="woodwork" name="woodwork" class="ttc-select">
+                            <select id="woodwork" name="woodwork" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -676,9 +592,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="home_science">Home Science</label>
-                            <select id="home_science" name="home_science" class="ttc-select">
+                            <select id="home_science" name="home_science" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -686,9 +602,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="business_studies">Business Studies</label>
-                            <select id="business_studies" name="business_studies" class="ttc-select">
+                            <select id="business_studies" name="business_studies" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -696,9 +612,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="music">Music</label>
-                            <select id="music" name="music" class="ttc-select">
+                            <select id="music" name="music" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -710,12 +626,12 @@
                 </div>
 
                 <!-- Other Subjects -->
-                <div class="ttc-subject-group">
+                <div class="ttcsubject-group">
                     <h2><i>➕</i> Other Subjects</h2>
-                    <div class="ttc-form-grid">
-                        <div class="ttc-form-group">
+                    <div class="ttcform-grid">
+                        <div class="ttcform-group">
                             <label for="general_science">General Science</label>
-                            <select id="general_science" name="general_science" class="ttc-select">
+                            <select id="general_science" name="general_science" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -723,9 +639,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="building_construction">Building and Construction</label>
-                            <select id="building_construction" name="building_construction" class="ttc-select">
+                            <select id="building_construction" name="building_construction" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -733,9 +649,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="electricity">Electricity and Electronics</label>
-                            <select id="electricity" name="electricity" class="ttc-select">
+                            <select id="electricity" name="electricity" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -743,9 +659,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="metalwork">Metalwork</label>
-                            <select id="metalwork" name="metalwork" class="ttc-select">
+                            <select id="metalwork" name="metalwork" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -753,9 +669,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="french">French</label>
-                            <select id="french" name="french" class="ttc-select">
+                            <select id="french" name="french" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -763,9 +679,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="german">German</label>
-                            <select id="german" name="german" class="ttc-select">
+                            <select id="german" name="german" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -773,9 +689,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="kenya_sign_language">Kenya Sign Language</label>
-                            <select id="kenya_sign_language" name="kenya_sign_language" class="ttc-select">
+                            <select id="kenya_sign_language" name="kenya_sign_language" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -783,9 +699,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="drawing_design">Drawing and Design</label>
-                            <select id="drawing_design" name="drawing_design" class="ttc-select">
+                            <select id="drawing_design" name="drawing_design" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -793,9 +709,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="arabic">Arabic</label>
-                            <select id="arabic" name="arabic" class="ttc-select">
+                            <select id="arabic" name="arabic" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -803,9 +719,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="aviation">Aviation</label>
-                            <select id="aviation" name="aviation" class="ttc-select">
+                            <select id="aviation" name="aviation" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -813,9 +729,9 @@
                                 <option value="D">D</option><option value="D-">D-</option><option value="E">E</option>
                             </select>
                         </div>
-                        <div class="ttc-form-group">
+                        <div class="ttcform-group">
                             <label for="power_mechanics">Power Mechanics</label>
-                            <select id="power_mechanics" name="power_mechanics" class="ttc-select">
+                            <select id="power_mechanics" name="power_mechanics" class="ttcselect">
                                 <option value="">Select Grade</option>
                                 <option value="A">A</option><option value="A-">A-</option><option value="B+">B+</option>
                                 <option value="B">B</option><option value="B-">B-</option><option value="C+">C+</option>
@@ -829,245 +745,25 @@
         </div>
 
         <!-- Submit Button -->
-        <button type="submit" class="ttc-submit-btn animate-fade-up">
+        <button type="submit" class="ttcsubmit-btn animate-fade-up">
             🔍 Find Teacher Training Programs I Qualify For
         </button>
     </form>
 </div>
 
-<!-- TTC Programs Information Section -->
-<div class="container mt-5 mb-4">
-    <div class="ttc-alert ttc-alert-dark animate-fade-up">
-        <h2 class="alert-heading">👨‍🏫 Teachers Training Colleges (TTC) Programs</h2>
-        <p class="mb-2">
-            Teacher Training Colleges (TTC) prepare passionate individuals for careers in education. These KUCCPS-partnered programs offer 
-            specialized training in primary teacher education, secondary subject specialization, and special needs education across Kenya's accredited training centers.
-        </p>
-        <p class="mb-0">
-            <strong>How it works:</strong> Enter your KCSE overall grade and subject grades below to find which teacher training programs you qualify for. 
-            Teaching careers are rewarding, stable, and essential for Kenya's educational development. Most TTC programs are 2-3 years in duration.
-        </p>
-    </div>
-    
-    <!-- TTC Information Section -->
-    <div class="row mt-5 mb-4 g-4">
-        <div class="col-md-6">
-            <div class="ttc-info-card card animate-fade-up">
-                <div class="card-body">
-                    <h5 class="card-title">🎓 TTC Teaching Specializations</h5>
-                    <ul>
-                        <li>Primary Teacher Education</li>
-                        <li>Secondary Teacher Education</li>
-                        <li>Science Teaching (Biology, Chemistry, Physics)</li>
-                        <li>Mathematics Teaching</li>
-                        <li>Language Teaching (English, Kiswahili)</li>
-                        <li>Special Needs Education</li>
-                        <li>Early Childhood Development</li>
-                        <li>Technical & Vocational Teaching</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="ttc-info-card card animate-fade-up">
-                <div class="card-body">
-                    <h5 class="card-title">📚 Why Choose Teaching</h5>
-                    <ul>
-                        <li>Stable, secure government employment with TSC</li>
-                        <li>Regular salary increments and pension benefits</li>
-                        <li>Holidays aligned with school calendar</li>
-                        <li>Professional development opportunities</li>
-                        <li>Make a lasting impact on students' lives</li>
-                        <li>Growing demand for teachers in Kenya</li>
-                        <li>Opportunity for career advancement</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Why Choose Teacher Training Programs -->
-<div class="container my-5">
-    <div class="ttc-card animate-fade-up">
-        <div class="card-body p-4">
-            <h2 class="card-title mb-4" style="color: var(--ttc-dark);">👨‍🏫 Why Choose Teacher Training College Programs</h2>
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <div class="ttc-feature-card">
-                        <h5>🏛️ Secure Government Employment</h5>
-                        <p>Teaching is recognized by TSC, guaranteeing stable government employment with pension benefits and regular salary progression.</p>
-                    </div>
-                    <div class="ttc-feature-card mt-3">
-                        <h5>🌟 Respected Professional Career</h5>
-                        <p>Teaching is a noble profession that impacts society. Teachers are respected members of the community with professional development opportunities.</p>
-                    </div>
-                </div>
-                <div class="col-md-6">
-                    <div class="ttc-feature-card">
-                        <h5>💰 TSC Benefits and Pension</h5>
-                        <p>Access to Teachers Service Commission benefits including healthcare, housing allowance, and comprehensive retirement pension scheme.</p>
-                    </div>
-                    <div class="ttc-feature-card mt-3">
-                        <h5>⚖️ Work-Life Balance</h5>
-                        <p>School holidays align with your personal calendar, offering excellent work-life balance and time with family.</p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Frequently Asked Questions -->
-<div class="container my-5">
-    <h2 class="mb-4" style="color: var(--ttc-dark);">❓ Frequently Asked Questions About Teacher Training</h2>
-    <div class="accordion" id="ttcFAQ">
-        <div class="ttc-accordion-item accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button ttc-accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ttcfaq1">
-                    What are the different teaching specializations available?
-                </button>
-            </h2>
-            <div id="ttcfaq1" class="accordion-collapse collapse show" data-bs-parent="#ttcFAQ">
-                <div class="accordion-body ttc-accordion-body">
-                    TTCs offer programs in Primary Teacher Training, Secondary Teacher Training in various subjects (Science, Mathematics, Language Arts), Technical Teacher Training, and Special Needs Education. You choose based on your interests and qualifications.
-                </div>
-            </div>
-        </div>
-        <div class="ttc-accordion-item accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed ttc-accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ttcfaq2">
-                    Will I get a job after completing teacher training?
-                </button>
-            </h2>
-            <div id="ttcfaq2" class="accordion-collapse collapse" data-bs-parent="#ttcFAQ">
-                <div class="accordion-body ttc-accordion-body">
-                    Yes. TTC graduates are absorbed into schools. The Teachers Service Commission recruits qualified teachers regularly. Job placement is virtually guaranteed, with teachers posted to schools across Kenya.
-                </div>
-            </div>
-        </div>
-        <div class="ttc-accordion-item accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed ttc-accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ttcfaq3">
-                    What is the entry requirement for TTC programs?
-                </button>
-            </h2>
-            <div id="ttcfaq3" class="accordion-collapse collapse" data-bs-parent="#ttcFAQ">
-                <div class="accordion-body ttc-accordion-body">
-                    You need a minimum C grade in KCSE overall. For secondary teaching, you also need relevant subject passes at C or better. Primary teaching has slightly more flexible requirements in some institutions.
-                </div>
-            </div>
-        </div>
-        <div class="ttc-accordion-item accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed ttc-accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ttcfaq4">
-                    What salary will I earn as a teacher?
-                </button>
-            </h2>
-            <div id="ttcfaq4" class="accordion-collapse collapse" data-bs-parent="#ttcFAQ">
-                <div class="accordion-body ttc-accordion-body">
-                    Starting salaries for TSC teachers range from KES 25,000 to 35,000 per month, with regular progression up to KES 80,000+ with experience and promotions. Add to this housing allowance and other TSC benefits.
-                </div>
-            </div>
-        </div>
-        <div class="ttc-accordion-item accordion-item">
-            <h2 class="accordion-header">
-                <button class="accordion-button collapsed ttc-accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ttcfaq5">
-                    Can I pursue further studies after TTC?
-                </button>
-            </h2>
-            <div id="ttcfaq5" class="accordion-collapse collapse" data-bs-parent="#ttcFAQ">
-                <div class="accordion-body ttc-accordion-body">
-                    Yes, absolutely. Many TTC graduates pursue bachelor's degrees in Education through distance learning or university transfer programs while working as teachers. TSC also supports staff development.
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Success Stories -->
-<div class="container my-5">
-    <h2 class="mb-4" style="color: var(--ttc-dark);">🌟 Success Stories from TTC Graduates</h2>
-    <div class="row g-4">
-        <div class="col-md-4">
-            <div class="ttc-story-card card h-100 animate-fade-up">
-                <div class="card-body">
-                    <h5 class="card-title">Teacher Rose Kipchoge - Primary Teaching</h5>
-                    <p class="story-quote">"Rose completed her primary teacher training and has been teaching for 8 years. She recently promoted to Senior Teacher and now mentors junior teachers while running a school library program."</p>
-                    <span class="story-badge">✓ Senior Teacher</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="ttc-story-card card h-100 animate-fade-up">
-                <div class="card-body">
-                    <h5 class="card-title">Teacher James Ochieng - Secondary Mathematics</h5>
-                    <p class="story-quote">"James' TTC training led to a position teaching mathematics at a national school. He completed his bachelor's degree while teaching and was promoted to Head of Department after 5 years."</p>
-                    <span class="story-badge">✓ Head of Department</span>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4">
-            <div class="ttc-story-card card h-100 animate-fade-up">
-                <div class="card-body">
-                    <h5 class="card-title">Teacher Grace Mwangi - Special Needs Education</h5>
-                    <p class="story-quote">"Grace specialized in Special Needs Education through TTC. She works at an inclusive school supporting learners with diverse needs and has won recognition for her innovative teaching methods."</p>
-                    <span class="story-badge">✓ Award-Winning Teacher</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Prerequisites and Requirements -->
-<div class="container my-5 mb-5">
-    <div class="ttc-card animate-fade-up">
-        <div class="card-body p-4">
-            <h2 class="card-title mb-4" style="color: var(--ttc-dark);">📋 Teacher Training Program Prerequisites and Requirements</h2>
-            <div class="row g-4">
-                <div class="col-md-6">
-                    <h5 class="mb-3" style="color: var(--ttc-primary);">Minimum Academic Requirements</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><strong>📊 Overall KCSE Grade:</strong> Minimum C (5 points) - higher for secondary streams</li>
-                        <li class="mb-2"><strong>📖 English Language:</strong> Minimum C for communication skills essential</li>
-                        <li class="mb-2"><strong>🔢 For Secondary:</strong> Minimum C in teaching subject required</li>
-                        <li class="mb-2"><strong>🎯 Cluster Points:</strong> Typically 40-60 points depending on TTC</li>
-                        <li class="mb-2"><strong>👤 Age Requirement:</strong> Usually 18+ years at entry</li>
-                    </ul>
-                </div>
-                <div class="col-md-6">
-                    <h5 class="mb-3" style="color: var(--ttc-primary);">Program-Specific Requirements</h5>
-                    <ul class="list-unstyled">
-                        <li class="mb-2"><strong>🏫 Primary Teaching:</strong> Love for working with children, communication skills</li>
-                        <li class="mb-2"><strong>📚 Secondary Teaching:</strong> Strong subject knowledge in chosen specialization</li>
-                        <li class="mb-2"><strong>🔧 Technical Teaching:</strong> Practical aptitude and technical subject knowledge</li>
-                        <li class="mb-2"><strong>💙 Special Needs Education:</strong> Compassion, patience, and commitment to inclusion</li>
-                        <li class="mb-2"><strong>✅ All Programs:</strong> Good character, health screening, and teaching aptitude</li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% endblock %} 
+{% endblock %}
 
 {% block scripts %}
 <script>
-    // Form validation and enhancement script
     document.addEventListener('DOMContentLoaded', function() {
         const form = document.getElementById('ttcForm');
-        
         if (form) {
             form.addEventListener('submit', function(e) {
-                // Show loading state on submit
-                const submitBtn = form.querySelector('.ttc-submit-btn');
+                const submitBtn = form.querySelector('.ttcsubmit-btn');
                 if (submitBtn) {
                     const originalText = submitBtn.innerHTML;
                     submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span> Processing...';
                     submitBtn.disabled = true;
-                    
-                    // Re-enable after timeout (in case of errors)
                     setTimeout(function() {
                         if (submitBtn.disabled) {
                             submitBtn.innerHTML = originalText;
@@ -1077,8 +773,6 @@
                 }
             });
         }
-        
-        // Add validation for required core subjects
         const requiredSubjects = ['mathematics', 'english', 'kiswahili'];
         requiredSubjects.forEach(subject => {
             const select = document.getElementById(subject);
@@ -1092,8 +786,6 @@
                 });
             }
         });
-        
-        // Auto-save form data to localStorage
         function saveFormData() {
             const formData = new FormData(form);
             const data = {};
@@ -1102,8 +794,6 @@
             });
             localStorage.setItem('ttcFormData', JSON.stringify(data));
         }
-        
-        // Function to restore form data from localStorage
         function restoreFormData() {
             const savedData = localStorage.getItem('ttcFormData');
             if (savedData) {
@@ -1114,20 +804,15 @@
                         element.value = value;
                     }
                 }
-                // Clear saved data after restore
                 localStorage.removeItem('ttcFormData');
             }
         }
-        
-        // Auto-save on input change
         if (form) {
             const inputs = form.querySelectorAll('input, select');
             inputs.forEach(input => {
                 input.addEventListener('change', saveFormData);
                 input.addEventListener('blur', saveFormData);
             });
-            
-            // Restore saved data if any
             restoreFormData();
         }
     });

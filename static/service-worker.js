@@ -1,211 +1,87 @@
-// static/service-worker.js - Enhanced version
-const CACHE_NAME = 'kuccps-courses-v2';
-const STATIC_CACHE = 'kuccps-static-v2';
-const urlsToCache = [
-  '/',
-  '/static/css/styles.css',
-  '/static/js/main.js',
-  '/static/js/pwa.js',
+/* Eligibility Checker: privacy-aware offline shell. */
+const CACHE_VERSION = 'eligibility-checker-emerald-v5';
+const SHELL_CACHE = `${CACHE_VERSION}-shell`;
+const ASSET_CACHE = `${CACHE_VERSION}-assets`;
+const SHELL_URLS = ['/', '/offline'];
+const ASSET_URLS = [
+  '/static/css/main.min.css?v=emerald-all-20261127',
+  '/static/css/midnight.min.css?v=emerald-section-motion-20261127',
+  '/static/js/ui-motion.min.js?v=emerald-all-20261127',
+  '/static/js/writing.min.js?v=typewriter-sections-loop-20261127',
+  '/static/js/base-ui.min.js?v=emerald-all-20261127',
+  '/static/js/pwa.js?v=emerald-all-20261127',
+  '/static/js/offline-storage.js',
   '/static/icons/icon-192x192.png',
-  '/static/icons/icon-512x512.png',
-  '/offline',
-  
-  // Cache static templates
-  '/static/templates/navbar.html',
-  '/static/templates/footer.html',
-  
-  // Cache common images
-  '/static/images/logo.png',
-  '/static/images/background.jpg'
+  '/static/icons/icon-512x512.png'
 ];
 
-// Cache API responses
-const API_CACHE_NAME = 'kuccps-api-v1';
-const apiEndpointsToCache = [
-  '/api/pwa/install-status',
-  '/api/check-pwa'
-];
+self.addEventListener('message', event => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
+});
 
-// Install event - cache static assets
 self.addEventListener('install', event => {
-  event.waitUntil(
-    Promise.all([
-      caches.open(STATIC_CACHE)
-        .then(cache => {
-          console.log('Caching static assets');
-          return cache.addAll(urlsToCache);
-        }),
-      caches.open(API_CACHE_NAME)
-        .then(cache => {
-          console.log('Caching API endpoints');
-          return cache.addAll(apiEndpointsToCache);
-        })
-    ])
-  );
+  event.waitUntil((async () => {
+    const shell = await caches.open(SHELL_CACHE);
+    await Promise.allSettled(SHELL_URLS.map(async url => {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (response.ok && response.type === 'basic') await shell.put(url, response);
+    }));
+    const assets = await caches.open(ASSET_CACHE);
+    await Promise.allSettled(ASSET_URLS.map(async url => {
+      const response = await fetch(url, { credentials: 'same-origin' });
+      if (response.ok && response.type === 'basic') await assets.put(url, response);
+    }));
+  })());
 });
 
-// Fetch event - intelligent caching strategy
-self.addEventListener('fetch', event => {
-  const { request } = event;
-  const url = new URL(request.url);
-  
-  // Skip non-GET requests
-  if (request.method !== 'GET') return;
-  
-  // API requests - Network First, then Cache
-  if (url.pathname.startsWith('/api/')) {
-    event.respondWith(networkFirst(request));
-    return;
-  }
-  
-  // Static assets - Cache First, then Network
-  if (url.pathname.startsWith('/static/')) {
-    event.respondWith(cacheFirst(request));
-    return;
-  }
-  
-  // HTML pages - Network First with offline fallback
-  if (request.headers.get('Accept').includes('text/html')) {
-    event.respondWith(networkFirstWithOfflinePage(request));
-    return;
-  }
-  
-  // Default: try cache, then network
-  event.respondWith(cacheFirst(request));
-});
-
-// Strategies
-async function networkFirst(request) {
-  try {
-    // Try network first
-    const networkResponse = await fetch(request);
-    
-    // Clone and cache the response
-    const cache = await caches.open(CACHE_NAME);
-    cache.put(request, networkResponse.clone());
-    
-    return networkResponse;
-  } catch (error) {
-    // Network failed, try cache
-    const cachedResponse = await caches.match(request);
-    if (cachedResponse) {
-      return cachedResponse;
-    }
-    
-    // If it's an API request and we have no cache, return error
-    if (new URL(request.url).pathname.startsWith('/api/')) {
-      return new Response(
-        JSON.stringify({ error: 'You are offline', offline: true }),
-        {
-          status: 503,
-          headers: { 'Content-Type': 'application/json' }
-        }
-      );
-    }
-    
-    throw error;
-  }
-}
-
-async function cacheFirst(request) {
-  const cachedResponse = await caches.match(request);
-  if (cachedResponse) {
-    return cachedResponse;
-  }
-  
-  try {
-    const networkResponse = await fetch(request);
-    
-    // Cache the response for future
-    if (networkResponse.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, networkResponse.clone());
-    }
-    
-    return networkResponse;
-  } catch (error) {
-    // Return offline page for HTML requests
-    if (request.headers.get('Accept').includes('text/html')) {
-      return caches.match('/offline');
-    }
-    
-    throw error;
-  }
-}
-
-async function networkFirstWithOfflinePage(request) {
-  try {
-    const networkResponse = await fetch(request);
-    
-    // Cache successful responses
-    if (networkResponse.ok) {
-      const cache = await caches.open(CACHE_NAME);
-      cache.put(request, networkResponse.clone());
-    }
-    
-    return networkResponse;
-  } catch (error) {
-    // Return cached version if available
-    const cachedResponse = await caches.match(request);
-    if (cachedResponse) {
-      return cachedResponse;
-    }
-    
-    // Return offline page
-    return caches.match('/offline');
-  }
-}
-
-// Activate event - clean up old caches
 self.addEventListener('activate', event => {
-  const cacheWhitelist = [CACHE_NAME, STATIC_CACHE, API_CACHE_NAME];
-  
-  event.waitUntil(
-    caches.keys().then(cacheNames => {
-      return Promise.all(
-        cacheNames.map(cacheName => {
-          if (!cacheWhitelist.includes(cacheName)) {
-            console.log('Deleting old cache:', cacheName);
-            return caches.delete(cacheName);
-          }
-        })
-      );
-    }).then(() => {
-      console.log('Service Worker activated with enhanced caching');
-      return self.clients.claim();
-    })
-  );
+  event.waitUntil((async () => {
+    const keep = new Set([SHELL_CACHE, ASSET_CACHE]);
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key => /^(eligibility-checker-|ec-static-|ec-api-)/.test(key) && !keep.has(key)).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 
-// Background sync for offline actions
-self.addEventListener('sync', event => {
-  if (event.tag === 'sync-grades') {
-    event.waitUntil(syncGrades());
+function privateOrTransactional(pathname) {
+  return /^\/(?:api(?:\/|$)|payment(?:\/|[-_]|$)|admin(?:\/|$)|submit[-_][^/]*|enter[-_]?details(?:\/|$)|(?:degree|diploma|kmtc|certificate|artisan|collection)[-_]results(?:\/|$)|results(?:\/|$)|basket(?:\/|$)|auth(?:\/|$)|user[-_]info(?:\/|$)|verified[-_]dashboard(?:\/|$))/.test(pathname);
+}
+
+self.addEventListener('fetch', event => {
+  const request = event.request;
+  if (request.method !== 'GET') return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin || privateOrTransactional(url.pathname)) return;
+
+  if (url.pathname.startsWith('/static/videos/')) return; // Large media stays network-only.
+
+  if (url.pathname.startsWith('/static/')) {
+    event.respondWith((async () => {
+      const cache = await caches.open(ASSET_CACHE);
+      const cached = await cache.match(request);
+      const refresh = fetch(request).then(response => {
+        if (response.ok && response.type === 'basic') cache.put(request, response.clone());
+        return response;
+      });
+      if (cached) { event.waitUntil(refresh.catch(() => {})); return cached; }
+      return refresh;
+    })());
+    return;
   }
-  if (event.tag === 'sync-basket') {
-    event.waitUntil(syncBasket());
+
+  if (request.headers.get('Accept')?.includes('text/html')) {
+    event.respondWith((async () => {
+      try {
+        const response = await fetch(request);
+        if (response.ok && response.type === 'basic') {
+          const cache = await caches.open(SHELL_CACHE);
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch (_) {
+        const cached = await caches.match(request);
+        return cached || await caches.match('/offline');
+      }
+    })());
   }
 });
-
-// Sync functions
-async function syncGrades() {
-  console.log('Syncing grades...');
-  // Implement grade sync logic
-}
-
-async function syncBasket() {
-  console.log('Syncing basket...');
-  // Implement basket sync logic
-}
-// Add these to urlsToCache array:
-urlsToCache.push(
-  '/degree',
-  '/diploma', 
-  '/kmtc',
-  '/certificate',
-  '/artisan',
-  '/ttc',
-  '/about',
-  '/contact',
-  '/user-guide'
-);

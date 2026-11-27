@@ -1,0 +1,997 @@
+diff --git a/templates/about.html b/templates/about.html
+index 26608e5..f7e4552 100644
+--- a/templates/about.html
++++ b/templates/about.html
+@@ -332,6 +332,7 @@
+             }
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -665,4 +666,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_ai_stats.html b/templates/admin_ai_stats.html
+index d445e6c..89a4f80 100644
+--- a/templates/admin_ai_stats.html
++++ b/templates/admin_ai_stats.html
+@@ -5,6 +5,7 @@
+   <meta name="viewport" content="width=device-width, initial-scale=1">
+   <title>AI Stats - Admin</title>
+   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+ <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+@@ -51,4 +52,4 @@ document.getElementById('clear-ai-cache').addEventListener('click', async functi
+ });
+ </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_cached_answers.html b/templates/admin_cached_answers.html
+index 740017c..4d88464 100644
+--- a/templates/admin_cached_answers.html
++++ b/templates/admin_cached_answers.html
+@@ -5,6 +5,7 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Admin - Cached Answers | KUCCPS Courses</title>
+     <script src="https://cdn.tailwindcss.com"></script>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body class="bg-gray-100">
+     <div class="min-h-screen">
+@@ -194,4 +195,4 @@
+         });
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_create_news.html b/templates/admin_create_news.html
+index 4af06d1..81100e9 100644
+--- a/templates/admin_create_news.html
++++ b/templates/admin_create_news.html
+@@ -28,6 +28,7 @@
+             display: none;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+@@ -217,4 +218,4 @@
+         });
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_dashboard.html b/templates/admin_dashboard.html
+index 31441fe..f343c53 100644
+--- a/templates/admin_dashboard.html
++++ b/templates/admin_dashboard.html
+@@ -141,6 +141,7 @@
+             }
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -495,4 +496,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_edit_news.html b/templates/admin_edit_news.html
+index 5185f2a..cec19d8 100644
+--- a/templates/admin_edit_news.html
++++ b/templates/admin_edit_news.html
+@@ -3,6 +3,7 @@
+ <html lang="en">
+ <head>
+     <!-- Same header as create_news.html -->
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <!-- Same navigation as create_news.html -->
+@@ -122,4 +123,4 @@ cript src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+     </script>
+    
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_financial_reports.html b/templates/admin_financial_reports.html
+index 4d97d78..a878d8b 100644
+--- a/templates/admin_financial_reports.html
++++ b/templates/admin_financial_reports.html
+@@ -63,6 +63,7 @@
+             padding: 8px 12px;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -350,4 +351,4 @@
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_login.html b/templates/admin_login.html
+index f665e7b..53fcca2 100644
+--- a/templates/admin_login.html
++++ b/templates/admin_login.html
+@@ -16,6 +16,7 @@
+             box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -48,4 +49,4 @@
+     </div>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_manual_activation.html b/templates/admin_manual_activation.html
+index 4aa5119..bd88391 100644
+--- a/templates/admin_manual_activation.html
++++ b/templates/admin_manual_activation.html
+@@ -53,6 +53,7 @@
+             border-bottom: 1px dashed #ccc;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -612,4 +613,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_news.html b/templates/admin_news.html
+index 0f63ee9..9006724 100644
+--- a/templates/admin_news.html
++++ b/templates/admin_news.html
+@@ -43,6 +43,7 @@
+             border-radius: 4px;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+@@ -262,4 +263,4 @@
+         }
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_payment_issues.html b/templates/admin_payment_issues.html
+index 2542702..4668095 100644
+--- a/templates/admin_payment_issues.html
++++ b/templates/admin_payment_issues.html
+@@ -241,6 +241,7 @@
+             100% { transform: rotate(360deg); }
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <!-- Navigation Bar -->
+@@ -769,4 +770,4 @@
+         });
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_payment_management.html b/templates/admin_payment_management.html
+index ac6d371..7ec79df 100644
+--- a/templates/admin_payment_management.html
++++ b/templates/admin_payment_management.html
+@@ -43,6 +43,7 @@
+             z-index: 1050;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -473,4 +474,4 @@
+         });
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_payments.html b/templates/admin_payments.html
+index 7f8a55a..39571c9 100644
+--- a/templates/admin_payments.html
++++ b/templates/admin_payments.html
+@@ -7,6 +7,7 @@
+     <title>Payments - KUCCPS Admin</title>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -154,4 +155,4 @@
+     </div>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_system_health.html b/templates/admin_system_health.html
+index 1337266..dcc050b 100644
+--- a/templates/admin_system_health.html
++++ b/templates/admin_system_health.html
+@@ -6,6 +6,7 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>System Health - KUCCPS Admin</title>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -128,4 +129,4 @@
+     </div>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_system_monitoring.html b/templates/admin_system_monitoring.html
+index 2507a6d..6baef4c 100644
+--- a/templates/admin_system_monitoring.html
++++ b/templates/admin_system_monitoring.html
+@@ -6,6 +6,7 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>System Monitoring - KUCCPS Admin</title>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -108,4 +109,4 @@
+     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/admin_users.html b/templates/admin_users.html
+index a87ebe9..f4b8eea 100644
+--- a/templates/admin_users.html
++++ b/templates/admin_users.html
+@@ -6,6 +6,7 @@
+     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+     <title>Users - KUCCPS Admin</title>
+     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -80,4 +81,4 @@
+     </div>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/base.html b/templates/base.html
+index aa25605..11b5324 100644
+--- a/templates/base.html
++++ b/templates/base.html
+@@ -1480,9 +1480,11 @@
+     </script>
+     
+     {% block links %}{% endblock %}
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body class="{% block body_class %}{% endblock %}">
++    <a class="skip-link" href="#main-content">Skip to main content</a>
+     <!-- ============================================
+         BACK TO TOP BUTTON
+     ============================================= -->
+@@ -1565,43 +1567,21 @@
+             
+             <!-- Desktop Navigation -->
+             <div class="collapse navbar-collapse" id="navbarNav">
+-                <ul class="navbar-nav ms-auto">
+-                    <li class="nav-item">
+-                        <a class="nav-link active" href="/">
+-                            <i class="fas fa-home"></i> Home
+-                        </a>
+-                    </li>
+-                    <li class="nav-item">
+-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#verifyPaymentModal">
+-                            <i class="fas fa-check-circle"></i> My Paid Courses
+-                        </a>
+-                    </li>
+-                    <li class="nav-item">
+-                        <a class="nav-link" href="https://students.kuccps.net/login" target="_blank" rel="noopener noreferrer">
+-                            <i class="fas fa-external-link-alt"></i> KUCCPS Portal
+-                        </a>
+-                    </li>
+-                    <li class="nav-item">
+-                        <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#helpModal">
+-                            <i class="fas fa-question-circle"></i> Help
+-                        </a>
+-                    </li>
+-                    <li class="nav-item">
+-                        <a class="nav-link position-relative" href="/basket" id="basketNavLink" style="display: none;">
+-                            <i class="fas fa-shopping-basket"></i> Basket
+-                            <span class="badge-notification" id="basketNavCount">0</span>
+-                        </a>
+-                    </li>
+-                    <li class="nav-item">
+-                        <a class="nav-link" href="/news">
+-                            <i class="fas fa-newspaper"></i> News
+-                        </a>
+-                    </li>
+-                    <li class="nav-item" id="navInstallItem" style="display: none;">
+-                        <a class="nav-link position-relative" href="#" id="navInstallBtn">
+-                            <i class="fas fa-download"></i> Install App
+-                            <span class="install-badge">NEW</span>
+-                        </a>
++                <ul class="navbar-nav ms-auto align-items-lg-center">
++                    <li class="nav-item"><a class="nav-link" href="/"><i class="fas fa-house" aria-hidden="true"></i> Home</a></li>
++                    <li class="nav-item"><a class="nav-link" href="/degree"><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> Course checker</a></li>
++                    <li class="nav-item"><a class="nav-link" href="/#course-categories"><i class="fas fa-compass" aria-hidden="true"></i> Explore</a></li>
++                    <li class="nav-item"><a class="nav-link" href="https://students.kuccps.net/" target="_blank" rel="noopener noreferrer"><i class="fas fa-building-columns" aria-hidden="true"></i> Institutions</a></li>
++                    <li class="nav-item"><a class="nav-link" href="/about"><i class="fas fa-circle-info" aria-hidden="true"></i> About</a></li>
++                    <li class="nav-item"><a class="nav-link" href="/contact"><i class="fas fa-headset" aria-hidden="true"></i> Help</a></li>
++                    <li class="nav-item dropdown">
++                        <button class="nav-link nav-more-toggle dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="fas fa-ellipsis" aria-hidden="true"></i> More</button>
++                        <ul class="dropdown-menu dropdown-menu-end nav-more-menu">
++                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#verifyPaymentModal"><i class="fas fa-circle-check" aria-hidden="true"></i> My paid courses</a></li>
++                            <li><a class="dropdown-item position-relative" href="/basket" id="basketNavLink" style="display: none;"><i class="fas fa-basket-shopping" aria-hidden="true"></i> My basket <span class="badge-notification" id="basketNavCount">0</span></a></li>
++                            <li><a class="dropdown-item" href="/news"><i class="fas fa-newspaper" aria-hidden="true"></i> News & updates</a></li>
++                            <li id="navInstallItem" style="display:none;"><a class="dropdown-item" href="#" id="navInstallBtn"><i class="fas fa-download" aria-hidden="true"></i> Install app</a></li>
++                        </ul>
+                     </li>
+                 </ul>
+             </div>
+@@ -1695,7 +1675,7 @@
+         MAIN CONTENT AREA
+     ============================================= -->
+     <div class="main-wrapper">
+-        <div class="main-content container">
++        <div class="main-content container" id="main-content">
+             <!-- Flash Messages -->
+             {% with messages = get_flashed_messages(with_categories=true) %}
+                 {% if messages %}
+@@ -2120,6 +2100,7 @@
+     <!-- Custom JS Files -->
+     <script defer src="{{ url_for('static', filename='js/offline-storage.js') }}"></script>
+     <script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script>
++    <script defer src="{{ url_for('static', filename='js/ui-motion.js') }}"></script>
+     
+     {% block scripts %}{% endblock %}
+     
+@@ -2962,4 +2943,4 @@
+ 
+     <!-- Floating chat button is completely removed as requested -->
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/chat.html b/templates/chat.html
+index 4cecad8..d5fe0be 100644
+--- a/templates/chat.html
++++ b/templates/chat.html
+@@ -582,6 +582,7 @@
+             background: var(--primary-color);
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body data-theme="light">
+     <div class="chat-container">
+@@ -1085,4 +1086,4 @@
+         }
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/contact.html b/templates/contact.html
+index ed4b758..217570d 100644
+--- a/templates/contact.html
++++ b/templates/contact.html
+@@ -286,6 +286,7 @@
+             }
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -532,4 +533,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/guides_index.html b/templates/guides_index.html
+index a2d2561..7d1a361 100644
+--- a/templates/guides_index.html
++++ b/templates/guides_index.html
+@@ -23,6 +23,7 @@
+     
+     <link rel="stylesheet" href="/static/css/style.css">
+     <link rel="stylesheet" href="/static/css/guides.css">
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <!-- Navigation (same as other pages) -->
+@@ -75,4 +76,4 @@
+     
+     <!-- Footer (same as other pages) -->
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/index.html b/templates/index.html
+index 96f2a21..50ec76e 100644
+--- a/templates/index.html
++++ b/templates/index.html
+@@ -25,14 +25,6 @@
+   "inLanguage": "en-US",
+   "isAccessibleForFree": true,
+   "version": "2.0.1",
+-  "aggregateRating": {
+-    "@type": "AggregateRating",
+-    "ratingValue": "4.8",
+-    "ratingCount": 247,
+-    "reviewCount": 89,
+-    "bestRating": "5",
+-    "worstRating": "1"
+-  },
+   "author": {
+     "@type": "Organization",
+     "name": "KUCCPS Courses",
+@@ -602,256 +594,153 @@
+     }
+ </style>
+ 
+-<script type="application/ld+json">
+-{
+-  "@context": "https://schema.org",
+-  "@type": "FAQPage",
+-  "mainEntity": [
+-    {
+-      "@type": "Question",
+-      "name": "How do I check KUCCPS courses for 2026?",
+-      "acceptedAnswer": {
+-        "@type": "Answer",
+-        "text": "Use our KUCCPS Courses Checker tool. Enter your KCSE grades and cluster points to instantly see all courses you qualify for across universities, colleges, and technical institutions in Kenya."
+-      }
+-    },
+-    {
+-      "@type": "Question",
+-      "name": "What are KUCCPS cluster points?",
+-      "acceptedAnswer": {
+-        "@type": "Answer",
+-        "text": "Cluster points are calculated by KUCCPS based on your KCSE grades and determine which university courses you qualify for. Different courses have different cluster point requirements."
+-      }
+-    },
+-    {
+-      "@type": "Question",
+-      "name": "Can I check diploma courses with KCSE results?",
+-      "acceptedAnswer": {
+-        "@type": "Answer",
+-        "text": "Yes! Our checker shows diploma, certificate, artisan, KMTC, and TTC courses alongside degree programs. Enter your KCSE mean grade to see all options available to you."
+-      }
+-    }
+-  ]
+-}
+-</script>
+ {% endblock %}
+ 
+ {% block hero %}
+-<!-- Hero Section -->
+-<section class="hero-section">
+-    <div class="container">
+-        <div class="row align-items-center">
+-            <div class="col-lg-8 mx-auto text-center">
+-                <h1 class="hero-title animate__animated animate__fadeInDown">After KCSE: Your Journey Begins Here</h1>
+-                <p class="hero-subtitle animate__animated animate__fadeInUp animate__delay-1s">Discover thousands of courses that perfectly match your KCSE results from universities, colleges, and TVET institutions across Kenya.</p>
+-                <a href="#course-categories" class="btn hero-btn animate__animated animate__fadeInUp animate__delay-2s">
+-                    <i class="fas fa-compass me-2"></i>Explore Courses
+-                </a>
++<section class="hero-section hero-showcase">
++    <div class="hero-orbit hero-orbit-one" aria-hidden="true"></div>
++    <div class="hero-orbit hero-orbit-two" aria-hidden="true"></div>
++    <div class="hero-spark hero-spark-one" aria-hidden="true"></div>
++    <div class="hero-spark hero-spark-two" aria-hidden="true"></div>
++    <div class="container hero-layout">
++        <div class="hero-copy">
++            <span class="eyebrow hero-eyebrow"><span class="eyebrow-dot"></span> Career guidance for KCSE students</span>
++            <h1 class="hero-title">Your next chapter<br><span>starts with a choice.</span></h1>
++            <p class="hero-subtitle">Explore degree, diploma, health, teacher-training, certificate and artisan programs that align with your KCSE results.</p>
++            <div class="hero-actions">
++                <a href="#course-categories" class="btn hero-btn"><i class="fas fa-compass" aria-hidden="true"></i> Explore pathways</a>
++                <a href="/degree" class="hero-secondary-link">Start checking courses <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
++            </div>
++            <div class="hero-proof">
++                <span><i class="fas fa-check-circle" aria-hidden="true"></i> Grade-based course matching</span>
++                <span><i class="fas fa-check-circle" aria-hidden="true"></i> Compare options by institution</span>
+             </div>
+         </div>
++
++        <div class="hero-visual">
++            <div class="hero-glow" aria-hidden="true"></div>
++            <div class="hero-cap-float" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
++            <section class="hero-checker-card tilt-card" aria-labelledby="home-checker-title">
++                <div class="checker-card-topline">
++                    <span class="checker-card-mark"><i class="fas fa-sparkles" aria-hidden="true"></i></span>
++                    <span class="checker-card-status"><span></span> COURSE FINDER</span>
++                </div>
++                <p class="checker-step">YOUR NEXT STEP <span>01 / 03</span></p>
++                <h2 id="home-checker-title">Start with a study path</h2>
++                <p class="checker-card-copy">Choose a program level. The next screen will collect the grades needed for that check.</p>
++                <form class="hero-path-form" id="home-course-path-form" action="/degree" method="get">
++                    <label for="home-course-path">What are you exploring?</label>
++                    <div class="hero-select-wrap">
++                        <i class="fas fa-layer-group" aria-hidden="true"></i>
++                        <select id="home-course-path" aria-describedby="home-course-path-help">
++                            <option value="/degree">University degree</option>
++                            <option value="/diploma">Diploma</option>
++                            <option value="/kmtc">KMTC health programs</option>
++                            <option value="/ttc">Teacher training (TTC)</option>
++                            <option value="/certificate">Certificate</option>
++                            <option value="/artisan">Artisan and trade programs</option>
++                        </select>
++                        <i class="fas fa-chevron-down select-chevron" aria-hidden="true"></i>
++                    </div>
++                    <span class="checker-hint" id="home-course-path-help"><i class="fas fa-lock" aria-hidden="true"></i> Your grades are entered on the next page.</span>
++                    <button class="btn checker-submit" type="submit">Open grade checker <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
++                </form>
++                <div class="checker-card-footer"><i class="fas fa-shield-alt" aria-hidden="true"></i> Explore options at your own pace</div>
++            </section>
++            <div class="hero-floating-note note-pathways"><span class="note-icon"><i class="fas fa-route"></i></span><span><strong>6 pathways</strong><small>One starting point</small></span></div>
++            <div class="hero-floating-note note-match"><span class="note-icon green"><i class="fas fa-check"></i></span><span><strong>Built around you</strong><small>Use your KCSE grades</small></span></div>
++        </div>
+     </div>
++    <div class="hero-scroll-cue" aria-hidden="true"><span></span> Scroll to explore</div>
+ </section>
+ {% endblock %}
+ 
+ {% block content %}
+ <!-- Statistics Section -->
+-<section class="stats-section">
++<section class="stats-section feature-ribbon" aria-label="Course checker features">
+     <div class="container">
+-        <div class="row g-3">
+-            <div class="col-md-3 col-sm-6">
+-                <div class="stat-card animate__animated" data-animate="fadeInUp">
+-                    <div class="stat-number">5000+</div>
+-                    <div class="stat-label">Courses Available</div>
+-                </div>
+-            </div>
+-            <div class="col-md-3 col-sm-6">
+-                <div class="stat-card animate__animated" data-animate="fadeInUp" data-delay="100">
+-                    <div class="stat-number">200+</div>
+-                    <div class="stat-label">Institutions</div>
+-                </div>
+-            </div>
+-            <div class="col-md-3 col-sm-6">
+-                <div class="stat-card animate__animated" data-animate="fadeInUp" data-delay="200">
+-                    <div class="stat-number">50,000+</div>
+-                    <div class="stat-label">Students Helped</div>
+-                </div>
+-            </div>
+-            <div class="col-md-3 col-sm-6">
+-                <div class="stat-card animate__animated" data-animate="fadeInUp" data-delay="300">
+-                    <div class="stat-number">24/7</div>
+-                    <div class="stat-label">Support Available</div>
+-                </div>
+-            </div>
++        <div class="feature-ribbon-grid">
++            <article class="stat-card motion-reveal"><span class="ribbon-icon"><i class="fas fa-graduation-cap" aria-hidden="true"></i></span><span><strong>6 study pathways</strong><small>From degree to artisan</small></span></article>
++            <article class="stat-card motion-reveal"><span class="ribbon-icon gold"><i class="fas fa-sliders-h" aria-hidden="true"></i></span><span><strong>Grade-led matching</strong><small>Explore courses for your results</small></span></article>
++            <article class="stat-card motion-reveal"><span class="ribbon-icon green"><i class="fas fa-bookmark" aria-hidden="true"></i></span><span><strong>Shortlist your options</strong><small>Filter, compare and save courses</small></span></article>
+         </div>
+     </div>
+ </section>
+ 
+-<!-- How It Works Section -->
+-<section class="process-section">
++<section class="process-section pathway-process" id="how-it-works">
+     <div class="container">
+-        <h2 class="section-title text-center">How It Works</h2>
+-        <div class="row g-3">
+-            <div class="col-lg-4 col-md-6">
+-                <div class="process-card animate__animated" data-animate="fadeInUp">
+-                    <div class="process-number">1</div>
+-                    <h3 class="process-title">Enter Your KCSE Details</h3>
+-                    <p class="process-description">Input your KCSE grades and cluster points for personalized course recommendations tailored to your performance.</p>
+-                </div>
+-            </div>
+-            <div class="col-lg-4 col-md-6">
+-                <div class="process-card animate__animated" data-animate="fadeInUp" data-delay="100">
+-                    <div class="process-number">2</div>
+-                    <h3 class="process-title">Filter & Explore</h3>
+-                    <p class="process-description">Browse through degree, diploma, certificate, and artisan courses that match your qualifications and interests.</p>
+-                </div>
+-            </div>
+-            <div class="col-lg-4 col-md-6">
+-                <div class="process-card animate__animated" data-animate="fadeInUp" data-delay="200">
+-                    <div class="process-number">3</div>
+-                    <h3 class="process-title">Apply with Confidence</h3>
+-                    <p class="process-description">Get detailed course info, cut-off points, requirements, and direct application links to make informed decisions.</p>
+-                </div>
+-            </div>
++        <div class="section-heading motion-reveal">
++            <span class="eyebrow"><span class="eyebrow-dot"></span> Simple by design</span>
++            <h2 class="section-title">From KCSE grades to a clearer shortlist.</h2>
++            <p>Three practical steps help you explore your options.</p>
++        </div>
++        <div class="process-track">
++            <article class="process-card motion-reveal"><div class="process-number"><span>01</span><i class="fas fa-pen-to-square" aria-hidden="true"></i></div><h3 class="process-title">Choose a pathway</h3><p class="process-description">Start with the study level you want to explore: degree, diploma, KMTC, TTC, certificate or artisan.</p></article>
++            <article class="process-card motion-reveal"><div class="process-number"><span>02</span><i class="fas fa-list-check" aria-hidden="true"></i></div><h3 class="process-title">Enter your grades</h3><p class="process-description">Add the KCSE grades and other criteria requested for your selected course check.</p></article>
++            <article class="process-card motion-reveal"><div class="process-number"><span>03</span><i class="fas fa-compass" aria-hidden="true"></i></div><h3 class="process-title">Explore your matches</h3><p class="process-description">Review courses, compare institution details, filter the list and save options to your basket.</p></article>
+         </div>
+     </div>
+ </section>
+ 
+-<!-- Course Categories Section -->
+-<section id="course-categories" class="categories-section">
++<section id="course-categories" class="categories-section pathways-section">
+     <div class="container">
+-        <h2 class="section-title text-center">Explore Course Categories</h2>
+-        <div class="row g-3">
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp">
+-                    <div class="category-icon">
+-                        <i class="fas fa-university"></i>
+-                    </div>
+-                    <h3 class="category-title">Degree Courses</h3>
+-                    <p class="category-description">For students with C+ and above. Pursue bachelor's degrees in Engineering, Medicine, ICT, Business, Law, and more.</p>
+-                    
+-                    <!-- Redirects to degree.html -->
+-                    <a href="/degree" class="btn category-btn">
+-                        <i class="fas fa-graduation-cap me-2"></i>Explore Degrees
+-                    </a>
+-                </div>
+-            </div>
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="100">
+-                    <div class="category-icon">
+-                        <i class="fas fa-graduation-cap"></i>
+-                    </div>
+-                    <h3 class="category-title">Diploma Courses</h3>
+-                    <p class="category-description">For students with C– to C plain. Specialized training in ICT, Engineering, Nursing, Building Technology, and more.</p>
+-                    <a href="/diploma" class="btn category-btn">
+-                        <i class="fas fa-diploma me-2"></i>Explore Diplomas
+-                    </a>
+-                </div>
+-            </div>
+-
+-            <!-- KMTC Courses -->
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="200">
+-                    <div class="category-icon">
+-                        <i class="fas fa-hospital"></i>
+-                    </div>
+-                    <h3 class="category-title">KMTC Courses</h3>
+-                    <p class="category-description">For C– and above. Specialized health programs in Nursing, Clinical Medicine, Pharmacy, and Health Sciences.</p>
+-                    <a href="/kmtc" class="btn category-btn">
+-                        <i class="fas fa-heartbeat me-2"></i>Explore KMTC
+-                    </a>
+-                </div>
+-            </div>
+-
+-            <!-- Teacher Training (TTC) -->
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="300">
+-                    <div class="category-icon">
+-                        <i class="fas fa-chalkboard-teacher"></i>
+-                    </div>
+-                    <h3 class="category-title">Teacher Training (TTC)</h3>
+-                    <p class="category-description">For C and above. Specialized teacher training programs for primary education (P1), ECDE, and other teaching certifications.</p>
+-                    <a href="/ttc" class="btn category-btn">
+-                        <i class="fas fa-chalkboard-teacher me-2"></i>Explore TTC
+-                    </a>
+-                </div>
+-            </div>
+-
+-            <!-- Certificate Courses -->
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="400">
+-                    <div class="category-icon">
+-                        <i class="fas fa-certificate"></i>
+-                    </div>
+-                    <h3 class="category-title">Certificate Courses</h3>
+-                    <p class="category-description">For D+ and above. Entry-level training in business, hospitality, ICT, technical fields, and vocational skills.</p>
+-                    <a href="/certificate" class="btn category-btn">
+-                        <i class="fas fa-award me-2"></i>Explore Certificates
+-                    </a>
+-                </div>
+-            </div>
+-
+-            <!-- Artisan Courses -->
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
+-                    <div class="category-icon">
+-                        <i class="fas fa-tools"></i>
+-                    </div>
+-                    <h3 class="category-title">Artisan Courses</h3>
+-                    <p class="category-description">For D plain, D–, and E. Hands-on training in plumbing, electrical installation, welding, masonry, and crafts.</p>
+-                    <a href="/artisan" class="btn category-btn">
+-                        <i class="fas fa-hammer me-2"></i>Explore Artisan
+-                    </a>
+-                </div>
+-            </div>
+-            
+-            <div class="col-lg-4 col-md-6">
+-                <div class="category-card animate__animated" data-animate="fadeInUp" data-delay="500">
+-                    <div class="category-icon">
+-                        <i class="fas fa-briefcase"></i>
+-                    </div>
+-                    <h3 class="category-title">Short Courses</h3>
+-                    <p class="category-description">Enhance your skills with free online courses from top platforms to boost your employability and career prospects.</p>
+-                    <a href="https://www.coursera.org/courses?query=free" target="_blank" class="btn category-btn">
+-                        <i class="fas fa-rocket me-2"></i>Explore Short Courses
+-                    </a>
+-                </div>
+-            </div>
++        <div class="section-heading motion-reveal">
++            <span class="eyebrow"><span class="eyebrow-dot"></span> Find your direction</span>
++            <h2 class="section-title">Explore your study pathways</h2>
++            <p>Choose a course category to open its grade checker and browse matching programs.</p>
++        </div>
++        <div class="row g-4 pathway-grid">
++            <div class="col-lg-4 col-md-6"><a href="/degree" class="category-card motion-reveal"><span class="category-icon"><i class="fas fa-building-columns" aria-hidden="true"></i></span><span class="pathway-tag">UNIVERSITY</span><h3 class="category-title">Degree programs</h3><p class="category-description">Explore university programs across academic and professional fields.</p><span class="pathway-link">Check degree courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
++            <div class="col-lg-4 col-md-6"><a href="/diploma" class="category-card motion-reveal"><span class="category-icon gold"><i class="fas fa-award" aria-hidden="true"></i></span><span class="pathway-tag">COLLEGE</span><h3 class="category-title">Diploma programs</h3><p class="category-description">Compare diploma options from colleges and technical institutions.</p><span class="pathway-link">Check diploma courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
++            <div class="col-lg-4 col-md-6"><a href="/kmtc" class="category-card motion-reveal"><span class="category-icon green"><i class="fas fa-staff-snake" aria-hidden="true"></i></span><span class="pathway-tag">HEALTH</span><h3 class="category-title">KMTC programs</h3><p class="category-description">Explore health training programs listed for KMTC.</p><span class="pathway-link">Check KMTC courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
++            <div class="col-lg-4 col-md-6"><a href="/ttc" class="category-card motion-reveal"><span class="category-icon teal"><i class="fas fa-chalkboard-user" aria-hidden="true"></i></span><span class="pathway-tag">EDUCATION</span><h3 class="category-title">Teacher training</h3><p class="category-description">See teacher training college courses and their entry criteria.</p><span class="pathway-link">Check TTC courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
++            <div class="col-lg-4 col-md-6"><a href="/certificate" class="category-card motion-reveal"><span class="category-icon coral"><i class="fas fa-certificate" aria-hidden="true"></i></span><span class="pathway-tag">CERTIFICATE</span><h3 class="category-title">Certificate programs</h3><p class="category-description">Find certificate-level options across vocational and academic areas.</p><span class="pathway-link">Check certificate courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
++            <div class="col-lg-4 col-md-6"><a href="/artisan" class="category-card motion-reveal"><span class="category-icon"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i></span><span class="pathway-tag">SKILLS & TRADES</span><h3 class="category-title">Artisan programs</h3><p class="category-description">Explore practical skills training and trade programs.</p><span class="pathway-link">Check artisan courses <i class="fas fa-arrow-right" aria-hidden="true"></i></span></a></div>
+         </div>
+     </div>
+ </section>
++<section class="institution-spotlight">
++    <div class="container"><div class="institution-panel motion-reveal">
++        <div class="institution-emblem" aria-hidden="true"><i class="fas fa-landmark"></i><span></span></div>
++        <div class="institution-copy"><span class="eyebrow light"><span class="eyebrow-dot"></span> Go to the source</span><h2>Check institutions on the official KUCCPS portal.</h2><p>Use the official student portal to review institution and programme information as part of your research.</p></div>
++        <a href="https://students.kuccps.net/" target="_blank" rel="noopener noreferrer" class="btn institution-cta">Visit KUCCPS portal <i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></a>
++    </div></div>
++</section>
+ 
+ 
+-<!-- Why Choose Us Section -->
+-<section class="benefits-section">
++<section class="benefits-section why-section">
+     <div class="container">
+-        <div class="row align-items-center">
+-            <div class="col-lg-12">
+-                <h2 class="section-title">Why Choose CourseChecker?</h2>
+-                <ul class="benefit-list mt-4">
+-                    <li>Personalized course matching based on your KCSE performance</li>
+-                    <li>Access to thousands of accredited courses from all Kenyan institutions</li>
+-                    <li>Real-time updates on deadlines, cut-off points, and new programs</li>
+-                    <li>Trusted by tens of thousands of Kenyan students and parents</li>
+-                    <li>User-friendly interface with comprehensive course details</li>
+-                    <li>Direct links to official application portals for seamless applications</li>
+-                    <li>24/7 Support via AI Chat and email</li>
+-                </ul>
++        <div class="why-layout">
++            <div class="why-copy motion-reveal"><span class="eyebrow"><span class="eyebrow-dot"></span> Make your next move</span><h2 class="section-title">A clearer way to explore what comes after KCSE.</h2><p>Course information is easier to compare when your options, requirements and institutions sit together.</p><a href="/degree" class="btn why-cta">Start a course check <i class="fas fa-arrow-right" aria-hidden="true"></i></a></div>
++            <div class="why-list">
++                <article class="benefit-item motion-reveal"><span class="benefit-icon"><i class="fas fa-filter" aria-hidden="true"></i></span><div><h3>Filter the list</h3><p>Narrow course results by category and search for a program or institution.</p></div><span class="benefit-index">01</span></article>
++                <article class="benefit-item motion-reveal"><span class="benefit-icon gold"><i class="fas fa-scale-balanced" aria-hidden="true"></i></span><div><h3>Compare the details</h3><p>Review available program codes, institutions and entry requirements.</p></div><span class="benefit-index">02</span></article>
++                <article class="benefit-item motion-reveal"><span class="benefit-icon green"><i class="fas fa-bookmark" aria-hidden="true"></i></span><div><h3>Keep a shortlist</h3><p>Add courses to your basket to organize the options you want to revisit.</p></div><span class="benefit-index">03</span></article>
+             </div>
+         </div>
+     </div>
+ </section>
+-
+-<!-- Call to Action Section -->
+-<section class="cta-section">
++<section class="faq-section" id="common-questions">
+     <div class="container">
+-        <h2 class="cta-title">Ready to Find Your Perfect Course?</h2>
+-        <p class="cta-description">Start your journey to academic and career success today. Your future begins with the right choice.</p>
+-        <a href="#course-categories" class="btn cta-btn">
+-            <i class="fas fa-compass me-2"></i>Explore Courses Now
+-        </a>
++        <div class="section-heading motion-reveal"><span class="eyebrow"><span class="eyebrow-dot"></span> Good to know</span><h2 class="section-title">Common questions</h2><p>Clear answers before you begin.</p></div>
++        <div class="faq-list">
++            <details class="faq-item motion-reveal"><summary>What do I need to check courses?</summary><p>Start with your KCSE results. The selected course checker tells you which grades or additional criteria it needs.</p></details>
++            <details class="faq-item motion-reveal"><summary>Does a course match guarantee placement?</summary><p>No. This checker helps you explore courses against the information you enter. Placement decisions are made through the official KUCCPS process.</p></details>
++            <details class="faq-item motion-reveal"><summary>Can I compare more than one course category?</summary><p>Yes. Return to Explore pathways and open another category. You can also use the course basket to keep a shortlist.</p></details>
++            <details class="faq-item motion-reveal"><summary>Where can I confirm institution information?</summary><p>Review the course details shown here and confirm current programme information on the <a href="https://students.kuccps.net/" target="_blank" rel="noopener noreferrer">official KUCCPS student portal</a>.</p></details>
++        </div>
+     </div>
+ </section>
+ 
++<section class="cta-section final-cta">
++    <div class="container"><div class="final-cta-panel motion-reveal">
++        <span class="eyebrow light"><span class="eyebrow-dot"></span> Your journey, your choice</span>
++        <h2 class="cta-title">Ready to see where your grades can take you?</h2>
++        <p class="cta-description">Choose a pathway and start exploring course options.</p>
++        <a href="#course-categories" class="btn cta-btn"><i class="fas fa-compass" aria-hidden="true"></i> Explore pathways <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
++    </div></div>
++</section>
++
+ <!-- Floating Payment Issue Button -->
+ <div class="floating-payment-btn" id="floatingPaymentBtn">
+     <i class="fas fa-exclamation-triangle"></i>
+@@ -1107,77 +996,15 @@
+     }
+     
+     // ============================================
+-    // EXISTING ANIMATION AND SCROLL CODE
+-    // ============================================
+-    
+-    // Smooth scrolling for anchor links
+-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+-        anchor.addEventListener('click', function (e) {
+-            const targetId = this.getAttribute('href');
+-            if(targetId === '#') return;
+-            if(targetId === '#course-categories') {
+-                e.preventDefault();
+-                const targetElement = document.querySelector(targetId);
+-                if(targetElement) {
+-                    window.scrollTo({
+-                        top: targetElement.offsetTop - 80,
+-                        behavior: 'smooth'
+-                    });
+-                    
+-                    document.querySelectorAll('.nav-link').forEach(link => {
+-                        link.classList.remove('active');
+-                    });
+-                    const homeLink = document.querySelector('.nav-link[href="/"]');
+-                    if (homeLink) homeLink.classList.add('active');
+-                }
+-            }
+-        });
+-    });
+-    
+-    // Intersection Observer for animations
+-    const observerOptions = {
+-        threshold: 0.1,
+-        rootMargin: '0px 0px -50px 0px'
+-    };
+-    
+-    const observer = new IntersectionObserver((entries) => {
+-        entries.forEach(entry => {
+-            if(entry.isIntersecting) {
+-                const element = entry.target;
+-                const animation = element.getAttribute('data-animate') || 'fadeInUp';
+-                const delay = element.getAttribute('data-delay') || 0;
+-                
+-                setTimeout(() => {
+-                    element.classList.add('animate__animated', `animate__${animation}`);
+-                    element.style.opacity = '1';
+-                }, parseInt(delay));
+-            }
+-        });
+-    }, observerOptions);
+-    
+-    document.querySelectorAll('[data-animate]').forEach(el => {
+-        el.style.opacity = '0';
+-        observer.observe(el);
+-    });
+-    
+-    const cardObserver = new IntersectionObserver((entries) => {
+-        entries.forEach(entry => {
+-            if(entry.isIntersecting) {
+-                setTimeout(() => {
+-                    entry.target.style.opacity = '1';
+-                    entry.target.style.transform = 'translateY(0)';
+-                }, entry.target.dataset.delay || 0);
+-            }
++    // Start the real grade-entry flow selected in the homepage course finder.
++    const pathForm = document.getElementById('home-course-path-form');
++    const pathSelect = document.getElementById('home-course-path');
++    if (pathForm && pathSelect) {
++        pathSelect.addEventListener('change', () => {
++            pathForm.action = pathSelect.value;
+         });
+-    }, observerOptions);
+-    
+-    document.querySelectorAll('.stat-card, .process-card, .category-card').forEach(card => {
+-        card.style.opacity = '0';
+-        card.style.transform = 'translateY(20px)';
+-        card.style.transition = 'transform 0.4s ease, opacity 0.4s ease';
+-        cardObserver.observe(card);
+-    });
+-    
++    }
++
+     // Initialize cooldown display on page load
+     document.addEventListener('DOMContentLoaded', function() {
+         updateCooldownDisplay();
+@@ -1193,4 +1020,4 @@
+         }
+     });
+ </script>
+-{% endblock %}
+\ No newline at end of file
++{% endblock %}
+diff --git a/templates/manual_activation_request.html.html b/templates/manual_activation_request.html.html
+index 6c31f41..70857f4 100644
+--- a/templates/manual_activation_request.html.html
++++ b/templates/manual_activation_request.html.html
+@@ -33,6 +33,7 @@
+             border-radius: 4px;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -246,4 +247,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/offline.html b/templates/offline.html
+index 5f2917b..46b20b0 100644
+--- a/templates/offline.html
++++ b/templates/offline.html
+@@ -90,6 +90,7 @@
+             justify-content: center;
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ <body>
+     <div class="offline-container">
+@@ -143,4 +144,4 @@
+     }, 5000);
+     </script>
+ </body>
+-</html>
+\ No newline at end of file
++</html>
+diff --git a/templates/user-guide.html b/templates/user-guide.html
+index 4f9faa1..f145a02 100644
+--- a/templates/user-guide.html
++++ b/templates/user-guide.html
+@@ -360,6 +360,7 @@
+             }
+         }
+     </style>
++    <link rel="stylesheet" href="{{ url_for('static', filename='css/app-redesign.css') }}">
+ </head>
+ 
+ <body>
+@@ -722,4 +723,4 @@
+     </script>
+ </body>
+ 
+-</html>
+\ No newline at end of file
++</html>
