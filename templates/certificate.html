@@ -444,7 +444,6 @@
             <div class="certsection-title">
                 <i>📝</i> Enter Your KCSE Subject Grades
             </div>
-            <p class="text-muted mb-4" style="font-size: 0.9rem;">Select the grades you achieved in each subject. Certificate programs have flexible entry requirements, so many combinations are accepted.</p>
 
             <div class="subjects">
                 <!-- Core Subjects -->
@@ -822,10 +821,10 @@
             formData.forEach((value, key) => {
                 data[key] = value;
             });
-            localStorage.setItem('certFormData', JSON.stringify(data));
+            window.ccAssessmentDrafts.set('certFormData', JSON.stringify(data));
         }
         function restoreFormData() {
-            const savedData = localStorage.getItem('certFormData');
+            const savedData = window.ccAssessmentDrafts.get('certFormData');
             if (savedData) {
                 const data = JSON.parse(savedData);
                 for (const [key, value] of Object.entries(data)) {
@@ -834,7 +833,6 @@
                         element.value = value;
                     }
                 }
-                localStorage.removeItem('certFormData');
             }
         }
         if (form) {

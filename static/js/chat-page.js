@@ -18,13 +18,22 @@
   }
 
   function formatMessage(value) {
-    const escaped = escapeHtml(value);
-    const linked = escaped.replace(/(https?:\/\/[^\s<]+)/g, (url) => {
-      const cleanUrl = url.replace(/[),.;!?]+$/, '');
-      const trailing = url.slice(cleanUrl.length);
-      return `<a href="${cleanUrl}" target="_blank" rel="noopener noreferrer">${cleanUrl}</a>${trailing}`;
-    });
-    return linked.replace(/\n/g, '<br>');
+    const text = String(value || '');
+    const pattern = /\[([^\]\n]+)\]\((\/[a-z0-9/-]+|https:\/\/[^\s)]+)\)|https?:\/\/[^\s<>]+/gi;
+    let result = '', last = 0;
+    for (const match of text.matchAll(pattern)) {
+      result += escapeHtml(text.slice(last, match.index));
+      const raw = match[2] || match[0];
+      const url = raw.replace(/[),.;!?]+$/, '');
+      const internal = /^\/(degree|diploma|certificate|artisan|kmtc|ttc|contact|guides|about|news|user-guide)$/.test(url) || /^\/guides\/[a-z0-9-]+$/.test(url);
+      const external = /^https:\/\/[a-z0-9.-]+(?:\/[^\s]*)?$/i.test(url);
+      if (internal || external) {
+        result += `<a href="${escapeHtml(url)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ''}>${escapeHtml(match[1] || url)}</a>`;
+        result += escapeHtml(raw.slice(url.length));
+      } else result += escapeHtml(match[0]);
+      last = match.index + match[0].length;
+    }
+    return (result + escapeHtml(text.slice(last))).replace(/\n/g, '<br>');
   }
 
   function saveChats() {

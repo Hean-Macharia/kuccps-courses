@@ -1,0 +1,42 @@
+.education-page {
+  --edu-ink:#071b2f; --edu-green:#137e4e; --edu-dark:#0f6a42;
+  --edu-soft:#eef9f3; --edu-muted:#475569; --edu-line:#e2e8f0;
+  width:min(1120px, 100%); margin:0 auto; padding:clamp(18px, 4vw, 46px) clamp(16px, 3vw, 28px) 48px;
+  color:var(--edu-ink); background:#fff;
+}
+.education-page a { color:var(--edu-dark); text-underline-offset:3px; }
+.education-page a:focus-visible, .education-page button:focus-visible { outline:3px solid var(--edu-green); outline-offset:3px; }
+.education-breadcrumb { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--edu-muted); font-size:.85rem; margin-bottom:20px; }
+.education-hero { border:1px solid #cde5d6; border-radius:26px; padding:clamp(22px, 5vw, 52px); background:linear-gradient(115deg,#eef9f3 0%,#fff 78%); }
+.education-label { display:inline-block; border-radius:999px; padding:6px 12px; background:#dcefe3; color:var(--edu-dark); font-weight:700; font-size:.78rem; letter-spacing:.035em; }
+.education-hero h1 { font-size:clamp(1.85rem, 4.3vw, 3.35rem); line-height:1.12; letter-spacing:-.045em; margin:14px 0 10px; color:var(--edu-ink); }
+.education-hero p { max-width:68ch; font-size:clamp(1rem, 1.8vw, 1.15rem); color:var(--edu-muted); line-height:1.65; margin:0; }
+.education-reading { display:grid; grid-template-columns:minmax(0, 1fr) minmax(200px, 270px); gap:clamp(20px, 4vw, 44px); margin-top:32px; align-items:start; }
+.education-article { min-width:0; font-size:1rem; line-height:1.75; color:var(--edu-muted); }
+.education-article section { margin-bottom:24px; }
+.education-article h2, .education-side h2, .education-section-title { color:var(--edu-ink); font-size:clamp(1.2rem, 2.3vw, 1.65rem); letter-spacing:-.025em; margin:0 0 9px; }
+.education-article p { margin:0 0 10px; }
+.education-sources { border-top:1px solid var(--edu-line); padding-top:20px; }
+.education-side, .education-card { border:1px solid var(--edu-line); border-radius:18px; padding:20px; background:#fff; box-shadow:0 5px 18px rgba(7,27,47,.045); }
+.education-side h2 { font-size:1.15rem; }
+.education-side a { display:flex; justify-content:space-between; gap:8px; align-items:center; min-height:44px; border-top:1px solid var(--edu-line); text-decoration:none; font-weight:650; font-size:.9rem; }
+.education-support { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; border:1px solid #cde5d6; background:var(--edu-soft); border-radius:18px; padding:18px 22px; margin-top:30px; }
+.education-support p { color:var(--edu-muted); margin:3px 0 0; font-size:.92rem; }
+.education-page .education-button { display:inline-flex; align-items:center; justify-content:center; min-height:44px; border-radius:12px; padding:10px 15px; background:var(--edu-green); color:#fff; font-weight:700; text-decoration:none; overflow-wrap:anywhere; }
+.education-page .education-button:hover { background:var(--edu-dark); }
+.education-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:15px; margin-top:18px; }
+.education-card { display:block; text-decoration:none; color:var(--edu-ink) !important; transition:transform .2s ease, border-color .2s ease, box-shadow .2s ease; }
+a.education-card:hover { transform:translateY(-3px); border-color:#91c9a6; box-shadow:0 10px 24px rgba(19,126,78,.1); }
+.education-card h2, .education-card h3 { font-size:1.12rem; margin:0 0 7px; color:var(--edu-ink); }
+.education-card p { color:var(--edu-muted); line-height:1.55; margin:0 0 9px; font-size:.94rem; }
+.education-card .education-link { color:var(--edu-dark); font-size:.88rem; font-weight:700; }
+.education-section { margin-top:30px; }
+.education-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+.education-page .education-filter { display:inline-flex; align-items:center; min-height:44px; padding:8px 15px; border:1px solid var(--edu-line); border-radius:999px; color:var(--edu-muted); text-decoration:none; font-weight:700; }
+.education-page .education-filter.active { background:var(--edu-soft); border-color:#b9dec8; color:var(--edu-dark); }
+.education-page .education-filter[hidden] { display:none; }
+.education-news-body { white-space:pre-line; overflow-wrap:anywhere; }
+.education-news-image { width:100%; max-height:360px; object-fit:cover; border-radius:15px; margin:0 0 18px; }
+@media(max-width:800px) { .education-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .education-reading { grid-template-columns:1fr; } }
+@media(max-width:520px) { .education-grid { grid-template-columns:1fr; } .education-hero { border-radius:19px; } .education-support { padding:15px; } }
+@media(prefers-reduced-motion:reduce) { .education-page * { transition:none !important; scroll-behavior:auto !important; } }

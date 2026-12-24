@@ -444,7 +444,6 @@
             <div class="kmtcsection-title">
                 <i>📝</i> Enter Your KCSE Subject Grades
             </div>
-            <p class="text-muted mb-4" style="font-size: 0.9rem;">Select the grades you achieved in each subject. Medical programs require strong performance in Sciences, especially Biology and Chemistry.</p>
 
             <div class="subjects">
                 <!-- Core Subjects -->
@@ -822,10 +821,10 @@
             formData.forEach((value, key) => {
                 data[key] = value;
             });
-            localStorage.setItem('kmtcFormData', JSON.stringify(data));
+            window.ccAssessmentDrafts.set('kmtcFormData', JSON.stringify(data));
         }
         function restoreFormData() {
-            const savedData = localStorage.getItem('kmtcFormData');
+            const savedData = window.ccAssessmentDrafts.get('kmtcFormData');
             if (savedData) {
                 const data = JSON.parse(savedData);
                 for (const [key, value] of Object.entries(data)) {
@@ -834,7 +833,6 @@
                         element.value = value;
                     }
                 }
-                localStorage.removeItem('kmtcFormData');
             }
         }
         if (form) {

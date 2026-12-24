@@ -300,7 +300,7 @@ class EmailService:
         
         <p><strong>Need help?</strong> Contact us:</p>
         <ul>
-            <li>📧 Email: kuccpscourses@gmail.com</li>
+            <li>📧 Email: info@studentsplacement.co.ke</li>
             <li>📞 Phone: +254750732841</li>
             <li>💬 Live chat: Available on our website</li>
         </ul>
@@ -385,7 +385,7 @@ Important Information:
 - Official KUCCPS application fee: KES 1,500
 
 Need help? Contact us:
-- Email: kuccpscourses@gmail.com
+- Email: info@studentsplacement.co.ke
 - Phone: +254750732841
 - Live chat: Available on our website
 
@@ -459,7 +459,7 @@ def send_manual_activation_email(email, index_number, flow, mpesa_receipt):
                     </p>
                 </div>
                 
-                <p>If you need any assistance, please contact our support team at kuccpscourses@gmail.com or +254750732841.</p>
+                <p>If you need any assistance, please contact our support team at info@studentsplacement.co.ke or +254750732841.</p>
                 
                 <hr style="margin: 20px 0;">
                 
@@ -498,7 +498,7 @@ To get your course results now:
 
 🎉 You will NOT be charged again.
 
-Need help? Contact: kuccpscourses@gmail.com or +254750732841
+Need help? Contact: info@studentsplacement.co.ke or +254750732841
 
 ---
 © 2025 KUCCPS Courses Checker. All rights reserved.

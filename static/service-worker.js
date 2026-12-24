@@ -1,5 +1,5 @@
 /* Eligibility Checker: privacy-aware offline shell. */
-const CACHE_VERSION = 'eligibility-checker-emerald-v5';
+const CACHE_VERSION = 'eligibility-checker-student-ux-v6';
 const SHELL_CACHE = `${CACHE_VERSION}-shell`;
 const ASSET_CACHE = `${CACHE_VERSION}-assets`;
 const SHELL_URLS = ['/', '/offline'];
@@ -9,6 +9,8 @@ const ASSET_URLS = [
   '/static/js/ui-motion.min.js?v=emerald-all-20261127',
   '/static/js/writing.min.js?v=typewriter-sections-loop-20261127',
   '/static/js/base-ui.min.js?v=emerald-all-20261127',
+  '/static/css/student-experience.css?v=20261128-1',
+  '/static/js/student-experience.js?v=20261128-1',
   '/static/js/pwa.js?v=emerald-all-20261127',
   '/static/js/offline-storage.js',
   '/static/icons/icon-192x192.png',
@@ -23,7 +25,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await caches.open(SHELL_CACHE);
     await Promise.allSettled(SHELL_URLS.map(async url => {
-      const response = await fetch(url, { credentials: 'same-origin' });
+      const response = await fetch(url, { credentials: 'omit' });
       if (response.ok && response.type === 'basic') await shell.put(url, response);
     }));
     const assets = await caches.open(ASSET_CACHE);
@@ -44,7 +46,7 @@ self.addEventListener('activate', event => {
 });
 
 function privateOrTransactional(pathname) {
-  return /^\/(?:api(?:\/|$)|payment(?:\/|[-_]|$)|admin(?:\/|$)|submit[-_][^/]*|enter[-_]?details(?:\/|$)|(?:degree|diploma|kmtc|certificate|artisan|collection)[-_]results(?:\/|$)|results(?:\/|$)|basket(?:\/|$)|auth(?:\/|$)|user[-_]info(?:\/|$)|verified[-_]dashboard(?:\/|$))/.test(pathname);
+  return /^\/(?:api(?:\/|$)|payment(?:\/|[-_]|$)|admin(?:\/|$)|submit[-_][^/]*|enter[-_]?details(?:\/|$)|(?:degree|diploma|kmtc|certificate|artisan|collection)[-_]results(?:\/|$)|results(?:\/|$)|basket(?:\/|$)|auth(?:\/|$)|user[-_]info(?:\/|$)|verified[-_](?:dashboard|results)(?:\/|$)|goto[-_]results(?:\/|$)|debug)/.test(pathname);
 }
 
 self.addEventListener('fetch', event => {
@@ -73,10 +75,8 @@ self.addEventListener('fetch', event => {
     event.respondWith((async () => {
       try {
         const response = await fetch(request);
-        if (response.ok && response.type === 'basic') {
-          const cache = await caches.open(SHELL_CACHE);
-          await cache.put(request, response.clone());
-        }
+        // Navigation responses may contain session data. Only the anonymous
+        // shell installed above is stored.
         return response;
       } catch (_) {
         const cached = await caches.match(request);

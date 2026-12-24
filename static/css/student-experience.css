@@ -1,0 +1,231 @@
+/* Student assessment flow refinements. Scoped to avoid changing admin screens. */
+.cc-flow-wrap {
+  width: min(100% - 2rem, 880px);
+  margin: 1rem auto 1.5rem;
+}
+
+.cc-flow-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .4rem;
+  margin: 0;
+  padding: .75rem;
+  list-style: none;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 18px;
+  background: var(--white, #fff);
+}
+
+.cc-flow-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  padding: .45rem .6rem;
+  color: var(--text-2, #475569);
+  font-size: .88rem;
+  font-weight: 650;
+  text-align: center;
+  border-radius: 12px;
+}
+
+.cc-flow-step-index {
+  display: inline-grid;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 50%;
+  color: inherit;
+  font-size: .78rem;
+}
+
+.cc-flow-step.is-current {
+  color: var(--emerald, #137e4e);
+  background: var(--blue-100, #eef9f3);
+}
+
+.cc-flow-step.is-current .cc-flow-step-index,
+.cc-flow-step.is-complete .cc-flow-step-index {
+  border-color: var(--emerald, #137e4e);
+  background: var(--emerald, #137e4e);
+  color: #fff;
+}
+
+.cc-flow-step.is-complete { color: var(--text, #071b2f); }
+
+.cc-assessment-progress {
+  margin: 0 0 1rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 16px;
+  background: var(--blue-50, #f7fcf9);
+}
+
+.cc-assessment-progress-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .5rem;
+  color: var(--text, #071b2f);
+  font-size: .93rem;
+  font-weight: 700;
+}
+
+.cc-assessment-progress-count {
+  color: var(--text-2, #475569);
+  font-size: .82rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.cc-assessment-progress-track {
+  height: 7px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: var(--border, #e2e8f0);
+}
+
+.cc-assessment-progress-fill {
+  width: 0;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--emerald, #137e4e);
+  transition: width 220ms cubic-bezier(.22, 1, .36, 1);
+}
+
+.cc-assessment-help {
+  margin: .65rem 0 0;
+  color: var(--text-2, #475569);
+  font-size: .88rem;
+}
+
+.cc-assessment-help a { color: var(--emerald, #137e4e); text-decoration: underline; }
+
+.cc-field-error {
+  display: block;
+  margin-top: .35rem;
+  color: #b4233a;
+  font-size: .88rem;
+  font-weight: 600;
+}
+
+.cc-subject-disclosure {
+  margin: .7rem 0;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 14px;
+  background: #fff;
+}
+
+.cc-subject-disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  min-height: 50px;
+  padding: .7rem 1rem;
+  color: var(--text, #071b2f);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cc-subject-disclosure > summary::before { content: '+'; color: var(--emerald, #137e4e); font-size: 1.2rem; }
+.cc-subject-disclosure[open] > summary::before { content: '−'; }
+.cc-subject-hint { margin-left: auto; color: var(--text-2, #475569); font-size: .78rem; font-weight: 500; }
+.cc-subject-disclosure > div { margin: 0; padding: 0 1rem 1rem; }
+.cc-visually-hidden-heading { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.cc-has-error :is(input, select, textarea) {
+  border-color: #b4233a !important;
+  box-shadow: 0 0 0 3px rgba(180, 35, 58, .12) !important;
+}
+
+.cc-details-card {
+  width: min(100% - 2rem, 680px);
+  margin: clamp(1.25rem, 5vw, 3.25rem) auto;
+  padding: clamp(1.25rem, 4vw, 2.25rem);
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 24px;
+  background: #fff;
+  box-shadow: var(--shadow-card, 0 8px 24px rgba(7, 27, 47, .06));
+}
+
+.cc-details-card h1,
+.cc-details-card h2 {
+  color: var(--midnight, #071b2f);
+  font-weight: 800;
+  letter-spacing: -.035em;
+}
+
+.cc-details-card :is(input, select) { min-height: 50px; }
+
+.cc-results-note {
+  margin: 1rem 0 1.25rem;
+  padding: .85rem 1rem;
+  border-left: 4px solid var(--emerald, #137e4e);
+  border-radius: 10px;
+  background: var(--blue-50, #f7fcf9);
+  color: var(--text-2, #475569);
+}
+
+body.cc-results-page #clusters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+body.cc-results-page #clusters .btn {
+  min-height: 44px;
+  margin: 0 !important;
+  border-radius: 999px;
+}
+
+body.cc-results-page #clusterCourses .card {
+  height: 100%;
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(7, 27, 47, .05);
+}
+
+body.cc-results-page #clusterCourses .card-title {
+  color: var(--midnight, #071b2f);
+  font-weight: 800;
+}
+
+body.cc-results-page .course-card {
+  border: 1px solid var(--border, #e2e8f0);
+  border-radius: 18px;
+  box-shadow: 0 6px 18px rgba(7, 27, 47, .05);
+  overflow: hidden;
+}
+
+body.cc-results-page .course-card .card-header {
+  background: var(--blue-50, #f7fcf9) !important;
+  border-bottom: 1px solid var(--border, #e2e8f0);
+}
+
+body.cc-results-page .course-card .card-title { color: var(--text, #071b2f) !important; }
+body.cc-results-page .course-card .detail-item { border-left-color: var(--emerald, #137e4e); }
+body.cc-results-page .collection-btn { min-height: 44px; }
+body.cc-results-page .add-to-basket-btn { min-height: 44px; border-radius: 999px; }
+body.cc-results-page #courseSearch { min-height: 46px; }
+
+.cc-flow-step:focus-visible,
+.cc-assessment-progress:focus-visible {
+  outline: 3px solid var(--emerald, #137e4e);
+  outline-offset: 3px;
+}
+
+@media (max-width: 575px) {
+  .cc-flow-wrap { width: min(100% - 1.25rem, 880px); margin: .75rem auto 1rem; }
+  .cc-flow-stepper { gap: .15rem; padding: .45rem; }
+  .cc-flow-step { flex-direction: column; gap: .2rem; min-height: 62px; padding: .35rem .1rem; font-size: .7rem; line-height: 1.15; }
+  .cc-flow-step-index { flex-basis: 24px; width: 24px; height: 24px; }
+  .cc-assessment-progress { padding: .8rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cc-assessment-progress-fill { transition: none; }
+}

@@ -3,7 +3,7 @@
 {% block title %}{{ title|default('Courses Checker Assistant | KCSE Course Guidance', true)|striptags|trim|e }}{% endblock %}
 
 {% block links %}
-<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css', v='chat-emerald-20261127') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css', v='chat-catalog-20261128') }}">
 {% endblock %}
 
 {% block content %}
@@ -51,11 +51,12 @@
           <span class="chat-welcome-icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
           <p class="chat-eyebrow">HERE TO HELP YOU EXPLORE</p>
           <h2>What would you like to know?</h2>
-          <p class="chat-welcome-copy">Ask about using Courses Checker, exploring course pathways, or understanding the information in your assessment.</p>
+          <p class="chat-welcome-copy">Ask about a course, the schools that offer it, minimum subject requirements, or how to use and pay for Courses Checker.</p>
           <div class="chat-suggestions" id="suggestedQuestions" aria-label="Suggested questions">
-            <button class="chat-suggestion" type="button" data-question="How do I check courses that match my KCSE grades?">How do I check courses that match my grades?</button>
-            <button class="chat-suggestion" type="button" data-question="Which course categories can I explore?">Which course categories can I explore?</button>
-            <button class="chat-suggestion" type="button" data-question="How can I understand my course assessment results?">Help me understand my assessment results</button>
+            <button class="chat-suggestion" type="button" data-question="How do I use Courses Checker?">How do I use Courses Checker?</button>
+            <button class="chat-suggestion" type="button" data-question="Tell me about Bachelor of Medicine">Tell me about Bachelor of Medicine</button>
+            <button class="chat-suggestion" type="button" data-question="Where is University of Nairobi located?">Where is University of Nairobi?</button>
+            <button class="chat-suggestion" type="button" data-question="How much does Courses Checker cost?">How much does checking cost?</button>
             <button class="chat-suggestion" type="button" data-question="I paid but cannot see my results. What should I do?">I paid but cannot see my results</button>
           </div>
         </div>
@@ -91,8 +92,8 @@
         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close help"></button>
       </div>
       <div class="modal-body">
-        <p>Ask how to use the course checker, compare KCSE grades with information in a programme category, understand assessment results, or find help with your account and payment flow.</p>
-        <p>For the clearest guidance, name the course pathway or page you are using. The assistant may not have current details for every programme or intake.</p>
+        <p>Ask about courses, institutions, listed subject requirements, checking fees, or retrieving your results.</p>
+        <p>Use the full course or institution name. Catalogue details can vary by programme and intake, and some locations may not be available.</p>
         <nav class="chat-help-links" aria-label="Courses Checker pages">
           <a href="{{ url_for('degree') }}">Degree courses</a>
           <a href="{{ url_for('diploma') }}">Diploma courses</a>
@@ -126,5 +127,5 @@
   ]}
 }
 </script>
-<script defer src="{{ url_for('static', filename='js/chat-page.js', v='courses-checker-chat-20261127') }}"></script>
+<script defer src="{{ url_for('static', filename='js/chat-page.js', v='chat-resources-20261128-2') }}"></script>
 {% endblock %}
