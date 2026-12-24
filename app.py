@@ -3907,6 +3907,7 @@ def sitemap_main():
         {'loc': '/user-guide', 'priority': '0.7', 'freq': 'monthly'},
         {'loc': '/news', 'priority': '0.8', 'freq': 'weekly'},
         {'loc': '/guides', 'priority': '0.8', 'freq': 'monthly'},
+        {'loc': '/chat', 'priority': '0.5', 'freq': 'monthly'},
     ]
 
     xml_parts = ['<?xml version="1.0" encoding="UTF-8"?>']
@@ -3963,7 +3964,7 @@ def sitemap_guides():
     return response
 
 @app.route('/sitemap-news.xml')
-@cache.cached(timeout=86400)
+@cache.cached(timeout=300)
 def sitemap_news():
     """Include only published articles with real public detail pages."""
     from xml.etree.ElementTree import Element, SubElement, tostring
@@ -4036,18 +4037,25 @@ def get_user_grades_from_db(email, index_number, level):
 @cache.cached(timeout=86400)
 def robots():
     """Permit essential asset crawling and reference the single canonical sitemap index."""
-    robots_content = '''User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /debug/
-Disallow: /api/
-Disallow: /temp-bypass/
-
-Sitemap: https://www.studentsplacement.co.ke/sitemap-index.xml'''
+    with open(os.path.join(app.root_path, 'robots.txt'), encoding='utf-8') as policy:
+        robots_content = policy.read()
 
     response = make_response(robots_content)
     response.headers['Content-Type'] = 'text/plain; charset=utf-8'
     return response
+@app.route('/<key>.txt')
+def indexnow_key_file(key):
+    import hmac
+    from search_indexnow import valid_key
+    configured = os.getenv('INDEXNOW_KEY', '').strip()
+    if not valid_key(configured) or not valid_key(key) or not hmac.compare_digest(key, configured):
+        abort(404)
+    response = make_response(configured)
+    response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    response.headers['X-Robots-Tag'] = 'noindex'
+    return response
+
+
 def update_sitemap_dates():
     """Update lastmod dates in sitemap - run this periodically"""
     # This would typically be called from a cron job or scheduler
@@ -4163,6 +4171,16 @@ def guide_scholarships():
 def inject_global_vars():
     """Inject global variables into all templates"""
     from educational_guides import GUIDES, SUPPORT_EMAIL
+    from search_guidance import PATHWAY_HELP, GUIDE_SECTIONS, GUIDE_SOURCES
+    endpoint = request.endpoint or ''
+    public_search_endpoint = (
+        endpoint in {'index', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc',
+                     'all_guides', 'all_news', 'news_article', 'about', 'contact', 'userguide', 'chat'}
+        or endpoint in {guide['route'] for guide in GUIDES.values()}
+        or endpoint.startswith('kuccps_guides.')
+    )
+    if endpoint == 'all_news' and request.args.get('filter', 'all') != 'all':
+        public_search_endpoint = False
     base_url = request.url_root.rstrip('/')
 
     return {
@@ -4172,14 +4190,19 @@ def inject_global_vars():
         'current_year': datetime.now().year,
         'support_email': SUPPORT_EMAIL,
         'educational_guides': GUIDES,
+        'search_pathway_help': PATHWAY_HELP,
+        'search_guide_sections': GUIDE_SECTIONS,
+        'search_guide_sources': GUIDE_SOURCES,
+        'public_search_endpoint': public_search_endpoint,
         'request': request,
         'current_path': request.path,
         'full_url': request.url,
-        'og_image_url': f"{base_url}{url_for('static', filename='images/og-image.jpg')}",
-        'twitter_image_url': f"{base_url}{url_for('static', filename='images/twitter-card.jpg')}",
+        'og_image_url': f"{SEO_CANONICAL_BASE}{url_for('static', filename='images/og-image.jpg')}",
+        'twitter_image_url': f"{SEO_CANONICAL_BASE}{url_for('static', filename='images/twitter-card.jpg')}",
         'get_canonical_url': get_canonical_url,
         'google_site_verification': os.getenv('GOOGLE_SITE_VERIFICATION', '').strip(),
-        'bing_site_verification': os.getenv('BING_SITE_VERIFICATION', '').strip()
+        'bing_site_verification': os.getenv('BING_SITE_VERIFICATION', '').strip(),
+        'google_analytics_id': os.getenv('GOOGLE_ANALYTICS_ID', '').strip()
     }
 @app.context_processor
 def inject_flash_visibility():
@@ -10012,9 +10035,12 @@ def all_news():
             news_articles = [_public_news_article(row) for row in rows[:page_size]]
     except Exception:
         available = False
+    if page > 1 and available and not news_articles:
+        abort(404)
     return render_template('news.html', news_articles=news_articles, news_available=available,
                            page=page, has_next=has_next, news_filter=news_filter, title='News and Updates | Courses Checker',
-                           meta_description='Read published Courses Checker updates and student news about Kenyan course selection.',
+                           meta_description=(f'Read page {page} of Courses Checker student news and updates on Kenyan course selection.'
+                                             if page > 1 else 'Read published Courses Checker updates and student news about Kenyan course selection.'),
                            canonical_url=get_canonical_url('all_news'))
 
 
@@ -10070,6 +10096,7 @@ def after_request_handler(response):
     elif (request.path.startswith(('/admin', '/api/', '/payment', '/results', '/basket'))
           or request.method in ('POST', 'PUT', 'DELETE')):
         response.headers['Cache-Control'] = 'no-store'
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow'
     elif response.content_type and response.content_type.startswith('text/html'):
         response.headers['Cache-Control'] = 'no-cache'
 
