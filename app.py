@@ -2,7 +2,7 @@ import os
 import base64
 from datetime import datetime, timedelta
 from flask_caching import Cache
-from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, make_response, Response
+from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, make_response, Response, abort
 from pymongo import MongoClient
 from courses import get_user_courses, save_user_courses
 from pymongo.errors import ConnectionFailure, ServerSelectionTimeoutError
@@ -22,6 +22,8 @@ import hashlib
 import logging
 import threading
 import gzip
+import math
+import bcrypt
 from io import BytesIO
 from queue import Queue
 from cloudinary_config import init_cloudinary, upload_screenshot, delete_screenshot, get_screenshot_url
@@ -103,6 +105,8 @@ else:
     }
     print("⚠️ Redis not available, using in-memory cache (not recommended for production)")
 cache = Cache(app, config=cache_config)
+from course_information import register_course_information
+register_course_information(app, cache)
 # ============================================
 # CACHE CLEARING FUNCTIONS
 # ============================================
@@ -1949,7 +1953,7 @@ def send_payment_issue_resolution_email(email, index_number, mpesa_receipt, paid
 
                 <p>Need help? Contact our support team:</p>
                 <ul>
-                    <li>Email: kuccpscourses@gmail.com</li>
+                    <li>Email: info@studentsplacement.co.ke</li>
                     <li>Phone: +254750732841</li>
                 </ul>
 
@@ -2611,7 +2615,7 @@ def send_issue_resolution_email(email, index_number, mpesa_receipt, paid_levels)
                 <hr style="margin: 20px 0;">
 
                 <p style="font-size: 12px; color: #666; text-align: center;">
-                    Need help? Contact us: kuccpscourses@gmail.com | +254750732841<br>
+                    Need help? Contact us: info@studentsplacement.co.ke | +254750732841<br>
                     © 2025 KUCCPS Courses Checker. All rights reserved.
                 </p>
             </div>
@@ -2891,6 +2895,23 @@ def check_session_timeout():
 
     session['last_activity'] = datetime.now().isoformat()
 
+@app.before_request
+def protect_diagnostic_routes():
+    """Keep diagnostic and test endpoints available only to authenticated admins."""
+    path = request.path.rstrip('/') or '/'
+    diagnostic_paths = (
+        path.startswith('/debug'),
+        path.startswith('/debug-'),
+        path in {'/test-gemini', '/gemini-stats'},
+    )
+    if any(diagnostic_paths) and not session.get('admin_logged_in'):
+        return jsonify({'error': 'Not found'}), 404
+
+    # This route deliberately creates a paid test session, so never expose it
+    # on a deployed service even to an authenticated administrator.
+    if path.startswith('/temp-bypass/') and os.getenv('FLASK_ENV', '').lower() != 'development':
+        return jsonify({'error': 'Not found'}), 404
+
 def get_canonical_url(route_name, **kwargs):
     """
     Generate a guaranteed canonical URL with https and www.
@@ -3004,14 +3025,11 @@ def check_artisan_course_qualification(course, user_grades, user_mean_grade):
     min_mean_grade = course.get('minimum_grade', {}).get('mean_grade')
 
     if min_mean_grade:
-        # Artisan courses accept D plain, D-, or E
-        allowed_grades = ['D', 'D-', 'E']
-        if user_mean_grade not in allowed_grades:
-            user_value = GRADE_VALUES.get(user_mean_grade, 0)
-            required_value = GRADE_VALUES.get(min_mean_grade, 0)
-            if user_value < required_value:
-                mean_grade_qualified = False
-
+        user_value = GRADE_VALUES.get(user_mean_grade, 0)
+        required_value = GRADE_VALUES.get(min_mean_grade, 0)
+        if not required_value or user_value < required_value:
+            mean_grade_qualified = False
+    
     subject_qualified = True
     requirements = course.get('minimum_subject_requirements', {})
 
@@ -3947,11 +3965,21 @@ def sitemap_guides():
 @app.route('/sitemap-news.xml')
 @cache.cached(timeout=86400)
 def sitemap_news():
-    """No public news-detail route exists yet; never submit generated 404 URLs."""
-    response = make_response(
-        '<?xml version="1.0" encoding="UTF-8"?>'
-        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>'
-    )
+    """Include only published articles with real public detail pages."""
+    from xml.etree.ElementTree import Element, SubElement, tostring
+    root = Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    if database_connected and news_collection is not None:
+        try:
+            for row in news_collection.find({'is_published': True}, {'_id': 1, 'updated_at': 1}).limit(50000):
+                if not ObjectId.is_valid(str(row.get('_id', ''))):
+                    continue
+                entry = SubElement(root, 'url')
+                SubElement(entry, 'loc').text = get_canonical_url('news_article', article_id=str(row['_id']))
+                if isinstance(row.get('updated_at'), datetime):
+                    SubElement(entry, 'lastmod').text = row['updated_at'].date().isoformat()
+        except Exception:
+            pass
+    response = make_response(tostring(root, encoding='utf-8', xml_declaration=True))
     response.headers['Content-Type'] = 'application/xml; charset=utf-8'
     return response
 
@@ -4134,6 +4162,7 @@ def guide_scholarships():
 @app.context_processor
 def inject_global_vars():
     """Inject global variables into all templates"""
+    from educational_guides import GUIDES, SUPPORT_EMAIL
     base_url = request.url_root.rstrip('/')
 
     return {
@@ -4141,6 +4170,8 @@ def inject_global_vars():
         'site_description': 'Find KUCCPS courses that match your KCSE grades. Degree, Diploma, Certificate, KMTC, Artisan and TTC programs in Kenya.',
         'site_url': base_url,
         'current_year': datetime.now().year,
+        'support_email': SUPPORT_EMAIL,
+        'educational_guides': GUIDES,
         'request': request,
         'current_path': request.path,
         'full_url': request.url,
@@ -4775,23 +4806,22 @@ def get_mpesa_access_token():
     """Get MPesa access token for authentication with better error handling"""
     consumer_key = MPESA_CONSUMER_KEY
     consumer_secret = MPESA_CONSUMER_SECRET
-
-    print(f"🔑 Getting MPesa access token...")
-    print(f"🔑 Consumer Key: {consumer_key[:10]}...")
-
+    
+    if not consumer_key or not consumer_secret:
+        logging.error("M-Pesa credentials are not configured")
+        return None
+    
     try:
         response = requests.get(
             "https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials",
             auth=HTTPBasicAuth(consumer_key, consumer_secret),
             timeout=30
         )
-
-        print(f"📥 OAuth response status: {response.status_code}")
-        print(f"📥 OAuth response headers: {dict(response.headers)}")
-
+        
+        logging.info("M-Pesa OAuth response status: %s", response.status_code)
+        
         if response.status_code != 200:
             print(f"❌ MPesa OAuth failed with status: {response.status_code}")
-            print(f"📄 Response: {response.text}")
             return None
 
         resp_json = response.json()
@@ -4799,11 +4829,9 @@ def get_mpesa_access_token():
 
         if not access_token:
             print('❌ No access_token in MPesa OAuth response')
-            print(f"📄 Full response: {resp_json}")
             return None
 
         print("✅ MPesa access token obtained successfully")
-        print(f"🔑 Token: {access_token[:50]}...")
         return access_token
 
     except requests.exceptions.Timeout:
@@ -4813,9 +4841,7 @@ def get_mpesa_access_token():
         print('❌ MPesa OAuth connection error')
         return None
     except Exception as e:
-        print(f'❌ MPesa OAuth error: {str(e)}')
-        import traceback
-        traceback.print_exc()
+        logging.error('M-Pesa OAuth request failed (%s)', type(e).__name__)
         return None
 
 
@@ -4903,8 +4929,8 @@ def debug_openrouter_key():
 
 def initiate_stk_push(phone, amount=1, flow=None):
     """Initiate MPesa STK push payment with proper state management"""
-    print(f"📱 Initiating STK push for phone: {phone}, amount: {amount}, flow: {flow}")
-
+    logging.info("Starting M-Pesa STK request for flow %s", flow)
+    
     try:
         # Get flow from session if not provided
         if flow is None:
@@ -4923,10 +4949,12 @@ def initiate_stk_push(phone, amount=1, flow=None):
             pass
         else:
             return {'error': 'Invalid phone number format'}
-
-        print(f"📞 Formatted phone: {phone}")
-
+    
         # Validate amount
+        try:
+            amount = int(amount)
+        except (TypeError, ValueError):
+            return {'error': 'Invalid amount'}
         if amount <= 0:
             return {'error': 'Invalid amount'}
 
@@ -4939,10 +4967,10 @@ def initiate_stk_push(phone, amount=1, flow=None):
         timestamp = datetime.now().strftime('%Y%m%d%H%M%S')
         business_short_code = MPESA_SHORTCODE
         passkey = MPESA_PASSKEY
-
-        print(f"🔑 Using ShortCode: {business_short_code}")
-        print(f"🔑 Passkey available: {'Yes' if passkey else 'No'}")
-
+        
+        if not business_short_code or not passkey:
+            return {'error': 'M-Pesa payment configuration is incomplete'}
+        
         data_to_encode = business_short_code + passkey + timestamp
         password = base64.b64encode(data_to_encode.encode()).decode('utf-8')
 
@@ -4961,11 +4989,9 @@ def initiate_stk_push(phone, amount=1, flow=None):
             ngrok_url = os.getenv('NGROK_URL')
             if ngrok_url:
                 base_url = ngrok_url
-                print(f"🔗 Using ngrok URL for callbacks: {base_url}")
             else:
                 base_url = 'https://www.studentsplacement.co.ke'
-                print(f"⚠️ NGROK_URL not set, using production URL: {base_url}")
-
+        
         callback_url = f"{base_url}/mpesa/callback"
 
         payload = {
@@ -4981,15 +5007,9 @@ def initiate_stk_push(phone, amount=1, flow=None):
             "AccountReference": index_number,
             "TransactionDesc": f"Course Qualification - Ksh {amount}"
         }
-
-        print(f"📤 Sending STK push request to MPesa...")
-        print(f"📞 Phone: {phone}")
-        print(f"💰 Amount: {amount}")
-        print(f"🎯 Flow: {flow}")
-        print(f"📝 Account Reference: {index_number}")
-        print(f"🔗 Callback URL: {callback_url}")
-        print(f"📦 Payload: {json.dumps(payload, indent=2)}")
-
+        
+        logging.info("Sending M-Pesa STK request for flow %s", flow)
+        
         # Send request with timeout
         response = requests.post(
             "https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest",
@@ -4997,15 +5017,13 @@ def initiate_stk_push(phone, amount=1, flow=None):
             headers=headers,
             timeout=30
         )
-
-        print(f"📥 MPesa response status: {response.status_code}")
-        print(f"📥 MPesa response headers: {dict(response.headers)}")
-
+        
+        logging.info("M-Pesa STK response status: %s", response.status_code)
+        
         if response.status_code == 200:
             result = response.json()
             print(f"✅ STK Push initiated successfully")
-            print(f"📋 MPesa Response: {json.dumps(result, indent=2)}")
-
+            
             # Check for specific error codes in success response
             if result.get('ResponseCode') == '0':
                 print(f"🎯 STK Push sent to customer successfully")
@@ -5040,14 +5058,8 @@ def initiate_stk_push(phone, amount=1, flow=None):
             print(f"❌ {error_message}")
 
             # Try to get more details from response
-            try:
-                error_details = response.json()
-                print(f"📄 Error details: {json.dumps(error_details, indent=2)}")
-                return {'error': error_message, 'details': error_details}
-            except:
-                print(f"📄 Response text: {response.text}")
-                return {'error': error_message, 'details': response.text}
-
+            return {'error': error_message}
+        
     except requests.exceptions.Timeout:
         error_msg = "MPesa API request timed out"
         print(f"❌ {error_msg}")
@@ -5059,11 +5071,8 @@ def initiate_stk_push(phone, amount=1, flow=None):
         return {'error': error_msg}
 
     except Exception as e:
-        error_msg = f"Unexpected error initiating STK push: {str(e)}"
-        print(f"❌ {error_msg}")
-        import traceback
-        traceback.print_exc()
-        return {'error': error_msg}
+        logging.error("M-Pesa STK request failed (%s)", type(e).__name__)
+        return {'error': 'Unexpected error initiating M-Pesa payment'}
 
 def check_manual_activation(email, index_number, flow=None):
     """Check if user has manual activation from admin and mark as expired after use"""
@@ -6656,9 +6665,21 @@ def chat_api():
         if len(user_message) > 2000:
             return jsonify({'success': False, 'error': 'Message is too long. Please keep it under 2,000 characters.'}), 413
 
-        # Provider rate limits are handled by the provider helpers; do not add
-        # an unconditional delay to every student request.
-        response = get_chatbot_response(user_message)
+        from chat_catalog import answer as answer_courses_chat
+        catalogues = [
+            ('degree', db, CLUSTERS),
+            ('diploma', db_diploma, DIPLOMA_COLLECTIONS),
+            ('kmtc', db_kmtc, KMTC_COLLECTIONS),
+            ('certificate', db_certificate, CERTIFICATE_COLLECTIONS),
+            ('artisan', db_artisan, ARTISAN_COLLECTIONS),
+            ('ttc', db_Teachers, TTC_COLLECTIONS),
+        ] if database_connected else []
+
+        def generate_guidance(message, reference):
+            return (get_openrouter_fallback(message, reference) or
+                    get_gemini_response(message, reference))
+
+        response = sanitize_chat_response(answer_courses_chat(user_message, catalogues, generate_guidance))
 
         return jsonify({
             'success': True,
@@ -7165,10 +7186,14 @@ def mpesa_callback():
     Returns 200 to Safaricom in < 50ms.
     All work happens in a daemon thread.
     """
-    try:
-        data = request.get_json(force=True, silent=True) or {}
-    except Exception:
-        data = {}
+    data = request.get_json(force=True, silent=True)
+    if not isinstance(data, dict):
+        return {'ResultCode': 1, 'ResultDesc': 'Invalid callback'}, 400
+
+    stk = data.get('Body', {}).get('stkCallback', {}) if isinstance(data.get('Body'), dict) else {}
+    txn_ref = stk.get('CheckoutRequestID') if isinstance(stk, dict) else None
+    if not txn_ref or not isinstance(txn_ref, str):
+        return {'ResultCode': 1, 'ResultDesc': 'Missing transaction reference'}, 400
 
     threading.Thread(
         target=_process_mpesa_callback,
@@ -7187,8 +7212,11 @@ def _process_mpesa_callback(data):
     try:
         stk         = data.get('Body', {}).get('stkCallback', {})
         txn_ref     = stk.get('CheckoutRequestID')
-        result_code = stk.get('ResultCode')
-
+        try:
+            result_code = int(stk.get('ResultCode'))
+        except (TypeError, ValueError):
+            result_code = -1
+ 
         if result_code != 0 or not txn_ref:
             print(f"⚠️ Callback: result_code={result_code}, no action")
             return
@@ -7202,18 +7230,47 @@ def _process_mpesa_callback(data):
                 mpesa_receipt = item.get('Value')
             elif name == 'Amount':
                 amount = item.get('Value')
-
-        if not mpesa_receipt:
-            print("⚠️ Callback: no receipt in metadata")
+ 
+        if not mpesa_receipt or amount is None:
+            logging.warning("M-Pesa callback missing receipt or amount")
             return
 
         if not database_connected:
             print("⚠️ Callback: DB not connected, cannot confirm payment")
             return
-
-        # ── Single DB write ──
-        result = user_payments_collection.update_one(
+ 
+        # Validate the provider callback against the pending checkout record
+        # before changing payment state. A receipt may only be attached once.
+        pending_payment = user_payments_collection.find_one(
             {'transaction_ref': txn_ref},
+            {'payment_amount': 1, 'payment_confirmed': 1}
+        )
+        if not pending_payment:
+            logging.warning("M-Pesa callback references an unknown transaction")
+            return
+        if pending_payment.get('payment_confirmed') is True:
+            logging.info("Ignoring duplicate M-Pesa callback")
+            return
+        try:
+            received_amount = float(amount)
+            expected_amount = float(pending_payment.get('payment_amount'))
+        except (TypeError, ValueError):
+            logging.warning("M-Pesa callback amount is invalid")
+            return
+        if not math.isfinite(received_amount) or not math.isfinite(expected_amount) or received_amount != expected_amount:
+            logging.warning("M-Pesa callback amount did not match pending payment")
+            return
+        receipt_owner = user_payments_collection.find_one(
+            {'mpesa_receipt': mpesa_receipt, 'transaction_ref': {'$ne': txn_ref}},
+            {'_id': 1}
+        )
+        if receipt_owner:
+            logging.warning("M-Pesa callback receipt was already used")
+            return
+
+        # Conditional update makes callback processing idempotent under retries.
+        result = user_payments_collection.update_one(
+            {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
             {'$set': {
                 'payment_confirmed': True,
                 'mpesa_receipt':     mpesa_receipt,
@@ -7225,11 +7282,11 @@ def _process_mpesa_callback(data):
         )
 
         if result.modified_count == 0:
-            print(f"⚠️ Callback: no payment record for txn_ref={txn_ref}")
+            logging.info("M-Pesa callback was already processed or no longer pending")
             return
-
-        print(f"✅ Payment confirmed in DB: {mpesa_receipt}")
-
+ 
+        logging.info("M-Pesa payment confirmed")
+ 
         # ── Single projection read ──
         payment = user_payments_collection.find_one(
             {'transaction_ref': txn_ref},
@@ -7253,11 +7310,9 @@ def _process_mpesa_callback(data):
         # Users will ONLY get access to the specific category they paid for
 
     except Exception as e:
-        print(f"❌ Callback processing error: {e}")
-        import traceback
-        traceback.print_exc()
-
-
+        logging.error("M-Pesa callback processing failed (%s)", type(e).__name__)
+ 
+ 
 def send_consolidated_results_email(email, index_number, mpesa_receipt):
     """Send consolidated email with all paid categories"""
     try:
@@ -8672,18 +8727,33 @@ def admin_dashboard():
 @app.route('/admin/auth', methods=['POST'])
 def admin_authentication():
     """Admin authentication endpoint"""
-    username = request.form.get('username')
-    password = request.form.get('password')
+    username = request.form.get('username', '')
+    password = request.form.get('password', '')
+    configured_username = os.getenv('ADMIN_USERNAME', '')
+    configured_password_hash = os.getenv('ADMIN_PASSWORD_HASH', '')
 
-    # Simple hardcoded credentials (replace with secure authentication)
-    if username == 'admin' and password == 'kuccps2025':
+    authenticated = False
+    if configured_username and configured_password_hash and username == configured_username and password:
+        try:
+            authenticated = bcrypt.checkpw(
+                password.encode('utf-8'),
+                configured_password_hash.encode('utf-8')
+            )
+        except (ValueError, TypeError):
+            logging.error("Admin password hash configuration is invalid")
+
+    if authenticated:
+        session.clear()
         session['admin_logged_in'] = True
         session['admin_username'] = username
         flash("Admin login successful", "success")
         return redirect(url_for('admin_dashboard'))
+
+    if not configured_username or not configured_password_hash:
+        flash("Administrator login is not configured. Set the admin credentials in the deployment environment.", "error")
     else:
         flash("Invalid admin credentials", "error")
-        return redirect(url_for('admin_login'))
+    return redirect(url_for('admin_login'))
 
 @app.route('/admin/logout')
 def admin_logout():
@@ -9915,41 +9985,71 @@ def increment_news_views(news_id):
 
 @app.route('/news')
 def all_news():
-    """Display all news articles"""
+    """Display published updates as crawlable pages."""
+    page = max(1, request.args.get('page', 1, type=int) or 1)
+    page_size = 12
+    news_filter = request.args.get('filter', 'all')
+    if news_filter not in ('all', 'featured', 'recent'):
+        news_filter = 'all'
+    news_articles = []
+    available = bool(database_connected and news_collection is not None)
+    has_next = False
     try:
-        news_articles = []
-        canonical = get_canonical_url('all_news')
+        if available:
+            query = {'is_published': True}
+            if news_filter == 'featured':
+                query['is_featured'] = True
+            order = [('published_at', -1)] if news_filter == 'recent' else [('priority', -1), ('published_at', -1)]
+            rows = list(news_collection.find(query)
+                        .sort(order)
+                        .skip((page - 1) * page_size).limit(page_size + 1))
+            has_next = len(rows) > page_size
+            news_articles = [_public_news_article(row) for row in rows[:page_size]]
+    except Exception:
+        available = False
+    return render_template('news.html', news_articles=news_articles, news_available=available,
+                           page=page, has_next=has_next, news_filter=news_filter, title='News and Updates | Courses Checker',
+                           meta_description='Read published Courses Checker updates and student news about Kenyan course selection.',
+                           canonical_url=get_canonical_url('all_news'))
 
-        # FIX: Use 'is not None' instead of truthiness testing
-        if database_connected and news_collection is not None:
-            news_articles = list(
-                news_collection.find({'is_published': True})
-                .sort([('priority', -1), ('published_at', -1)])
-            )
 
-            # Convert ObjectId to string for template
-            for article in news_articles:
-                if '_id' in article and isinstance(article['_id'], ObjectId):
-                    article['_id'] = str(article['_id'])
+def _public_news_article(row):
+    """Expose only published article fields and safe web links."""
+    from urllib.parse import urlsplit
+    def web_url(value):
+        try:
+            parsed = urlsplit(str(value or ''))
+            return str(value) if parsed.scheme in ('http', 'https') and parsed.hostname else ''
+        except ValueError:
+            return ''
+    return {
+        'id': str(row.get('_id', '')),
+        'title': str(row.get('title') or 'Course update'),
+        'excerpt': str(row.get('excerpt') or ''),
+        'content': str(row.get('content') or ''),
+        'image_url': web_url(row.get('image_url')),
+        'external_link': web_url(row.get('external_link')),
+        'published_at': row.get('published_at') if isinstance(row.get('published_at'), datetime) else None,
+        'updated_at': row.get('updated_at') if isinstance(row.get('updated_at'), datetime) else None,
+    }
 
-        return render_template(
-            'news.html',
-            news_articles=news_articles,
-            title='Latest KUCCPS News & Updates',
-            meta_description='Stay updated with the latest KUCCPS news, course announcements, and placement information.',
-            canonical_url=canonical
-        )
 
-    except Exception as e:
-        print(f"❌ Error loading news page: {str(e)}")
-        canonical = get_canonical_url('all_news')
-        return render_template(
-            'news.html',
-            news_articles=[],
-            title='Latest KUCCPS News & Updates',
-            meta_description='Stay updated with the latest KUCCPS news, course announcements, and placement information.',
-            canonical_url=canonical
-        )
+@app.route('/news/<article_id>')
+def news_article(article_id):
+    if not ObjectId.is_valid(article_id):
+        abort(404)
+    if not database_connected or news_collection is None:
+        abort(503)
+    try:
+        row = news_collection.find_one({'_id': ObjectId(article_id), 'is_published': True})
+    except Exception:
+        abort(503)
+    if not row:
+        abort(404)
+    article = _public_news_article(row)
+    return render_template('news_article.html', article=article, title=article['title'] + ' | Courses Checker',
+                           meta_description=article['excerpt'][:160] or 'Courses Checker student news and updates.',
+                           canonical_url=get_canonical_url('news_article', article_id=article_id))
 from flask import request, make_response
 import gzip
 from io import BytesIO
@@ -10140,9 +10240,9 @@ def api_fix_notified_user():
                         <strong>📌 You will NOT be charged again.</strong> Your payment has been verified and your access is free.
                     </p>
                 </div>
-
-                <p>Need help? Contact us: kuccpscourses@gmail.com | +254750732841</p>
-
+                
+                <p>Need help? Contact us: info@studentsplacement.co.ke | +254750732841</p>
+                
                 <hr style="margin: 20px 0;">
 
                 <p style="font-size: 12px; color: #666; text-align: center;">
@@ -10576,9 +10676,9 @@ def api_send_missing_courses_email():
                         <strong>💡 Important Note:</strong> You will NOT be charged again. The system will recognize your payment receipt and give you immediate access to your results.
                     </p>
                 </div>
-
-                <p>If you need any assistance, please contact our support team at kuccpscourses@gmail.com or +254750732841.</p>
-
+                
+                <p>If you need any assistance, please contact our support team at info@studentsplacement.co.ke or +254750732841.</p>
+                
                 <hr style="margin: 20px 0;">
 
                 <p style="font-size: 12px; color: #666; text-align: center;">
@@ -10792,7 +10892,7 @@ def api_activate_and_notify():
                     <hr style="margin: 20px 0;">
 
                     <p style="font-size: 12px; color: #666; text-align: center;">
-                        Need help? Contact us: kuccpscourses@gmail.com | +254750732841<br>
+                        Need help? Contact us: info@studentsplacement.co.ke | +254750732841<br>
                         © 2025 KUCCPS Courses Checker. All rights reserved.
                     </p>
                 </div>
@@ -11307,7 +11407,7 @@ def admin_manual_activation():
 
                             <p>If you need any assistance, please contact our support team:</p>
                             <ul>
-                                <li>Email: kuccpscourses@gmail.com</li>
+                                <li>Email: info@studentsplacement.co.ke</li>
                                 <li>Phone: +254750732841</li>
                                 <li>Live Chat: Available on our website</li>
                             </ul>
