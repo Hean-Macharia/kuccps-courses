@@ -1,0 +1,13 @@
+{% set help = search_pathway_help[search_topic] %}
+<section class="search-guidance" aria-labelledby="pathway-questions">
+  <h2 id="pathway-questions">{{ help.title }}</h2>
+  <div class="search-guidance-grid">
+    {% for question, answer in help.questions %}
+    <article class="search-guidance-card"><h3>{{ question }}</h3><p>{{ answer }}</p></article>
+    {% endfor %}
+  </div>
+  <p class="search-guidance-links">
+    <a href="{{ help.guide[1] }}">{{ help.guide[0] }}</a>
+    <a href="{{ help.source[1] }}" rel="noopener noreferrer">{{ help.source[0] }}</a>
+  </p>
+</section>

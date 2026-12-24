@@ -1,0 +1,22 @@
+.search-guidance {
+  max-width: 1080px;
+  margin: 2rem auto 3rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  border-radius: 22px;
+  background: #f7fcf9;
+}
+.search-guidance h2, .search-guidance h3 { color: #071b2f; }
+.search-guidance h2 { font-size: clamp(1.35rem, 3vw, 1.85rem); margin: 0 0 1rem; }
+.search-guidance h3 { font-size: 1.05rem; line-height: 1.35; }
+.search-guidance-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: .85rem;
+}
+.search-guidance-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; padding: 1rem; }
+.search-guidance-card p { line-height: 1.6; margin: .5rem 0 0; }
+.search-guidance-links { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; margin: 1rem 0 0; }
+.search-guidance-links a { color: #0f6a42; font-weight: 700; text-decoration: underline; }
+.search-guidance-links a:focus-visible { outline: 3px solid #071b2f; outline-offset: 3px; }

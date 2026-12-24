@@ -1,8 +1,17 @@
 User-agent: *
-Allow: /
-Disallow: /admin/
-Disallow: /debug/
+Disallow: /admin
+Disallow: /debug
 Disallow: /api/
 Disallow: /temp-bypass/
+Disallow: /mpesa/
+
+# OpenAI's search crawler can discover public pages. Training-crawler
+# preferences are independent and follow the wildcard group.
+User-agent: OAI-SearchBot
+Disallow: /admin
+Disallow: /debug
+Disallow: /api/
+Disallow: /temp-bypass/
+Disallow: /mpesa/
 
 Sitemap: https://www.studentsplacement.co.ke/sitemap-index.xml

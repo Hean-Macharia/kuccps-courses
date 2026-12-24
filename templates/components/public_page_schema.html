@@ -1,0 +1,11 @@
+{% set page_type = {'about':'AboutPage', 'contact':'ContactPage', 'all_guides':'CollectionPage', 'all_news':'CollectionPage'}.get(request.endpoint, 'WebPage') %}
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org',
+  '@type': page_type,
+  '@id': page_canonical ~ '#webpage',
+  'url': page_canonical,
+  'name': schema_page_title,
+  'description': page_description|striptags|trim,
+  'inLanguage': 'en-KE',
+  'isPartOf': {'@id': 'https://www.studentsplacement.co.ke/#website'}
+}|tojson }}</script>
