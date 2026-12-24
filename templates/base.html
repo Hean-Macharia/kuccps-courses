@@ -9,6 +9,7 @@
   {% set page_description = meta_description|default(site_description, true) %}
   <meta name="description" content="{{ page_description|striptags|trim|e }}">
   {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification|e }}">{% endif %}
+  {% if bing_site_verification %}<meta name="msvalidate.01" content="{{ bing_site_verification|e }}">{% endif %}
   {% if request.endpoint in ['results', 'show_results', 'verified_dashboard', 'verified_results_dashboard', 'show_verified_level_results', 'view_basket', 'payment', 'payment_wait', 'enter_details', 'user_info', 'auth', 'payment_issue', 'offline'] or (request.endpoint and request.endpoint.startswith('admin')) %}
   <meta name="robots" content="noindex, nofollow">
   {% else %}
