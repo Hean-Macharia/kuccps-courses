@@ -109,6 +109,7 @@
   }
 
   function createChat(confirmBefore = true) {
+    if (isTyping) { showToast('Please wait for the current reply.'); return; }
     if (confirmBefore && chatMessages.length && !window.confirm('Start a new conversation? Your current chat will remain saved on this device.')) return;
     const chat = { id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, title: 'New conversation', messages: [], createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
     chats.unshift(chat);
@@ -122,6 +123,7 @@
   }
 
   function deleteChat(chatId) {
+    if (isTyping) { showToast('Please wait for the current reply.'); return; }
     if (!window.confirm('Delete this conversation from this device?')) return;
     chats = chats.filter((chat) => chat.id !== chatId);
     if (currentChatId === chatId) {
@@ -207,25 +209,31 @@
     if (send) send.disabled = true;
     showTypingIndicator();
 
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 18000);
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
+        signal: controller.signal,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({ message })
       });
       const data = await response.json();
       if (!response.ok || !data.success || typeof data.response !== 'string') {
-        throw new Error(data.error || 'The assistant could not answer just now.');
+        throw new Error('Chat unavailable');
       }
       hideTypingIndicator();
       addMessage(data.response, 'bot');
-    } catch (error) {
+    } catch (_) {
       hideTypingIndicator();
-      addMessage(error.message || 'I could not connect just now. Please try again, or browse the Courses Checker guides.', 'bot');
+      addMessage('I couldn’t connect just now. Please try again, or visit [our guides](/guides) for help.', 'bot');
+    } finally {
+      clearTimeout(timeout);
     }
   }
 
   function clearChat() {
+    if (isTyping) { showToast('Please wait for the current reply.'); return; }
     if (!chatMessages.length || !window.confirm('Clear the messages in this conversation?')) return;
     chatMessages = [];
     saveCurrentChat();
@@ -326,6 +334,7 @@
       if (remove) { event.stopPropagation(); deleteChat(remove.dataset.deleteChat); return; }
       const row = event.target.closest('[data-chat-id]');
       if (!row) return;
+      if (isTyping) { showToast('Please wait for the current reply.'); return; }
       const chat = chats.find((item) => item.id === row.dataset.chatId);
       if (!chat) return;
       currentChatId = chat.id;

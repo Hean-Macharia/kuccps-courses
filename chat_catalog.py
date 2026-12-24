@@ -162,6 +162,9 @@ def answer(message, catalogues=(), generate=None):
     q = message.lower().strip()
     category_links = _links(*_CATEGORIES.items())
     from educational_guides import SUPPORT_EMAIL
+    if re.fullmatch(r'(?:hi|hello|hey|good (?:morning|afternoon|evening)|how (?:are you|r u|you doing|are you doing|is it going)|howdy|how’s it going)[\s!?.]*', q):
+        return ('Hello! I can help you check which Courses Checker category to use, explain the checking fee, '
+                'or look up a course or institution. What would you like to explore?\n' + category_links)
     if re.search(r'\b(scholarships?|student funding|helb|bursar(?:y|ies))\b', q):
         return ('Funding eligibility and deadlines depend on the provider. Read our funding guide and verify '
                 'the current application window with the funding provider. Courses Checker does not award funding. '
