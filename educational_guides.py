@@ -5,7 +5,7 @@ SUPPORT_EMAIL = 'info@studentsplacement.co.ke'
 GUIDES = {
     'kuccps_check': {
         'title': 'How to check KUCCPS courses using KCSE grades',
-        'summary': 'Compare your results with the published requirements for a programme before making a choice.',
+        'summary': 'Learn how to check KUCCPS courses using KCSE grades, compare programme requirements and prepare a shortlist before applying.',
         'route': 'guide_kuccps_check',
         'sections': [
             ('Start with your results', 'Have your KCSE mean grade and individual subject grades ready. For a degree assessment, use the weighted information requested by the checker. Keep your index number and email available if you decide to unlock results.'),
@@ -17,7 +17,7 @@ GUIDES = {
     },
     'cluster_points': {
         'title': 'KUCCPS cluster points and cut-off points explained',
-        'summary': 'Understand the difference between your weighted cluster points and a programme’s previous cut-off.',
+        'summary': 'Understand KUCCPS weighted cluster points, programme cut-offs and how to compare your score with a degree requirement.',
         'route': 'guide_cluster_points',
         'sections': [
             ('Weighted cluster points', 'KUCCPS describes weighted cluster points as performance in the four subjects required for a degree programme, relative to candidates in the examination year. Different programmes can use different subject combinations. Use the figures computed by KUCCPS for your own results.'),
@@ -29,7 +29,7 @@ GUIDES = {
     },
     'kcse_admission': {
         'title': 'KCSE grades and university admission requirements',
-        'summary': 'A mean grade is only one part of checking whether a programme matches your results.',
+        'summary': 'Compare KCSE mean grades and subject requirements for university, diploma and certificate programmes in Kenya.',
         'route': 'guide_kcse_admission',
         'sections': [
             ('Mean grade and subject grades', 'For direct KCSE entry to degree programmes, C+ is the usual minimum mean grade. Individual programmes may require particular subjects at higher grades. Other entry routes can have different requirements.'),
@@ -41,7 +41,7 @@ GUIDES = {
     },
     'diploma_courses': {
         'title': 'Diploma courses in Kenya',
-        'summary': 'Compare diploma programmes, subject requirements and institutions before choosing.',
+        'summary': 'Explore diploma courses in Kenya, compare KCSE subject requirements and check programme details before choosing an institution.',
         'route': 'guide_diploma_courses',
         'sections': [
             ('Check the programme', 'Diploma requirements vary by field and institution. Find the exact programme code and check its minimum mean grade and subject grades in the current listing. Do not assume all diplomas use the same requirements.'),
@@ -53,7 +53,7 @@ GUIDES = {
     },
     'certificate_courses': {
         'title': 'Certificate courses and entry requirements in Kenya',
-        'summary': 'Find out what to verify when comparing certificate programmes.',
+        'summary': 'Explore certificate courses in Kenya and learn how to check KCSE entry grades, subject requirements and awarding bodies.',
         'route': 'guide_certificate_courses',
         'sections': [
             ('Read the requirements', 'Check the minimum mean grade and any subject conditions for the exact certificate programme. Requirements and available courses can differ between institutions and intakes.'),
@@ -65,7 +65,7 @@ GUIDES = {
     },
     'artisan_courses': {
         'title': 'Artisan courses and vocational training in Kenya',
-        'summary': 'Compare practical training pathways and verify the award and entry conditions.',
+        'summary': 'Compare artisan courses and vocational training in Kenya, including entry conditions, practical assessment and progression.',
         'route': 'guide_artisan_courses',
         'sections': [
             ('Find the right training', 'Artisan programmes focus on practical skills. Check the exact trade, institution, campus and published entry requirements. Similar course names may lead to different qualifications.'),
@@ -77,7 +77,7 @@ GUIDES = {
     },
     'kmtc_courses': {
         'title': 'KMTC courses and admission requirements',
-        'summary': 'Check the exact health-training programme, campus and subject grades.',
+        'summary': 'Explore KMTC courses in Kenya and learn how to verify programme-specific entry grades, campuses and application instructions.',
         'route': 'guide_kmtc_courses',
         'sections': [
             ('Programme-specific requirements', 'KMTC offers programmes at different levels with different entry conditions. Read the current course advertisement for the required mean grade and relevant subjects. Do not transfer requirements from one health programme to another.'),
@@ -89,7 +89,7 @@ GUIDES = {
     },
     'ttc_courses': {
         'title': 'Teacher training college programmes in Kenya',
-        'summary': 'Compare teacher-education programmes and check the current entry conditions.',
+        'summary': 'Compare teacher training college programmes in Kenya and check KCSE subject grades, admission conditions and teaching pathways.',
         'route': 'guide_ttc_courses',
         'sections': [
             ('Identify the programme', 'Teacher-education pathways can prepare students for different teaching roles. Check the exact qualification, institution and subject requirements in the current programme listing.'),
@@ -101,7 +101,7 @@ GUIDES = {
     },
     'kuccps_application': {
         'title': 'Understanding the KUCCPS application process',
-        'summary': 'Prepare your choices and check the official instructions for the active placement cycle.',
+        'summary': 'Understand the KUCCPS application process, prepare course choices and check official instructions for the active placement cycle.',
         'route': 'guide_kuccps_application',
         'sections': [
             ('Check the active cycle', 'Read the current KUCCPS notice for eligible examination years, opening and closing dates, fees and instructions. These can change between cycles.'),
@@ -113,7 +113,7 @@ GUIDES = {
     },
     'scholarships': {
         'title': 'Scholarships and student funding in Kenya',
-        'summary': 'Learn how to verify funding opportunities, eligibility and application requirements.',
+        'summary': 'Learn how Kenyan students can verify scholarship and HELB loan opportunities, eligibility and current application instructions.',
         'route': 'guide_scholarships',
         'sections': [
             ('Scholarships and loans', 'A scholarship and a student loan are different forms of support. Funding depends on the provider’s conditions and assessment. Courses Checker does not award funding or guarantee a loan.'),

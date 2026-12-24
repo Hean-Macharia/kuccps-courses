@@ -27,3 +27,6 @@ instance/
 .env.development
 .env.test
 .env.production.env
+
+# Local user sessions must never be committed.
+flask_session/

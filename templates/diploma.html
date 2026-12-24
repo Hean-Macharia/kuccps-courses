@@ -780,6 +780,10 @@
     </form>
 </div>
 
+{% with search_topic='diploma' %}
+{% include 'components/pathway_search_help.html' %}
+{% endwith %}
+
 {% endblock %}
 
 {% block scripts %}

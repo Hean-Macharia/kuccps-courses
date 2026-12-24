@@ -24,8 +24,17 @@
       {% for heading, paragraph in guide.sections %}
       <section><h2>{{ heading }}</h2><p>{{ paragraph }}</p></section>
       {% endfor %}
+      {% for heading, paragraph in search_guide_sections.get(guide_key, []) %}
+      <section><h2>{{ heading }}</h2><p>{{ paragraph }}</p></section>
+      {% endfor %}
       <section class="education-sources"><h2>Sources and further reading</h2>
-        <ul>{% for label, href in guide.sources %}<li><a href="{{ href }}" rel="noopener noreferrer">{{ label }}</a></li>{% endfor %}</ul>
+        {% set primary_source = search_guide_sources.get(guide_key) %}
+        <ul>
+          {% if primary_source %}<li><a href="{{ primary_source[1] }}" rel="noopener noreferrer">{{ primary_source[0] }}</a></li>{% endif %}
+          {% for label, href in guide.sources %}
+          {% if not primary_source or href != primary_source[1] %}<li><a href="{{ href }}" rel="noopener noreferrer">{{ label }}</a></li>{% endif %}
+          {% endfor %}
+        </ul>
         <p>Check the current notice for your application cycle before making a decision.</p>
       </section>
     </article>

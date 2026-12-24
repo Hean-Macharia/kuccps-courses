@@ -10,7 +10,7 @@
   <meta name="description" content="{{ page_description|striptags|trim|e }}">
   {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification|e }}">{% endif %}
   {% if bing_site_verification %}<meta name="msvalidate.01" content="{{ bing_site_verification|e }}">{% endif %}
-  {% if request.endpoint in ['results', 'show_results', 'verified_dashboard', 'verified_results_dashboard', 'show_verified_level_results', 'view_basket', 'payment', 'payment_wait', 'enter_details', 'user_info', 'auth', 'payment_issue', 'offline'] or (request.endpoint and request.endpoint.startswith('admin')) %}
+  {% if not public_search_endpoint %}
   <meta name="robots" content="noindex, nofollow">
   {% else %}
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -19,13 +19,16 @@
   <meta property="og:title" content="{{ self.title()|striptags|trim|e }}">
   <meta property="og:description" content="{{ page_description|striptags|trim|e }}">
   <meta property="og:url" content="{{ page_canonical|e }}">
-  <meta property="og:type" content="website">
+  <meta property="og:type" content="{{ 'article' if request.endpoint == 'news_article' or (request.endpoint and request.endpoint.startswith('kuccps_guides.')) else 'website' }}">
   <meta property="og:site_name" content="Courses Checker">
   <meta property="og:image" content="{{ og_image_url|e }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.title()|striptags|trim|e }}">
   <meta name="twitter:description" content="{{ page_description|striptags|trim|e }}">
   <meta name="twitter:image" content="{{ twitter_image_url|e }}">
+  {% if request.endpoint in ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/search-guidance.css', v='20261224-1') }}">
+  {% endif %}
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -33,8 +36,12 @@
   <link rel="apple-touch-icon" href="/static/icons/icon-152x152.png">
   <link rel="icon" href="/static/icons/icon-192x192.png" type="image/png">
   <title>{% block title %}{{ title|default('KCSE Course Eligibility Checker | Courses Checker', true)|striptags|trim|e }}{% endblock %}</title>
+  {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat'] %}
+    {% set schema_page_title = self.title()|striptags|trim %}
+    {% include 'components/public_page_schema.html' %}
+  {% endif %}
 
-  {% if google_analytics_id and request.endpoint not in ['results', 'show_results', 'verified_dashboard', 'verified_results_dashboard', 'show_verified_level_results', 'view_basket', 'payment', 'payment_wait', 'enter_details', 'user_info', 'auth', 'payment_issue', 'offline'] and not (request.endpoint and request.endpoint.startswith('admin')) %}
+  {% if google_analytics_id and public_search_endpoint %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ google_analytics_id|e }}"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}

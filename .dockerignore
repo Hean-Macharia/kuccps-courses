@@ -27,3 +27,6 @@ __pycache__/
 # Ignore test files
 tests/
 *.coverage
+
+# Never include local user sessions in the image.
+flask_session/
