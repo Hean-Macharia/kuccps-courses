@@ -6651,6 +6651,8 @@ def chat_api():
     """API endpoint for chatbot interactions"""
     try:
         data = request.get_json(silent=True) or {}
+        if not isinstance(data, dict):
+            return jsonify({'success': False, 'error': 'Invalid request'}), 400
         user_message = data.get('message', '')
         if not isinstance(user_message, str):
             return jsonify({'success': False, 'error': 'Message must be text'}), 400
@@ -6679,7 +6681,8 @@ def chat_api():
             return (get_openrouter_fallback(message, reference) or
                     get_gemini_response(message, reference))
 
-        response = sanitize_chat_response(answer_courses_chat(user_message, catalogues, generate_guidance))
+        # The chat renderer escapes text and only turns allowed URLs into links.
+        response = answer_courses_chat(user_message, catalogues, generate_guidance)
 
         return jsonify({
             'success': True,
@@ -6688,7 +6691,8 @@ def chat_api():
         })
 
     except Exception as e:
-        print(f"❌ Error in chat API: {str(e)}")
+        # Avoid logging student messages or returning provider/database details.
+        app.logger.error('Chat request failed (%s)', type(e).__name__)
         return jsonify({
             'success': False,
             'error': 'Internal server error',

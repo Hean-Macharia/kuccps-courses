@@ -23,6 +23,11 @@ class CatalogueChatTests(unittest.TestCase):
         self.assertIn('KSh 100', chat.answer('What is the price for another category?'))
         self.assertIn('/ttc', chat.answer('Which course categories are available?'))
 
+    def test_greetings_are_handled_without_catalogue_or_provider(self):
+        for question in ('Hello', 'How are you?', 'How you doing', 'Good morning!'):
+            with self.subTest(question=question):
+                self.assertIn('Hello!', chat.answer(question))
+
     def test_cluster_does_not_explain_calculation(self):
         answer = chat.answer('How do I calculate cluster points?')
         self.assertIn('/degree', answer)
