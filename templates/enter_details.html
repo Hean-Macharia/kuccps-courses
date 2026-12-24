@@ -5,17 +5,18 @@
 
 
 <div class="container mt-5">
-    <h2>Enter Your Email and KCSE Index Number</h2>
+    <h1 class="h2">Your assessment details</h1>
+    <p class="text-muted mb-4">Use an email address you can access and the KCSE index number for these grades.</p>
     <form action="{{ url_for('enter_details', flow=flow) }}" method="post">
         <div class="mb-3">
             <label for="email" class="form-label">Email address</label>
-            <input type="email" class="form-control" id="email" name="email" required>
+            <input type="email" class="form-control" id="email" name="email" autocomplete="email" required>
         </div>
         <div class="mb-3">
             <label for="index_number" class="form-label">KCSE Index Number (e.g. 12345678901/2024)</label>
             <input type="text" class="form-control" id="index_number" name="index_number" pattern="\d{11}/\d{4}"
-                required>
-            <div class="form-text">Format: 11 digits, slash, 4 digits (e.g., 12345678901/2024)</div>
+                inputmode="numeric" autocomplete="off" aria-describedby="index_number_help" required>
+            <div class="form-text" id="index_number_help">Enter 11 digits, a slash, and your 4-digit KCSE year.</div>
         </div>
         <button type="submit" class="btn btn-primary">Continue to Payment</button>
     </form>

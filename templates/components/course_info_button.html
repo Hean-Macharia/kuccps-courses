@@ -1,0 +1,7 @@
+{% set info = course_info_data(course, flow|default('')) %}
+{% if info.name %}
+<button type="button" class="course-info-trigger" data-course-info-token="{{ course_info_token(info) }}"
+        data-course-info="{{ info|tojson|forceescape }}" aria-haspopup="dialog">
+  <i class="fas fa-circle-info" aria-hidden="true"></i> Course information
+</button>
+{% endif %}

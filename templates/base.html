@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   {% set canonical_endpoint = request.endpoint|default('index', true) %}
-  {% set page_canonical = get_canonical_url(canonical_endpoint, **(request.view_args or {})) %}
+  {% set page_canonical = canonical_override|default(get_canonical_url(canonical_endpoint, **(request.view_args or {})), true) %}
   {% set page_description = meta_description|default(site_description, true) %}
   <meta name="description" content="{{ page_description|striptags|trim|e }}">
   {% if google_site_verification %}<meta name="google-site-verification" content="{{ google_site_verification|e }}">{% endif %}
@@ -133,13 +133,17 @@ button,a,input,select,textarea{touch-action:manipulation}
   {% block extra_styles %}{% endblock %}
   <link rel="preload" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127" as="style" onload="this.onload=null;this.rel='stylesheet'">
   <noscript><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></noscript>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/student-experience.css', v='20261128-1') }}">
+  {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/course-information.css', v='1') }}">
+  {% endif %}
 
 
 
 
 </head>
 
-<body>
+<body data-page="{{ request.endpoint|default('', true)|e }}" data-flow="{{ (request.view_args or {}).get('flow', '')|e }}">
 <!-- Page Load Curtain -->
   <div class="page-curtain" id="pageCurtain">
     <div class="curtain-logo"><i class="fas fa-graduation-cap"></i></div>
@@ -285,7 +289,7 @@ button,a,input,select,textarea{touch-action:manipulation}
             <p class="footer-tagline">Find programmes that match your KCSE results.</p>
             <div class="footer-socials">
               <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" class="social-btn" rel="noopener noreferrer" aria-label="WhatsApp Group"><i class="fab fa-whatsapp"></i></a>
-              <a href="mailto:kuccpsconsultant@gmail.com" class="social-btn" aria-label="Email us"><i class="fas fa-envelope"></i></a>
+              <a href="mailto:{{ support_email }}" class="social-btn" aria-label="Email Courses Checker support"><i class="fas fa-envelope"></i></a>
             </div>
           </div>
           <div class="footer-links-grid">
@@ -323,7 +327,7 @@ button,a,input,select,textarea{touch-action:manipulation}
           <p>Eligibility guidance only. Course Checker is independent and does not guarantee KUCCPS placement or admission.</p>
         </div>
         <div class="footer-bottom">
-          <p class="footer-copy">&copy; 2026 Courses Checker</p>
+          <p class="footer-copy">&copy; {{ current_year }} Courses Checker · <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
         </div>
       </div>
     </footer>
@@ -409,8 +413,8 @@ button,a,input,select,textarea{touch-action:manipulation}
             <a href="tel:+254750732841" class="btn-ghost" style="width:100%;justify-content:center;padding:12px;">
               <i class="fas fa-phone" aria-hidden="true"></i> Call: 0791 196 121
             </a>
-            <a href="mailto:kuccpscourses@gmail.com" class="btn-ghost" style="width:100%;justify-content:center;padding:12px;">
-              <i class="fas fa-envelope" aria-hidden="true"></i> kuccpscourses@gmail.com
+            <a href="mailto:{{ support_email }}" class="btn-ghost" style="width:100%;justify-content:center;padding:12px;">
+              <i class="fas fa-envelope" aria-hidden="true"></i> {{ support_email }}
             </a>
           </div>
           <p style="text-align:center;font-size:0.75rem;color:var(--text-3);margin-top:18px;"><i class="fas fa-clock me-1" aria-hidden="true"></i>24/7 Online Support Available</p>
@@ -677,5 +681,9 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/base-ui.min.js?v=emerald-all-20261127"></script>
 
   {% block scripts %}{% endblock %}
+  <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261128-1') }}"></script>
+  {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
+  <script defer src="{{ url_for('static', filename='js/course-information.js', v='2') }}"></script>
+  {% endif %}
 </body>
 </html>

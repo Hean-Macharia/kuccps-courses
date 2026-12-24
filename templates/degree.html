@@ -855,7 +855,7 @@
         });
     });
     
-    // Function to save form data to localStorage (for recovery on page refresh)
+    // Save the grade draft in the current browser tab for recovery.
     function saveFormData() {
         const form = document.getElementById('degreeForm');
         if (form) {
@@ -864,13 +864,13 @@
             formData.forEach((value, key) => {
                 data[key] = value;
             });
-            localStorage.setItem('degreeFormData', JSON.stringify(data));
+            window.ccAssessmentDrafts.set('degreeFormData', JSON.stringify(data));
         }
     }
     
-    // Function to restore form data from localStorage
+    // Restore the grade draft for the current browser tab.
     function restoreFormData() {
-        const savedData = localStorage.getItem('degreeFormData');
+            const savedData = window.ccAssessmentDrafts.get('degreeFormData');
         if (savedData) {
             const data = JSON.parse(savedData);
             for (const [key, value] of Object.entries(data)) {
@@ -879,8 +879,6 @@
                     element.value = value;
                 }
             }
-            // Clear saved data after restore
-            localStorage.removeItem('degreeFormData');
         }
     }
     

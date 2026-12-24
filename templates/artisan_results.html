@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% set course_information_enabled = true %}
 
 {% block title %}Artisan Qualification Results{% endblock %}
 
@@ -77,6 +78,7 @@
                             <span class="badge bg-warning text-dark small">Artisan</span>
                         </div>
                     </div>
+                    <div class="course-info-legacy-action">{% include 'components/course_info_button.html' %}</div>
                     <div class="card-body">
                         <p class="card-text mb-2">
                             <strong>Institution:</strong> {{ course.institution_name or 'Technical Training Institute'

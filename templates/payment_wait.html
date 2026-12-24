@@ -458,9 +458,23 @@
         }
         .progress-fill { transition: none; }
     }
+
+    /* Match the rest of Courses Checker while preserving the polling UI. */
+    body { background: #fff; color: #071B2F; }
+    .card { border: 1px solid #E2E8F0; box-shadow: 0 12px 36px rgba(7,27,47,.08); }
+    .card::before { background: #137E4E; }
+    .spinner { border-top-color: #137E4E; }
+    .processing-icon { background: #137E4E; box-shadow: 0 8px 28px rgba(19,126,78,.2); }
+    .progress-fill, .progress-fill.processing-fill { background: #137E4E; }
+    .step.active .step-dot, .step.processing .step-dot, .pulse-dot, .pulse-dot.orange { background: #137E4E; }
+    .step.active .step-label, .step.processing .step-label, .details div span:last-child { color: #137E4E; }
+    .btn:not(.secondary) { background: #137E4E; border-color: #137E4E; }
+    .btn:not(.secondary):hover, .btn:not(.secondary):focus-visible { background: #0F6A42; border-color: #0F6A42; }
+    .btn.secondary { color: #137E4E; border-color: #137E4E; }
+    .btn.secondary:hover, .btn.secondary:focus-visible { background: #EEF9F3; }
 </style>
 <link rel="stylesheet" href="/static/css/tokens.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/critical.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></head>
-<body>
+<body data-page="payment_wait">
 
 <div class="card" id="mainCard">
 
@@ -490,7 +504,7 @@
     <p class="subtitle" id="subtitle">Please keep this page open — do not go back or refresh.</p>
 
     <!-- Status -->
-    <div id="statusMessage">
+    <div id="statusMessage" role="status" aria-live="polite">
         <span class="pulse-dot" id="pulseDot"></span>
         <span id="statusText">Checking M-Pesa confirmation…</span>
     </div>
@@ -650,7 +664,7 @@
         mainTitle.textContent = 'Still Waiting…';
         subtitle.textContent = 'This is taking longer than usual.';
         setStatus('We have not received confirmation yet.');
-        hintText.innerHTML = 'If you completed the M-Pesa prompt, click <strong>"Check Again"</strong>. If you did not receive a prompt, try <strong>"Try Payment Again"</strong>.';
+        hintText.innerHTML = 'If you completed the M-Pesa prompt, select <strong>Check Again</strong> before starting another payment. Try payment again only if you have not been charged.';
         actionButtons.classList.remove('hidden');
     }
 
@@ -798,5 +812,6 @@
 })();
 </script>
 
+<p style="text-align:center;margin:16px;color:#475569">Courses Checker support: <a href="mailto:info@studentsplacement.co.ke">info@studentsplacement.co.ke</a></p>
 </body>
 </html>
