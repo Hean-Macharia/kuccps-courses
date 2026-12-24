@@ -4178,7 +4178,8 @@ def inject_global_vars():
         'og_image_url': f"{base_url}{url_for('static', filename='images/og-image.jpg')}",
         'twitter_image_url': f"{base_url}{url_for('static', filename='images/twitter-card.jpg')}",
         'get_canonical_url': get_canonical_url,
-        'google_site_verification': os.getenv('GOOGLE_SITE_VERIFICATION', '').strip()
+        'google_site_verification': os.getenv('GOOGLE_SITE_VERIFICATION', '').strip(),
+        'bing_site_verification': os.getenv('BING_SITE_VERIFICATION', '').strip()
     }
 @app.context_processor
 def inject_flash_visibility():
