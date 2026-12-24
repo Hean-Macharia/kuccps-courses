@@ -2,6 +2,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import unittest
 from html.parser import HTMLParser
 from unittest.mock import patch
@@ -80,6 +81,16 @@ class SearchDiscoveryTests(unittest.TestCase):
                 self.assertEqual(page.headings, 1)
                 self.assertTrue(page.schemas)
                 self.assertFalse(any('noindex' in r for r in page.robots))
+
+    def test_pathway_heading_and_description_markup(self):
+        for path in ('degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'):
+            with self.subTest(path=path):
+                html = self.get('/' + path).get_data(as_text=True)
+                self.assertRegex(html, r'(?is)<h1\b[^>]*>(?:(?!</?h[1-6]\b).)*</h1\s*>')
+                page = PageSignals()
+                page.feed(html)
+                self.assertEqual(len(page.descriptions), 1)
+                self.assertTrue(80 <= len(page.descriptions[0]) <= 160)
 
     def test_guidance_covers_every_pathway_and_guide(self):
         self.assertEqual(set(PATHWAY_HELP), {'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'})
