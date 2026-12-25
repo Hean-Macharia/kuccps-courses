@@ -334,6 +334,12 @@
     closeSidebar();
     loadChats();
     checkStatus();
+    const starterQuestion = new URLSearchParams(window.location.search).get('ask');
+    if (starterQuestion && input()) {
+      input().value = starterQuestion.slice(0, 2000);
+      autoResize(input());
+      input().focus({preventScroll: true});
+    }
     document.querySelectorAll('.chat-suggestion').forEach((button) => button.addEventListener('click', () => askQuestion(button.dataset.question || button.textContent)));
     byId('chatHistory')?.addEventListener('click', (event) => {
       const remove = event.target.closest('[data-delete-chat]');
