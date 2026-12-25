@@ -5685,7 +5685,7 @@ def degree():
     unique_content = get_unique_content_for_flow('degree')
     return render_template('degree.html',
                          title='KUCCPS Degree Courses | University Programs in Kenya',
-                         meta_description='Find KUCCPS university degree programs in Kenya. Match your KCSE grades and cluster points with bachelor degree courses in engineering, medicine, business, education, and more.',
+                         meta_description='Check Kenyan university degree options using your KCSE grades and cluster points. Compare published entry requirements with Courses Checker.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5696,7 +5696,7 @@ def diploma():
     unique_content = get_unique_content_for_flow('diploma')
     return render_template('diploma.html',
                          title='KUCCPS Diploma Courses | Technical Programs in Kenya',
-                         meta_description='Find KUCCPS diploma courses and technical programs in Kenya. Match your KCSE grades with 2-year diploma programs in engineering, business, IT, hospitality, and more.',
+                         meta_description='Explore diploma courses in Kenya and compare your KCSE mean and subject grades with published programme entry requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5707,7 +5707,7 @@ def kmtc():
     unique_content = get_unique_content_for_flow('kmtc')
     return render_template('kmtc.html',
                          title='KMTC Courses | Kenya Medical Training College Programs',
-                         meta_description='Browse KMTC medical courses and healthcare training programs available through KUCCPS. Find nursing, clinical medicine, lab technology programs matching your KCSE grades.',
+                         meta_description='Explore KMTC health training courses and compare your KCSE grades with published programme entry requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5718,7 +5718,7 @@ def certificate():
     unique_content = get_unique_content_for_flow('certificate')
     return render_template('certificate.html',
                          title='KUCCPS Certificate Courses | Vocational Programs in Kenya',
-                         meta_description='Find KUCCPS certificate courses and vocational programs in Kenya. Match your KCSE grades with 1-2 year certificate programs in business, IT, hospitality, beauty, and skilled trades.',
+                         meta_description='Check certificate course options in Kenya using your KCSE grades and compare the published subject requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 @app.route('/artisan')
@@ -5728,7 +5728,7 @@ def artisan():
     unique_content = get_unique_content_for_flow('artisan')
     return render_template('artisan.html',
                          title='KUCCPS Artisan Courses | Skills Training in Kenya',
-                         meta_description='Find KUCCPS artisan courses and vocational skills training programs in Kenya. Match your KCSE grades with practical trade programs in plumbing, electrical, carpentry, and more.',
+                         meta_description='Explore artisan courses in Kenya and check how your KCSE grades compare with practical trade programme requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 @app.route('/results')
@@ -5823,7 +5823,7 @@ def ttc():
     unique_content = get_unique_content_for_flow('ttc')
     return render_template('ttc.html',
                          title='TTC Courses | Teacher Training Colleges in Kenya',
-                         meta_description='Find KUCCPS teacher training college (TTC) programs in Kenya. Match your KCSE grades with 2-year education diploma programs for primary, secondary, and technical teacher training.',
+                         meta_description='Explore teacher training college courses in Kenya and compare your KCSE grades with published entry requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -10065,6 +10065,20 @@ def _public_news_article(row):
     }
 
 
+def news_search_description(article):
+    """Produce a plain-text search summary for published news."""
+    from markupsafe import Markup
+    def plain(value):
+        return ' '.join(str(Markup(str(value or '')).striptags()).split())
+    summary = plain(article.get('excerpt'))
+    if len(summary) < 80:
+        title = plain(article.get('title')) or 'student course guidance'
+        summary = f'Read the Courses Checker update on {title}. Find related KCSE course guidance and student resources.'
+    if len(summary) > 160:
+        summary = summary[:157].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
+    return summary
+
+
 @app.route('/news/<article_id>')
 def news_article(article_id):
     if not ObjectId.is_valid(article_id):
@@ -10079,7 +10093,7 @@ def news_article(article_id):
         abort(404)
     article = _public_news_article(row)
     return render_template('news_article.html', article=article, title=article['title'] + ' | Courses Checker',
-                           meta_description=article['excerpt'][:160] or 'Courses Checker student news and updates.',
+                           meta_description=news_search_description(article),
                            canonical_url=get_canonical_url('news_article', article_id=article_id))
 from flask import request, make_response
 import gzip
