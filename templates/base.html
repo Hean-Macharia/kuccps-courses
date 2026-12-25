@@ -153,7 +153,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   <noscript><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></noscript>
   <link rel="stylesheet" href="{{ url_for('static', filename='css/student-experience.css', v='20261128-1') }}">
   {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
-  <link rel="stylesheet" href="{{ url_for('static', filename='css/course-information.css', v='1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/course-information.css', v='20261225-2') }}">
   {% endif %}
 
 
@@ -701,7 +701,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   {% block scripts %}{% endblock %}
   <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>
   {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
-  <script defer src="{{ url_for('static', filename='js/course-information.js', v='2') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/course-information.js', v='20261225-2') }}"></script>
   {% endif %}
 </body>
 </html>
