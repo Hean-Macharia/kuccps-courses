@@ -228,7 +228,7 @@ def _fetch_school_location(name):
         return None
 
 
-def answer(message, catalogues=(), generate=None, history=()):
+def answer(message, catalogues=(), generate=None, history=(), explain=None):
     """Answer product questions and present catalogue facts without model inference.
 
     generate is an optional existing provider for general, non-catalogue guidance.
@@ -326,8 +326,11 @@ def answer(message, catalogues=(), generate=None, history=()):
         return ('Choose a category, enter your KCSE grades and follow the steps shown to unlock your results. '
                 'Courses Checker provides eligibility guidance.\n' + category_links)
 
+    from openai_guidance import overview_topic
+    topic = overview_topic(message)
     school_query = bool(re.search(r'\b(university|universities|colleges?|institutes?|institutions?|schools?|campus|located|location)\b', q))
     course_query = bool(re.search(r'\b(courses?|programmes?|programs?|bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects|study|studying|medicine|law|engineering|nursing|geoscience|architecture|pharmacy|accounting|computing)\b', q))
+    course_query = course_query or bool(topic)
     asking_for_providers = bool(re.search(r'\b(?:which|what)\s+(?:schools|universities|colleges|institutions)\b|\b(?:schools|universities|colleges)\s+(?:offer|offering|teach|that)\b', q))
     scoped = re.search(r'\b(?:at|by|from)\s+(.+)$', message, re.I) if school_query else None
     scoped_school = _institution_name(scoped.group(1)) if scoped else None
@@ -350,6 +353,12 @@ def answer(message, catalogues=(), generate=None, history=()):
             matches = [(cat, row) for cat, row in matches
                        if institution and _institution_matches(row.get('institution_name'), institution)]
         if not matches:
+            if topic and explain and not school_query:
+                overview = explain(topic)
+                if overview:
+                    return ('General overview of ' + topic + ':\n' + overview +
+                            '\nI could not verify current programme availability or entry requirements '
+                            'from the Courses Checker catalogue. Use the category checker for eligibility.\n' + category_links)
             if school_focus and institution and not complete:
                 public_location = _public_school_location(institution)
                 if public_location:
@@ -410,6 +419,18 @@ def answer(message, catalogues=(), generate=None, history=()):
         heading = 'Courses Checker catalogue matches:'
         if not complete:
             heading += '\nThe lookup was partial.'
+        if topic and explain and not school_query:
+            overview = explain(topic)
+            if overview:
+                heading = 'General overview of ' + topic + ':\n' + overview + '\n\n' + heading
+        elif explain and not school_query and lines:
+            # Ground the explanation in a title returned by the actual catalogue.
+            # The model receives only this public title, never the student's message.
+            overview_title = _scalar(matches[0][1].get('programme_name') or matches[0][1].get('course_name'))
+            overview = explain(overview_title, public_title=True) if overview_title else None
+            if overview:
+                heading = ('General course overview for ' + overview_title + ':\n' + overview +
+                           '\nThis is a general description, not an entry requirement.\n\n' + heading)
         return heading + '\n' + '\n'.join(lines) + '\nCheck your grades on the relevant category page.\n' + _links(*[(k, _CATEGORIES[k] + ' checker') for k in dict.fromkeys(cat for cat, _ in matches[:4])])
 
     if re.search(r'\b(how|start|use|check|assess|eligibility|results|help)\b', q) and (course_query or 'checker' in q or 'results' in q or 'eligibility' in q):

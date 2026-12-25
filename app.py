@@ -6714,7 +6714,9 @@ def chat_api():
         if not isinstance(history, list):
             history = []
         history = [item[:500] for item in history[-3:] if isinstance(item, str)]
-        response = answer_courses_chat(user_message, catalogues, generate_guidance, history=history)
+        from openai_guidance import course_overview
+        response = answer_courses_chat(user_message, catalogues, generate_guidance,
+                                       history=history, explain=course_overview)
 
         return jsonify({
             'success': True,
