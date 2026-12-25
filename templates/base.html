@@ -699,7 +699,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/base-ui.min.js?v=emerald-all-20261127"></script>
 
   {% block scripts %}{% endblock %}
-  <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261128-1') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>
   {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
   <script defer src="{{ url_for('static', filename='js/course-information.js', v='2') }}"></script>
   {% endif %}
