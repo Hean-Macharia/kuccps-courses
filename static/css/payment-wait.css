@@ -1,0 +1,181 @@
+/* Responsive payment confirmation screen. Payment state and polling remain in the template. */
+body[data-page="payment_wait"] {
+  display: grid;
+  min-width: 320px;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right))
+    max(24px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  background: #f7faf8;
+  color: #071b2f;
+  font-family: Manrope, "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body[data-page="payment_wait"] #mainCard {
+  width: min(100%, 620px);
+  max-width: 620px;
+  padding: clamp(24px, 4vw, 42px);
+  border: 1px solid #dce9e1;
+  border-radius: clamp(20px, 3vw, 28px);
+  background: #fff;
+  box-shadow: 0 18px 56px rgba(7, 27, 47, .09);
+  overflow: visible;
+}
+
+body[data-page="payment_wait"] #mainCard::before {
+  height: 5px;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #137e4e, #39a574);
+}
+
+body[data-page="payment_wait"] .steps { margin: 0 0 clamp(22px, 4vw, 32px); }
+body[data-page="payment_wait"] .steps::before { background: #e5eee8; }
+body[data-page="payment_wait"] .step-dot { background: #e7f2eb; color: #475569; }
+body[data-page="payment_wait"] .step-label { color: #526274; font-size: .68rem; }
+body[data-page="payment_wait"] .step.active .step-dot,
+body[data-page="payment_wait"] .step.processing .step-dot { background: #137e4e; }
+body[data-page="payment_wait"] .step.done .step-dot { background: #137e4e; }
+
+body[data-page="payment_wait"] .icon-wrap { margin-bottom: 16px; }
+body[data-page="payment_wait"] .spinner { border-color: #e5eee8; border-top-color: #137e4e; }
+body[data-page="payment_wait"] .spinner.success,
+body[data-page="payment_wait"] .processing-icon { background: #137e4e; }
+body[data-page="payment_wait"] #mainTitle {
+  margin: 0 auto 8px;
+  color: #071b2f;
+  font-size: clamp(1.4rem, 3.4vw, 1.8rem);
+  line-height: 1.25;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+body[data-page="payment_wait"] .subtitle,
+body[data-page="payment_wait"] .hint { color: #526274; }
+body[data-page="payment_wait"] .subtitle { margin: 0 auto 20px; font-size: .95rem; }
+body[data-page="payment_wait"] #statusMessage {
+  min-height: 44px;
+  margin-bottom: 18px;
+  color: #25364a;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+body[data-page="payment_wait"] .pulse-dot,
+body[data-page="payment_wait"] .pulse-dot.orange { background: #137e4e; }
+
+body[data-page="payment_wait"] .details {
+  margin-bottom: 18px;
+  padding: 8px 16px;
+  border: 1px solid #e1ebe5;
+  border-radius: 16px;
+  background: #f8fbf9;
+  color: #071b2f;
+  font-size: .9rem;
+}
+body[data-page="payment_wait"] .details div {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  align-items: start;
+  gap: 12px;
+  padding: 11px 0;
+  border-bottom: 1px solid #e5eee8;
+}
+body[data-page="payment_wait"] .details div:last-child { border-bottom: 0; }
+body[data-page="payment_wait"] .details span:first-child { color: #526274; }
+body[data-page="payment_wait"] .details span:last-child {
+  min-width: 0;
+  color: #0f6a42;
+  text-align: right;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+body[data-page="payment_wait"] .details span:last-child[style*="monospace"] {
+  color: #0f6a42 !important;
+}
+
+body[data-page="payment_wait"] .progress-bar { height: 8px; background: #e7efe9; }
+body[data-page="payment_wait"] .progress-fill,
+body[data-page="payment_wait"] .progress-fill.processing-fill { background: #137e4e; }
+body[data-page="payment_wait"] .course-counter { color: #0f6a42; line-height: 1.45; }
+body[data-page="payment_wait"] .hint {
+  margin: 0;
+  font-size: .86rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+body[data-page="payment_wait"] .hint strong { color: #263b31; }
+
+body[data-page="payment_wait"] #actionButtons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 18px;
+}
+body[data-page="payment_wait"] #actionButtons.hidden { display: none !important; }
+body[data-page="payment_wait"] .btn {
+  min-height: 48px;
+  justify-content: center;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid #137e4e;
+  border-radius: 999px;
+  background: #137e4e;
+  box-shadow: 0 5px 14px rgba(19, 126, 78, .15);
+  font: inherit;
+  font-size: .9rem;
+}
+body[data-page="payment_wait"] .btn.secondary {
+  margin: 0;
+  color: #0f6a42;
+  background: #fff;
+  box-shadow: none;
+}
+body[data-page="payment_wait"] .btn:hover { background: #0f6a42; }
+body[data-page="payment_wait"] .btn.secondary:hover { color: #0f6a42; background: #eef9f3; }
+body[data-page="payment_wait"] :is(a.btn, button.btn):focus-visible {
+  outline: 3px solid #137e4e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  body[data-page="payment_wait"] {
+    display: block;
+    padding: max(14px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+      max(14px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+  }
+  body[data-page="payment_wait"] #mainCard {
+    width: 100%;
+    margin: 0 auto;
+    padding: 22px clamp(16px, 5vw, 24px) 24px;
+    border-radius: 20px;
+  }
+  body[data-page="payment_wait"] .steps { padding-inline: 0; }
+  body[data-page="payment_wait"] .steps::before { left: 12%; right: 12%; }
+  body[data-page="payment_wait"] .step-label { font-size: .62rem; letter-spacing: .02em; }
+  body[data-page="payment_wait"] .details { padding-inline: 13px; }
+  body[data-page="payment_wait"] .details div { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 8px; }
+  body[data-page="payment_wait"] .details div > span { font-size: .82rem !important; }
+  body[data-page="payment_wait"] #actionButtons { display: grid; grid-template-columns: 1fr; }
+  body[data-page="payment_wait"] .btn { width: 100%; }
+}
+
+@media (max-width: 360px) {
+  body[data-page="payment_wait"] #mainCard { padding-inline: 14px; }
+  body[data-page="payment_wait"] .details div { grid-template-columns: 1fr; gap: 3px; }
+  body[data-page="payment_wait"] .details span:last-child { text-align: left; }
+  body[data-page="payment_wait"] .step-label { font-size: .56rem; }
+}
+
+@media (max-height: 720px) and (min-width: 601px) {
+  body[data-page="payment_wait"] { place-items: start center; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body[data-page="payment_wait"] *,
+  body[data-page="payment_wait"] *::before,
+  body[data-page="payment_wait"] *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
