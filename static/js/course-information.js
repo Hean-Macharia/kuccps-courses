@@ -100,7 +100,7 @@
     section.replaceChildren(element('p', 'course-info-loading', 'Preparing a course overview…'));
     const controller = new AbortController();
     activeRequest = controller;
-    const timer = window.setTimeout(() => controller.abort(), 20000);
+    const timer = window.setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch('/api/course-information', {
         method: 'POST', headers: {'Content-Type': 'application/json'},

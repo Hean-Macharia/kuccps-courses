@@ -6701,15 +6701,23 @@ def chat_api():
         catalogues = [(category, database, names) for category, database, names in catalogues
                       if database is not None]
 
+        # Keep a short role-aware transcript so follow-up questions retain context.
+        raw_history = data.get('history', [])
+        history = []
+        if isinstance(raw_history, list):
+            for item in raw_history[-8:]:
+                if isinstance(item, str) and item.strip():
+                    history.append({'role': 'user', 'content': item.strip()[:600]})
+                elif isinstance(item, dict) and item.get('role') in ('user', 'assistant'):
+                    content = item.get('content', item.get('text'))
+                    if isinstance(content, str) and content.strip():
+                        history.append({'role': item['role'], 'content': content.strip()[:600]})
+
         def generate_guidance(message, reference):
-            return (get_openrouter_fallback(message, reference) or
-                    get_gemini_response(message, reference))
+            from course_ai import answer_chat
+            return answer_chat(message, history=history, reference_context=reference)
 
         # The chat renderer escapes text and only turns allowed URLs into links.
-        history = data.get('history', [])
-        if not isinstance(history, list):
-            history = []
-        history = [item[:500] for item in history[-3:] if isinstance(item, str)]
         from openai_guidance import course_overview
         response = answer_courses_chat(user_message, catalogues, generate_guidance,
                                        history=history, explain=course_overview)
