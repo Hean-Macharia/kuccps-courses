@@ -6699,7 +6699,11 @@ def chat_api():
             ('certificate', db_certificate, CERTIFICATE_COLLECTIONS),
             ('artisan', db_artisan, ARTISAN_COLLECTIONS),
             ('ttc', db_Teachers, TTC_COLLECTIONS),
-        ] if database_connected else []
+        ]
+        # Catalogue reads can still work when an unrelated payment/support
+        # collection failed during application initialization.
+        catalogues = [(category, database, names) for category, database, names in catalogues
+                      if database is not None]
 
         def generate_guidance(message, reference):
             return (get_openrouter_fallback(message, reference) or
