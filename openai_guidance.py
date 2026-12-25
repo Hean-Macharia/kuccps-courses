@@ -72,8 +72,18 @@ def configured():
 def overview_topic(question):
     """Recognize only direct requests for a general overview."""
     q = question.lower().strip().rstrip('?.!').strip()
-    match = re.fullmatch(r'(?:please )?(?:tell me about|what is|what are|explain|describe) '
-                         r'(?:the )?(?:bachelor(?: of| in)? )?([a-z ]+)', q)
+    followup = bool(re.match(r'^(?:and|also|what about|how about)\s+', q))
+    if followup:
+        q = re.sub(r'^(?:and|also|what about|how about)\s+', '', q)
+        pattern = (r'(?:the\s+)?(?:(?:bachelor(?: of| in)?|degree(?: in| of)?|diploma(?: in| of)?|'
+                   r'certificate(?: in| of)?|artisan(?: in| of)?|kmtc(?: in| of)?|ttc(?: in| of)?)\s+)?'
+                   r'([a-z][a-z ]+)')
+    else:
+        pattern = (r'(?:please\s+)?(?:tell me about|what is|what are|explain|describe)\s+'
+                   r'(?:the\s+)?(?:(?:bachelor(?: of| in)?|degree(?: in| of)?|diploma(?: in| of)?|'
+                   r'certificate(?: in| of)?|artisan(?: in| of)?|kmtc(?: in| of)?|ttc(?: in| of)?)\s+)?'
+                   r'([a-z][a-z ]+)')
+    match = re.fullmatch(pattern, q)
     if not match:
         return None
     topic = ' '.join(match.group(1).split())

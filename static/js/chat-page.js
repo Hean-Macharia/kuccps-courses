@@ -210,7 +210,7 @@
     showTypingIndicator();
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 18000);
+    const timeout = setTimeout(() => controller.abort(), 30000);
     try {
       const response = await fetch('/api/chat', {
         method: 'POST',
@@ -218,8 +218,10 @@
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify({
           message,
-          history: chatMessages.filter((item) => item.sender === 'user').slice(0, -1)
-            .slice(-3).map((item) => item.text.slice(0, 500))
+          history: chatMessages.slice(0, -1).slice(-8).map((item) => ({
+            role: item.sender === 'bot' ? 'assistant' : 'user',
+            content: String(item.text || '').slice(0, 600)
+          }))
         })
       });
       const data = await response.json();

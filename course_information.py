@@ -133,13 +133,10 @@ def register_course_information(app, cache):
                 overview = explain_course(info['name'], info_for_ai)
                 cache.set(ai_key, {'overview': overview}, timeout=7 * 86400 if overview else 3600)
             reference = reference_cached.get('reference') if reference_cached else None
-            # The model overview usually answers this directly. Use Wikipedia only
-            # as a separately labelled fallback when no model can respond.
-            if overview is None and reference_cached is None:
+            # Keep a separately labelled exact-match reference when one exists.
+            if reference_cached is None:
                 reference = wikipedia_reference(info['name'])
                 cache.set(key, {'reference': reference}, timeout=30 * 86400 if reference else 3600)
-            elif reference_cached is None:
-                cache.set(key, {'reference': None}, timeout=3600)
             return jsonify(reference=reference, overview=overview, cached=False)
         except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
             logging.warning('Course reference unavailable (%s)', type(exc).__name__)

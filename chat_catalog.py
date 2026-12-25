@@ -242,6 +242,10 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
                     r'what (?:are|is) (?:its|the) (?:location|requirements|entry requirements))[\s?.!]*', q):
         recent = history[-3:] if isinstance(history, (list, tuple)) else ()
         for previous in reversed(recent):
+            if isinstance(previous, dict):
+                if previous.get('role') != 'user':
+                    continue
+                previous = previous.get('content', previous.get('text'))
             if not isinstance(previous, str) or len(previous) > 500:
                 continue
             named = _institution_name(previous)
@@ -357,17 +361,36 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
                 overview = explain(topic)
                 if overview:
                     return ('General overview of ' + topic + ':\n' + overview +
-                            '\nI could not verify current programme availability or entry requirements '
-                            'from the Courses Checker catalogue. Use the category checker for eligibility.\n' + category_links)
+                            '\nFor this exact programme, check the relevant Courses Checker pathway '
+                            'for published requirements and availability.\n' + category_links)
+            if generate and (course_query or school_query):
+                reference = (
+                    'The catalogue search did not provide a matching row for this exact question. '
+                    'Answer the general educational question using general knowledge where appropriate. '
+                    'Do not claim an exact course listing, institution location, admission rule, subject grade, '
+                    'fee, cluster score, deadline, or placement outcome unless verified facts were supplied. '
+                    'If the user asks for one of those exact facts, explain the subject generally and say the '
+                    'specific detail needs to be checked in the relevant Courses Checker page.\n' + category_links
+                )
+                try:
+                    reply = generate(message, reference)
+                    if isinstance(reply, str) and 20 < len(reply.strip()) < 4000:
+                        return reply.strip()
+                except Exception:
+                    pass
             if school_focus and institution and not complete:
                 public_location = _public_school_location(institution)
                 if public_location:
                     return (institution + '\nPublic location: ' + public_location[0] +
                             ' [Wikidata](' + public_location[1] + ').\n'
                             'The Courses Checker catalogue is currently incomplete, so I cannot verify its programmes.\n' + category_links)
-            detail = ('The catalogue lookup is currently unavailable or incomplete.' if not complete else
-                      'I could not find an exact match in the Courses Checker catalogue.')
-            return (detail + ' Try the full course or institution name, or choose a category below.\n' + category_links)
+            if course_query:
+                from course_ai import generic_course_overview
+                subject = ' '.join(terms).title() or 'this subject'
+                return ('General course guidance:\n' + generic_course_overview(subject) +
+                        '\nFor exact published programme details, use the relevant Courses Checker pathway.\n' + category_links)
+            return ('I can help explain the institution generally, but current location and programme details '
+                    'need a verified institution listing. Tell me the specific course or choose a pathway.\n' + category_links)
         if school_focus:
             schools = {}
             for category, row in matches:
@@ -441,5 +464,12 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
         return 'Choose a category or give the full course or institution name so I can look it up.\n' + category_links
     if re.search(r'\b(courses checker|course checker|courseschecker|hello|hi|hey)\b', q):
         return 'Welcome to Courses Checker. I can help with course and institution records, checking eligibility, category costs and result retrieval.\n' + category_links
+    if generate and history:
+        try:
+            reply = generate(message, 'Use the recent conversation to understand this follow-up. Stay focused on academic courses, Kenyan institutions, and Courses Checker. ' + category_links)
+            if isinstance(reply, str) and 20 < len(reply.strip()) < 4000:
+                return reply.strip()
+        except Exception:
+            pass
     return ('I can help with Courses Checker, its course and institution records, prices and results. '
             'Please name a course or institution, or choose a category.\n' + category_links)
