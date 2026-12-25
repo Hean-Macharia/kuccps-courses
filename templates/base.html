@@ -41,12 +41,33 @@
     {% set schema_page_title = self.title()|striptags|trim %}
     {% include 'components/public_page_schema.html' %}
   {% endif %}
-  {% if google_analytics_id and public_search_endpoint %}
+  {% if google_analytics_id and (public_search_endpoint or analytics_event_endpoint) %}
   <script async src="https://www.googletagmanager.com/gtag/js?id={{ google_analytics_id|e }}"></script>
   <script>
     window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}
     gtag('js',new Date());gtag('config','{{ google_analytics_id|e }}',{send_page_view:false});
-    gtag('event','page_view',{page_location:document.querySelector('link[rel=canonical]')?.href||location.origin+location.pathname,page_path:location.pathname});
+    (function(){
+      const canonical=document.querySelector('link[rel="canonical"]');
+      let pageLocation=canonical?.href||location.origin+location.pathname;
+      try{const url=new URL(pageLocation,location.origin);pageLocation=url.origin+url.pathname;}catch(_){pageLocation=location.origin+location.pathname;}
+      let pageReferrer='';
+      try{if(document.referrer){const referrer=new URL(document.referrer);pageReferrer=referrer.origin+referrer.pathname;}}catch(_){}
+      const safePage={page_location:pageLocation,page_path:new URL(pageLocation).pathname,page_title:document.title,page_referrer:pageReferrer};
+      const allowedEvents=new Set(['pathway_selected','assessment_started','assessment_submitted','results_viewed','course_information_opened']);
+      const allowedPathways=new Set(['degree','diploma','certificate','artisan','kmtc','ttc']);
+      window.ccTrackAnalytics=function(name,pathway){
+        if(!allowedEvents.has(name))return;
+        const params={...safePage};
+        if(allowedPathways.has(pathway))params.pathway=pathway;
+        gtag('event',name,params);
+      };
+      {% if public_search_endpoint %}
+      gtag('event','page_view',safePage);
+      {% endif %}
+      {% if analytics_event_endpoint %}
+      window.ccTrackAnalytics('results_viewed');
+      {% endif %}
+    })();
   </script>
   {% endif %}
 
@@ -701,6 +722,9 @@ button,a,input,select,textarea{touch-action:manipulation}
 
   {% block scripts %}{% endblock %}
   <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>
+  {% if google_analytics_id and (public_search_endpoint or analytics_event_endpoint) %}
+  <script defer src="{{ url_for('static', filename='js/analytics-events.js', v='20261225-1') }}"></script>
+  {% endif %}
   {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
   <script defer src="{{ url_for('static', filename='js/course-information.js', v='20261225-3') }}"></script>
   {% endif %}

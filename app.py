@@ -4175,6 +4175,9 @@ def inject_global_vars():
         or endpoint in {guide['route'] for guide in GUIDES.values()}
         or endpoint.startswith('kuccps_guides.')
     )
+    analytics_event_endpoint = endpoint in {
+        'show_results', 'show_verified_level_results', 'show_collection_courses'
+    }
     if endpoint == 'all_news' and request.args.get('filter', 'all') != 'all':
         public_search_endpoint = False
     base_url = request.url_root.rstrip('/')
@@ -4190,6 +4193,7 @@ def inject_global_vars():
         'search_guide_sections': GUIDE_SECTIONS,
         'search_guide_sources': GUIDE_SOURCES,
         'public_search_endpoint': public_search_endpoint,
+        'analytics_event_endpoint': analytics_event_endpoint,
         'request': request,
         'current_path': request.path,
         'full_url': request.url,
