@@ -98,11 +98,7 @@
     head.append(label, count);
     const help = document.createElement('p');
     help.className = 'cc-assessment-help';
-    help.append('Select the grades for the subjects you sat. ');
-    const helpLink = document.createElement('a');
-    helpLink.href = '/chat';
-    helpLink.textContent = 'Ask the Courses Checker assistant';
-    help.append(helpLink, '.');
+    help.textContent = 'Select the grades for the subjects you sat.';
     panel.append(head, track, help);
     form.insertBefore(panel, form.firstChild);
 
