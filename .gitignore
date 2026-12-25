@@ -31,3 +31,11 @@ flask_session/
 /static/uploads/payment_issues/
 /pdf_output_*.pdf
 /work/
+
+# Android/Gradle build output and local machine configuration
+android-app/.gradle/
+android-app/build/
+android-app/app/build/
+android-app/local.properties
+android-app/**/*.jks
+android-app/**/*.keystore

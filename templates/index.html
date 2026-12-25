@@ -227,56 +227,78 @@
 }
 
 .hero-pathways {
-    width: min(100%, 760px);
-    margin: 22px auto 0;
-    animation: fadeUp 0.65s var(--ease-expo) 0.76s both;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding-left: clamp(20px, 3vw, 40px);
+    border-left: 1px solid var(--border-strong);
+    animation: fadeUp 0.65s var(--ease-expo) 0.2s both;
+}
+.hero-section-home .hero-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(340px, .95fr);
+    align-items: center;
+    gap: clamp(28px, 4.5vw, 64px);
+    max-width: 1320px;
 }
 .hero-pathways-label {
-    margin: 0 0 9px;
+    margin: 0 0 5px;
+    color: var(--text-1);
+    font-size: clamp(1.12rem, 1.8vw, 1.4rem);
+    font-weight: 800;
+    letter-spacing: -.025em;
+}
+.hero-pathways-intro {
+    margin: 0 0 13px;
     color: var(--text-2);
-    font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .02em;
+    font-size: .88rem;
+    line-height: 1.5;
 }
 .hero-pathways-grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
 }
 .hero-pathway-link {
-    display: inline-flex;
+    display: grid;
     min-width: 0;
-    min-height: 46px;
+    min-height: 52px;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
-    justify-content: center;
-    gap: 7px;
-    padding: 9px 10px;
-    border: 1px solid var(--border-strong);
-    border-radius: 13px;
-    background: rgba(255,255,255,.94);
+    gap: 12px;
+    padding: 8px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--border);
+    border-radius: 0;
+    background: transparent;
     color: var(--text-1);
-    font-size: .78rem;
-    font-weight: 700;
-    line-height: 1.2;
-    text-align: center;
+    font-size: .9rem;
+    font-weight: 600;
+    line-height: 1.35;
+    text-align: left;
     text-decoration: none;
-    transition: transform .2s var(--ease-expo), border-color .2s ease, color .2s ease, background .2s ease, box-shadow .2s ease;
+    transition: color .18s ease, padding .18s ease;
 }
-.hero-pathway-link i { flex: 0 0 auto; color: var(--green, #137E4E); }
+.hero-pathway-copy { display: grid; min-width: 0; gap: 2px; }
+.hero-pathway-name { color: inherit; font-weight: 800; }
+.hero-pathway-description { color: var(--text-2); font-size: .78rem; font-weight: 400; }
+.hero-pathway-link > i { color: var(--green, #137E4E); font-size: .86rem; }
 .hero-pathway-link:hover,
 .hero-pathway-link:focus-visible {
-    transform: translateY(-2px);
-    border-color: #8fc7a5;
-    background: #EEF9F3;
+    padding-left: 7px;
     color: #0F6A42;
-    box-shadow: 0 6px 16px rgba(19,126,78,.1);
 }
 .hero-pathway-link:focus-visible { outline: 3px solid #137E4E; outline-offset: 3px; }
 
+@media (max-width: 991px) {
+    .hero-section-home .hero-inner { grid-template-columns: minmax(0, 1fr); gap: 25px; }
+    .hero-section-home .hero-copy { max-width: 760px; }
+    .hero-pathways { max-width: 760px; padding: 20px 0 0; border-top: 1px solid var(--border); border-left: 0; }
+}
 @media (max-width: 767px) {
-    .hero-pathways { margin-top: 18px; }
-    .hero-pathways-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .hero-pathway-link { justify-content: flex-start; padding-inline: 12px; font-size: .82rem; }
+    .hero-pathways { margin-top: 8px; }
+    .hero-pathway-link { min-height: 50px; font-size: .86rem; }
+    .hero-pathway-description { font-size: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1058,23 +1080,24 @@
                 <a href="#course-categories" class="hero-btn-primary" id="exploreCoursesBtn" data-offset="80"><i class="fas fa-compass" aria-hidden="true"></i> Check my eligibility</a>
                 <a href="#course-categories" class="hero-btn-ghost"><i class="fas fa-book-open" aria-hidden="true"></i> Explore programmes</a>
             </div>
-            <nav class="hero-pathways" aria-label="Choose a course category">
-                <p class="hero-pathways-label">Or go straight to a pathway</p>
-                <div class="hero-pathways-grid">
-                    <a class="hero-pathway-link" href="/degree"><i class="fas fa-university" aria-hidden="true"></i><span>Degree</span></a>
-                    <a class="hero-pathway-link" href="/diploma"><i class="fas fa-graduation-cap" aria-hidden="true"></i><span>Diploma</span></a>
-                    <a class="hero-pathway-link" href="/certificate"><i class="fas fa-certificate" aria-hidden="true"></i><span>Certificate</span></a>
-                    <a class="hero-pathway-link" href="/kmtc"><i class="fas fa-hospital" aria-hidden="true"></i><span>KMTC</span></a>
-                    <a class="hero-pathway-link" href="/artisan"><i class="fas fa-tools" aria-hidden="true"></i><span>Artisan</span></a>
-                    <a class="hero-pathway-link" href="/ttc"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i><span>Teacher training</span></a>
-                </div>
-            </nav>
             <ul class="hero-trust" aria-label="Platform features">
                 <li><i class="fas fa-check" aria-hidden="true"></i> M-Pesa payment</li>
                 <li><i class="fas fa-check" aria-hidden="true"></i> Installable PWA</li>
                 <li><i class="fas fa-check" aria-hidden="true"></i> Designed for mobile data</li>
             </ul>
         </div>
+        <nav class="hero-pathways" aria-label="Choose a course category">
+            <h2 class="hero-pathways-label">Choose a pathway</h2>
+            <p class="hero-pathways-intro">Go directly to the course check that matches your plans.</p>
+            <div class="hero-pathways-grid">
+                <a class="hero-pathway-link" href="/degree"><span class="hero-pathway-copy"><span class="hero-pathway-name">Degree programmes</span><span class="hero-pathway-description">University courses and cluster-point checks.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="hero-pathway-link" href="/diploma"><span class="hero-pathway-copy"><span class="hero-pathway-name">Diploma courses</span><span class="hero-pathway-description">Check programmes using your overall and subject grades.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="hero-pathway-link" href="/certificate"><span class="hero-pathway-copy"><span class="hero-pathway-name">Certificate courses</span><span class="hero-pathway-description">Explore certificate options that match your KCSE grades.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="hero-pathway-link" href="/kmtc"><span class="hero-pathway-copy"><span class="hero-pathway-name">KMTC programmes</span><span class="hero-pathway-description">Check healthcare programme eligibility.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="hero-pathway-link" href="/artisan"><span class="hero-pathway-copy"><span class="hero-pathway-name">Artisan courses</span><span class="hero-pathway-description">Explore practical trade programmes.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+                <a class="hero-pathway-link" href="/ttc"><span class="hero-pathway-copy"><span class="hero-pathway-name">Teacher training</span><span class="hero-pathway-description">Check teacher-training college pathways.</span></span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+            </div>
+        </nav>
     </div>
 </section>
 {% endblock %}
