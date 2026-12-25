@@ -107,9 +107,10 @@ def register_course_information(app, cache):
         ).hexdigest()
         cached_overview = cache.get(ai_key)
         reference_cached = cache.get(key)
-        if cached_overview is not None and reference_cached is not None:
+        cached_text = cached_overview.get('overview') if isinstance(cached_overview, dict) else None
+        if cached_text and reference_cached is not None:
             return jsonify(reference=reference_cached.get('reference'),
-                           overview=cached_overview.get('overview'), cached=True)
+                           overview=cached_text, cached=True)
 
         lock_key = ai_key + '_busy'
         if not cache.add(lock_key, True, timeout=12):
@@ -127,15 +128,23 @@ def register_course_information(app, cache):
                 count = None
             if count is not None and count > 30:
                 return jsonify(error='Please try again in a minute.'), 429
-            overview = cached_overview.get('overview') if cached_overview else None
-            if cached_overview is None:
+            overview = cached_text
+            if not overview:
                 from course_ai import explain_course
                 overview = explain_course(info['name'], info_for_ai)
-                cache.set(ai_key, {'overview': overview}, timeout=7 * 86400 if overview else 3600)
+                # Do not hold a provider miss for an hour: the next request can
+                # recover as soon as an AI provider is available again.
+                cache.set(ai_key, {'overview': overview}, timeout=7 * 86400 if overview else 60)
             reference = reference_cached.get('reference') if reference_cached else None
             # Keep a separately labelled exact-match reference when one exists.
             if reference_cached is None:
-                reference = wikipedia_reference(info['name'])
+                try:
+                    reference = wikipedia_reference(info['name'])
+                except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
+                    # A public reference outage must not hide the generated
+                    # course overview or the verified catalogue details.
+                    logging.info('Wikipedia course reference unavailable (%s)', type(exc).__name__)
+                    reference = None
                 cache.set(key, {'reference': reference}, timeout=30 * 86400 if reference else 3600)
             return jsonify(reference=reference, overview=overview, cached=False)
         except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
