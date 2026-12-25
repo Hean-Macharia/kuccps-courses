@@ -42,6 +42,7 @@
 .course-info-fact dd { margin: 0; overflow-wrap: anywhere; }
 .course-info-list { padding-left: 1.3rem; }
 .course-info-note { font-size: .88rem; }
+.course-info-generated { padding: .85rem 1rem; border-left: 3px solid #137e4e; border-radius: 0 12px 12px 0; background: #eef9f3; }
 .course-info-loading { color: #475569; }
 .course-info-explanation > p { white-space: pre-line; overflow-wrap: anywhere; }
 @media (max-width: 480px) {

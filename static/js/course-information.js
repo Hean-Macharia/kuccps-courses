@@ -63,13 +63,20 @@
     if (info.description) facts.append(element('p', 'course-info-description', info.description));
   }
 
-  function showReference(data) {
+  function showReference(data, overview) {
     const section = dialog.querySelector('.course-info-explanation');
-    if (!data) {
+    section.replaceChildren();
+    if (overview) {
+      section.append(element('h3', '', 'About this course'),
+        element('p', 'course-info-generated', overview),
+        element('p', 'course-info-note', 'AI generated overview. Check the catalogue details above for the published entry requirements.'));
+    }
+    if (!data && !overview) {
       section.replaceChildren(element('p', 'course-info-note', 'No closely matching reference was found for this course. See the catalogue details above.'));
       return;
     }
-    section.replaceChildren(element('h3', '', `About ${data.title}`), element('p', '', data.text));
+    if (!data) return;
+    section.append(element('h3', '', `Further reference: ${data.title}`), element('p', '', data.text));
     const credit = element('p', 'course-info-note', 'Source: ');
     const source = element('a', '', 'Wikipedia');
     source.href = data.url;
@@ -85,21 +92,26 @@
 
   async function loadExplanation(token) {
     const section = dialog.querySelector('.course-info-explanation');
-    if (references.has(token)) { showReference(references.get(token)); return; }
-    section.replaceChildren(element('p', 'course-info-loading', 'Finding a subject reference…'));
+    if (references.has(token)) {
+      const cached = references.get(token);
+      showReference(cached.reference, cached.overview);
+      return;
+    }
+    section.replaceChildren(element('p', 'course-info-loading', 'Preparing a course overview…'));
     const controller = new AbortController();
     activeRequest = controller;
-    const timer = window.setTimeout(() => controller.abort(), 9000);
+    const timer = window.setTimeout(() => controller.abort(), 20000);
     try {
       const response = await fetch('/api/course-information', {
         method: 'POST', headers: {'Content-Type': 'application/json'},
         body: JSON.stringify({token}), signal: controller.signal
       });
       const result = await response.json();
-      if (!response.ok || !Object.prototype.hasOwnProperty.call(result, 'reference')) throw new Error('Unavailable');
+      if (!response.ok || !Object.prototype.hasOwnProperty.call(result, 'overview') ||
+          !Object.prototype.hasOwnProperty.call(result, 'reference')) throw new Error('Unavailable');
       if (activeRequest !== controller || !dialog.open) return;
-      references.set(token, result.reference);
-      showReference(result.reference);
+      references.set(token, {reference: result.reference, overview: result.overview});
+      showReference(result.reference, result.overview);
     } catch (_) {
       if (activeRequest !== controller || !dialog.open) return;
       section.replaceChildren(element('p', 'course-info-note', 'The reference could not be loaded. Catalogue details remain available above.'));

@@ -1,5 +1,6 @@
 """Keyless course references from the catalogue and Wikipedia."""
 import hashlib
+import json
 import logging
 import re
 import threading
@@ -98,11 +99,19 @@ def register_course_information(app, cache):
 
         subject = ' '.join(subject_terms(info['name']))
         key = 'course_reference_v1_' + hashlib.sha256(subject.encode()).hexdigest()
-        cached = cache.get(key)
-        if cached is not None:
-            return jsonify(reference=cached.get('reference'), cached=True)
+        info_for_ai = {name: info.get(name) for name in
+                       ('name', 'institution', 'category', 'duration', 'description')
+                       if isinstance(info.get(name), str) and info.get(name).strip()}
+        ai_key = 'course_ai_overview_v1_' + hashlib.sha256(
+            json.dumps(info_for_ai, sort_keys=True, ensure_ascii=True).encode()
+        ).hexdigest()
+        cached_overview = cache.get(ai_key)
+        reference_cached = cache.get(key)
+        if cached_overview is not None and reference_cached is not None:
+            return jsonify(reference=reference_cached.get('reference'),
+                           overview=cached_overview.get('overview'), cached=True)
 
-        lock_key = key + '_busy'
+        lock_key = ai_key + '_busy'
         if not cache.add(lock_key, True, timeout=12):
             return jsonify(error='This reference is being fetched. Please try again shortly.'), 503
         if not slots.acquire(blocking=False):
@@ -118,9 +127,20 @@ def register_course_information(app, cache):
                 count = None
             if count is not None and count > 30:
                 return jsonify(error='Please try again in a minute.'), 429
-            reference = wikipedia_reference(info['name'])
-            cache.set(key, {'reference': reference}, timeout=30 * 86400 if reference else 3600)
-            return jsonify(reference=reference, cached=False)
+            overview = cached_overview.get('overview') if cached_overview else None
+            if cached_overview is None:
+                from course_ai import explain_course
+                overview = explain_course(info['name'], info_for_ai)
+                cache.set(ai_key, {'overview': overview}, timeout=7 * 86400 if overview else 3600)
+            reference = reference_cached.get('reference') if reference_cached else None
+            # The model overview usually answers this directly. Use Wikipedia only
+            # as a separately labelled fallback when no model can respond.
+            if overview is None and reference_cached is None:
+                reference = wikipedia_reference(info['name'])
+                cache.set(key, {'reference': reference}, timeout=30 * 86400 if reference else 3600)
+            elif reference_cached is None:
+                cache.set(key, {'reference': None}, timeout=3600)
+            return jsonify(reference=reference, overview=overview, cached=False)
         except (requests.RequestException, ValueError, TypeError, AttributeError) as exc:
             logging.warning('Course reference unavailable (%s)', type(exc).__name__)
             return jsonify(error='The reference service is temporarily unavailable.'), 503
