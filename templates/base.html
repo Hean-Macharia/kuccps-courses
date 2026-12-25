@@ -28,6 +28,7 @@
   <meta name="twitter:image" content="{{ twitter_image_url|e }}">
   {% if request.endpoint in ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/search-guidance.css', v='20261224-1') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/grade-entry-nav.css', v='20261225-1') }}">
   {% endif %}
   <meta name="theme-color" content="#FFFFFF">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -702,6 +703,9 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>
   {% if request.endpoint in ['show_results', 'show_verified_level_results', 'show_collection_courses'] or course_information_enabled|default(false) %}
   <script defer src="{{ url_for('static', filename='js/course-information.js', v='20261225-3') }}"></script>
+  {% endif %}
+  {% if request.endpoint in ['degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'] %}
+  <script defer src="{{ url_for('static', filename='js/grade-entry-nav.js', v='20261225-1') }}"></script>
   {% endif %}
 </body>
 </html>
