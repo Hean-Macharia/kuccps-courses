@@ -62,9 +62,9 @@ def _institution_matches(actual, requested):
 
 def _read_collection(category, collection, terms, institution=None):
     if institution:
-        phrase = r'\s+'.join(re.escape(word) for word in re.findall(r'[a-z0-9]+', institution, re.I))
-        query = {'institution_name': {'$regex': r'^\s*' + phrase + r'(?:\s+.*\bcampus)?\s*$',
-                                      '$options': 'i'}}
+        title = re.sub(r'\b(Of|And|The|For)\b', lambda match: match.group().lower(), institution.title())
+        variants = list(dict.fromkeys((institution, institution.upper(), title, institution.lower())))
+        query = {'institution_name': {'$in': variants}}
     else:
         query = {'$and': [
         {'$or': [{field: {'$regex': re.escape(term), '$options': 'i'}}
@@ -77,6 +77,20 @@ def _read_collection(category, collection, terms, institution=None):
 
 
 def lookup(message, catalogues, institution=None):
+    # Search degree records first for universities.
+    if institution:
+        degree = [item for item in catalogues if item[0] == 'degree']
+        other = [item for item in catalogues if item[0] != 'degree']
+        if degree:
+            matches, complete = _lookup(message, degree, institution)
+            if matches or not other:
+                return matches, complete
+            more, other_complete = _lookup(message, other, institution)
+            return more, complete and other_complete
+    return _lookup(message, catalogues, institution)
+
+
+def _lookup(message, catalogues, institution=None):
     """Return public matches and whether lookup completed. Never query user databases.
 
     catalogues contains (category, database, allowed collection names) tuples.
@@ -139,6 +153,28 @@ def lookup(message, catalogues, institution=None):
 
 def _links(*paths):
     return ' · '.join(f'[{label}](/{path})' for path, label in paths)
+
+
+def _verified_institution_answer(institution, question, course_terms=None):
+    """Use institution-published facts for exact names only."""
+    from institution_reference import INSTITUTIONS
+    key = ' '.join(re.findall(r'[a-z0-9]+', institution.lower()))
+    record = INSTITUTIONS.get(key)
+    if not record:
+        return None
+    programmes = record['programmes']
+    if course_terms:
+        programmes = tuple(p for p in programmes if set(course_terms) <= _words(p))
+        if not programmes:
+            return None
+    lines = [record['name'], 'Location: ' + record['location']]
+    if not re.search(r'\b(where|location|located|address|county|campus)\b', question, re.I) or course_terms:
+        lines.append('Examples of programmes published by the university:')
+        lines.extend('• ' + programme for programme in programmes)
+    lines.append('[University contact information](' + record['contact_url'] + ') · '
+                 '[University programmes](' + record['programmes_url'] + ')')
+    lines.append('Programme availability and entry requirements can change. Use the relevant Courses Checker category to check your grades.')
+    return '\n'.join(lines) + '\n' + _links(('degree', 'Degree checker'), ('diploma', 'Diploma checker'))
 
 
 def _public_school_location(name):
@@ -298,6 +334,11 @@ def answer(message, catalogues=(), generate=None, history=()):
     school_focus = school_query and not scoped_school and not asking_for_providers and not re.search(r'\b(bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects|medicine|engineering|law|nursing|geoscience)\b', q)
     terms = _terms(message)
     institution = scoped_school or (_institution_name(message) if school_focus else None)
+    if institution:
+        course_terms = set(_terms(message[:scoped.start()])) if scoped_school else None
+        verified = _verified_institution_answer(institution, q, course_terms)
+        if verified:
+            return verified
     if (school_query or course_query) and (terms or institution):
         matches, complete = lookup(message, catalogues, institution=institution)
         if scoped_school:
@@ -309,6 +350,12 @@ def answer(message, catalogues=(), generate=None, history=()):
             matches = [(cat, row) for cat, row in matches
                        if institution and _institution_matches(row.get('institution_name'), institution)]
         if not matches:
+            if school_focus and institution and not complete:
+                public_location = _public_school_location(institution)
+                if public_location:
+                    return (institution + '\nPublic location: ' + public_location[0] +
+                            ' [Wikidata](' + public_location[1] + ').\n'
+                            'The Courses Checker catalogue is currently incomplete, so I cannot verify its programmes.\n' + category_links)
             detail = ('The catalogue lookup is currently unavailable or incomplete.' if not complete else
                       'I could not find an exact match in the Courses Checker catalogue.')
             return (detail + ' Try the full course or institution name, or choose a category below.\n' + category_links)

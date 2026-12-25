@@ -18,22 +18,24 @@ class CatalogueChatTests(unittest.TestCase):
         self.assertEqual(projection['_id'], 0)
         self.assertNotIn('email', projection)
 
+    @patch.dict('institution_reference.INSTITUTIONS', {}, clear=True)
     def test_institution_search_excludes_similar_names(self):
         import re
         class Collection:
             def find(self, query, projection):
-                pattern = query['institution_name']['$regex']
+                names = query['institution_name']['$in']
                 rows = [{'programme_name': 'Bachelor of Medicine', 'institution_name': 'UNIVERSITY OF NAIROBI', 'town': 'Nairobi'},
                         {'programme_name': 'Electrical Engineering', 'institution_name': 'NAIROBI TECHNICAL TRAINING INSTITUTE'}]
                 class Cursor(list):
                     def max_time_ms(self, _): return self
                     def limit(self, _): return self
-                return Cursor(row for row in rows if re.search(pattern, row['institution_name'], re.I))
+                return Cursor(row for row in rows if row['institution_name'] in names)
         answer = chat.answer('Tell me about University of Nairobi', [('degree', {'cluster_1': Collection()}, ['cluster_1'])])
         self.assertIn('UNIVERSITY OF NAIROBI', answer)
         self.assertNotIn('TECHNICAL TRAINING', answer)
 
     @patch('chat_catalog.lookup')
+    @patch.dict('institution_reference.INSTITUTIONS', {}, clear=True)
     def test_wrong_institution_is_never_presented(self, lookup):
         lookup.return_value = ([('diploma', {'programme_name': 'Engineering',
             'institution_name': 'Nairobi Technical Training Institute'})], True)
@@ -42,6 +44,7 @@ class CatalogueChatTests(unittest.TestCase):
         self.assertIn('could not find an exact match', answer)
 
     @patch('chat_catalog.lookup')
+    @patch.dict('institution_reference.INSTITUTIONS', {}, clear=True)
     def test_location_followup_uses_previous_named_institution(self, lookup):
         lookup.return_value = ([('degree', {'programme_name': 'Bachelor of Medicine',
             'institution_name': 'University of Nairobi', 'town': 'Nairobi'})], True)
@@ -58,6 +61,7 @@ class CatalogueChatTests(unittest.TestCase):
         self.assertIn('Bachelor of Medicine', lookup.call_args.args[0])
 
     @patch('chat_catalog.lookup')
+    @patch.dict('institution_reference.INSTITUTIONS', {}, clear=True)
     def test_course_at_named_institution_is_scoped(self, lookup):
         lookup.return_value = ([
             ('degree', {'programme_name': 'Bachelor of Engineering', 'institution_name': 'University of Nairobi',
@@ -70,6 +74,25 @@ class CatalogueChatTests(unittest.TestCase):
         self.assertIn('Minimum mean grade: C+', answer)
         self.assertNotIn('Other University', answer)
         self.assertNotIn('Bachelor of Medicine', answer)
+
+    def test_verified_universities_work_without_database(self):
+        for name, location, url in (
+            ('University of Nairobi', 'Nairobi, Kenya', 'https://www.uonbi.ac.ke/'),
+            ('Laikipia University', 'Laikipia County', 'https://www.laikipia.ac.ke/'),
+        ):
+            with self.subTest(name=name):
+                answer = chat.answer('Tell me about ' + name)
+                self.assertIn(location, answer)
+                self.assertIn(url, answer)
+                self.assertIn('Programmes', answer.title())
+                followup = chat.answer('Where is it located?', history=['Tell me about ' + name])
+                self.assertIn(location, followup)
+                self.assertNotIn('Examples of programmes', followup)
+
+    def test_verified_course_does_not_claim_unlisted_programme(self):
+        answer = chat._verified_institution_answer('University of Nairobi', 'engineering', {'engineering'})
+        self.assertIn('Civil Engineering', answer)
+        self.assertIsNone(chat._verified_institution_answer('University of Nairobi', 'astronomy', {'astronomy'}))
 
     def test_price_and_categories(self):
         self.assertIn('KSh 200', chat.answer('How much does Courses Checker cost?'))
@@ -98,6 +121,7 @@ class CatalogueChatTests(unittest.TestCase):
 
     @patch('chat_catalog._public_school_location', return_value=('Nairobi', 'https://www.wikidata.org/wiki/Q1'))
     @patch('chat_catalog.lookup')
+    @patch.dict('institution_reference.INSTITUTIONS', {}, clear=True)
     def test_school_location_uses_public_source(self, lookup, location):
         lookup.return_value = ([('degree', {'programme_name': 'Bachelor of Medicine',
             'institution_name': 'University of Nairobi'})], True)
