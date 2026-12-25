@@ -23,9 +23,23 @@ def course_info_data(course, flow):
     minimum = course.get('minimum_grade') or {}
     if not isinstance(minimum, dict):
         minimum = {}
+    institution = text(course.get('institution_name'))
+    institution_key = ' '.join(re.findall(r'[a-z0-9]+', institution.lower()))
+    try:
+        from institution_reference import INSTITUTIONS
+        verified_institution = INSTITUTIONS.get(institution_key, {})
+    except (ImportError, AttributeError):
+        verified_institution = {}
+
+    def verified_https(value):
+        parsed = urlparse(value if isinstance(value, str) else '')
+        return value if parsed.scheme == 'https' and parsed.hostname else ''
+
     return {
         'name': text(course.get('programme_name') or course.get('course_name')),
-        'institution': text(course.get('institution_name')),
+        'institution': institution,
+        'institution_programmes_url': verified_https(verified_institution.get('programmes_url')),
+        'institution_contact_url': verified_https(verified_institution.get('contact_url')),
         'code': text(course.get('programme_code') or course.get('course_code'), 80),
         'category': text(flow or course.get('collection'), 80),
         'duration': text(course.get('duration'), 100),
