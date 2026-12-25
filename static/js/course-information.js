@@ -44,10 +44,11 @@
   function showFacts(info) {
     const facts = dialog.querySelector('.course-info-facts');
     facts.replaceChildren();
-    const items = [
-      ['Programme code', info.code], ['Category', info.category], ['Duration', info.duration],
-      ['Minimum mean grade', info.minimum_grade], ['Cluster cut-off', info.cut_off_points]
-    ];
+    const summary = [info.category, info.duration].filter(Boolean).join(' · ');
+    if (summary) facts.append(element('p', 'course-info-summary', summary));
+
+    const items = [['Programme code', info.code], ['Minimum mean grade', info.minimum_grade],
+      ['Cluster cut-off', info.cut_off_points]];
     const subjects = Object.entries(info.subjects || {});
     if (subjects.length) items.push(['Subject requirements', subjects.map(([name, grade]) => `${name}: ${grade}`).join(' · ')]);
     const list = element('dl', 'course-info-fact-list');
@@ -58,9 +59,16 @@
       list.appendChild(row);
     });
     if (list.children.length) {
-      facts.append(element('h3', '', 'Catalogue details'), list);
+      const details = element('details', 'course-info-details');
+      details.append(element('summary', '', 'Entry requirements and programme details'), list);
+      facts.appendChild(details);
     }
-    if (info.description) facts.append(element('p', 'course-info-description', info.description));
+    if (info.description) {
+      const details = element('details', 'course-info-details');
+      details.append(element('summary', '', 'Published course description'),
+        element('p', 'course-info-description', info.description));
+      facts.appendChild(details);
+    }
   }
 
   function showReference(data, overview) {
@@ -69,14 +77,15 @@
     if (overview) {
       section.append(element('h3', '', 'About this course'),
         element('p', 'course-info-generated', overview),
-        element('p', 'course-info-note', 'AI generated overview. Check the catalogue details above for the published entry requirements.'));
+        element('p', 'course-info-note', 'General course overview. Published requirements are in the expandable details above.'));
     }
     if (!data && !overview) {
-      section.replaceChildren(element('p', 'course-info-note', 'No closely matching reference was found for this course. See the catalogue details above.'));
+      section.replaceChildren(element('p', 'course-info-note', 'A course overview is unavailable right now. The published entry details are still available above.'));
       return;
     }
     if (!data) return;
-    section.append(element('h3', '', `Further reference: ${data.title}`), element('p', '', data.text));
+    const details = element('details', 'course-info-reference');
+    details.append(element('summary', '', `Further reading: ${data.title}`), element('p', '', data.text));
     const credit = element('p', 'course-info-note', 'Source: ');
     const source = element('a', '', 'Wikipedia');
     source.href = data.url;
@@ -87,7 +96,8 @@
     license.target = '_blank';
     license.rel = 'noopener noreferrer';
     credit.append(source, ' · ', license, ' · Excerpt shortened for display. This describes the subject generally.');
-    section.append(credit);
+    details.append(credit);
+    section.append(details);
   }
 
   async function loadExplanation(token) {

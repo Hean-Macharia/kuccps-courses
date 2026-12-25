@@ -167,14 +167,17 @@ def _verified_institution_answer(institution, question, course_terms=None):
         programmes = tuple(p for p in programmes if set(course_terms) <= _words(p))
         if not programmes:
             return None
-    lines = [record['name'], 'Location: ' + record['location']]
-    if not re.search(r'\b(where|location|located|address|county|campus)\b', question, re.I) or course_terms:
-        lines.append('Examples of programmes published by the university:')
-        lines.extend('• ' + programme for programme in programmes)
-    lines.append('[University contact information](' + record['contact_url'] + ') · '
-                 '[University programmes](' + record['programmes_url'] + ')')
-    lines.append('Programme availability and entry requirements can change. Use the relevant Courses Checker category to check your grades.')
-    return '\n'.join(lines) + '\n' + _links(('degree', 'Degree checker'), ('diploma', 'Diploma checker'))
+    location_question = bool(re.search(r'\b(where|location|located|address|county|campus)\b', question, re.I))
+    course_question = bool(course_terms or re.search(r'\b(courses?|programmes?|programs?|offer|offering|teach)\b', question, re.I))
+    reply = record['name'] + ' is based in ' + record['location'] + '.'
+    if course_question and programmes:
+        examples = '; '.join(programmes[:3])
+        reply += ' The institution lists ' + examples + ('.' if len(programmes) <= 3 else ', among other programmes.')
+        reply += ' Check the relevant Courses Checker pathway for published grade requirements and availability.'
+        reply += '\n' + _links(('degree', 'Degree checker'), ('diploma', 'Diploma checker'))
+    elif not location_question:
+        reply += ' Ask about a specific programme if you want its listing or entry details.'
+    return reply
 
 
 def _public_school_location(name):
@@ -234,6 +237,7 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
     generate is an optional existing provider for general, non-catalogue guidance.
     """
     q = message.lower().strip()
+    current_question = q
     # Resolve only clear follow-ups from recent user questions. Never trust history
     # as a source of facts or use assistant text as a catalogue identifier.
     if re.fullmatch(r'(?:where (?:is|are) (?:it|they|that|the university|the college)(?: located| based| situated)?|'
@@ -360,9 +364,9 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
             if topic and explain and not school_query:
                 overview = explain(topic)
                 if overview:
-                    return ('General overview of ' + topic + ':\n' + overview +
-                            '\nFor this exact programme, check the relevant Courses Checker pathway '
-                            'for published requirements and availability.\n' + category_links)
+                    follow_up = ('\nFor the published grade requirements, use the relevant Courses Checker pathway.\n' + category_links
+                                 if re.search(r'\b(requirements?|grades?|eligible|qualify|availability)\b', q) else '')
+                    return overview + follow_up
             if generate and (course_query or school_query):
                 reference = (
                     'The catalogue search did not provide a matching row for this exact question. '
@@ -387,8 +391,9 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
             if course_query:
                 from course_ai import generic_course_overview
                 subject = ' '.join(terms).title() or 'this subject'
-                return ('General course guidance:\n' + generic_course_overview(subject) +
-                        '\nFor exact published programme details, use the relevant Courses Checker pathway.\n' + category_links)
+                follow_up = ('\nFor the published grade requirements, use the relevant Courses Checker pathway.\n' + category_links
+                             if re.search(r'\b(requirements?|grades?|eligible|qualify|availability)\b', q) else '')
+                return generic_course_overview(subject) + follow_up
             return ('I can help explain the institution generally, but current location and programme details '
                     'need a verified institution listing. Tell me the specific course or choose a pathway.\n' + category_links)
         if school_focus:
@@ -397,28 +402,41 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
                 school = _scalar(row.get('institution_name'))
                 if school:
                     schools.setdefault(school, []).append((category, row))
-            lines = ['Courses Checker institution records:']
+            lines = []
+            asks_location = bool(re.search(r'\b(where|location|located|address|county|campus)\b', q))
+            asks_programmes = bool(re.search(r'\b(course|programme|program|offer|offering|teach)\b', q))
             for index, (school, records) in enumerate(list(schools.items())[:3]):
                 row = records[0][1]
                 location = ', '.join(dict.fromkeys(_scalar(row.get(k)) for k in
                     ('campus', 'town', 'county', 'location', 'address') if _scalar(row.get(k))))
-                lines.append('• ' + school)
+                sentence = school
                 if location:
-                    lines.append('  Listed location: ' + location)
+                    sentence += ' is listed in ' + location
                 elif index == 0:
                     public_location = _public_school_location(school)
                     if public_location:
-                        lines.append('  Public location: ' + public_location[0] + ' [Wikidata](' + public_location[1] + ')')
-                    elif re.search(r'\b(where|location|located|address|county|campus)\b', q):
-                        lines.append('  I could not verify the location from available records.')
-                titles = list(dict.fromkeys(_scalar(r.get('programme_name') or r.get('course_name')) for _, r in records))[:3]
-                if titles:
-                    lines.append('  Listed programmes include ' + '; '.join(titles) + '.')
+                        sentence += ' is listed in ' + public_location[0]
+                    elif asks_location:
+                        sentence += ' is in the Courses Checker catalogue, but its location is not listed there'
+                if asks_programmes:
+                    titles = list(dict.fromkeys(_scalar(r.get('programme_name') or r.get('course_name')) for _, r in records))[:2]
+                    if titles:
+                        sentence += '. Its listed programmes include ' + ' and '.join(titles)
+                lines.append(sentence.rstrip('. ') + '.')
+            if not lines:
+                return 'I could not find a matching institution record in Courses Checker.'
+            reply = ' '.join(lines)
             if not complete:
-                lines.append('The catalogue lookup was partial.')
-            return '\n'.join(lines) + '\nExplore the relevant pathway:\n' + category_links
+                reply += ' The catalogue search was partial.'
+            if asks_programmes:
+                reply += '\n' + _links(*[(k, _CATEGORIES[k] + ' checker')
+                    for k in dict.fromkeys(cat for cat, _ in matches[:2])])
+            return reply
         lines = []
         seen = set()
+        wants_requirements = bool(re.search(
+            r'\b(requirements?|minimum grade|mean grade|minimum subject|subject grades?|cluster|cut.?off|'
+            r'eligible|qualify|kcse grades?|what grades?)\b', current_question))
         for category, row in matches:
             title = _scalar(row.get('programme_name') or row.get('course_name'))
             school = _scalar(row.get('institution_name'))
@@ -427,34 +445,61 @@ def answer(message, catalogues=(), generate=None, history=(), explain=None):
                 continue
             seen.add(key)
             line = f'• {title} — {school or "institution not listed"} ({_CATEGORIES[category]})'
-            minimum = row.get('minimum_grade')
-            mean = _scalar(minimum.get('mean_grade')) if isinstance(minimum, dict) else _scalar(minimum)
-            if mean:
-                line += '\n  Minimum mean grade: ' + mean
-            subjects = row.get('minimum_subject_requirements')
-            if isinstance(subjects, dict):
-                values = [f'{_scalar(k)}: {_scalar(v)}' for k, v in list(subjects.items())[:12] if _scalar(k) and _scalar(v)]
-                if values:
-                    line += '\n  Minimum subjects: ' + '; '.join(values)
+            if wants_requirements:
+                minimum = row.get('minimum_grade')
+                mean = _scalar(minimum.get('mean_grade')) if isinstance(minimum, dict) else _scalar(minimum)
+                if mean:
+                    line += '\n  Published minimum mean grade: ' + mean
+                subjects = row.get('minimum_subject_requirements')
+                if isinstance(subjects, dict):
+                    values = [f'{_scalar(k)}: {_scalar(v)}' for k, v in list(subjects.items())[:12] if _scalar(k) and _scalar(v)]
+                    if values:
+                        line += '\n  Published minimum subjects: ' + '; '.join(values)
             lines.append(line)
             if len(lines) == 4:
                 break
-        heading = 'Courses Checker catalogue matches:'
-        if not complete:
-            heading += '\nThe lookup was partial.'
+
+        if generate and lines and not school_focus:
+            reference = (
+                'Answer in 2 to 4 short, readable sentences. Do not print a heading called catalogue matches '
+                'or copy these records as a raw list. Explain the course generally when asked what it is about. '
+                'Mention only the programme names and institutions relevant to the question. Include the published '
+                'grade or subject details only when the student explicitly asks about requirements or eligibility. '
+                'Do not add unverified institution-specific curriculum or admission facts. If the search was partial, '
+                'briefly qualify the answer.\nVerified Courses Checker records:\n' + '\n'.join(lines)
+            )
+            try:
+                reply = generate(message, reference)
+                if isinstance(reply, str) and 20 < len(reply.strip()) < 4000:
+                    reply = reply.strip()
+                    if wants_requirements:
+                        reply += '\n' + _links(*[(k, _CATEGORIES[k] + ' checker')
+                            for k, _ in matches[:2]])
+                    return reply
+            except Exception:
+                pass
+
+        # Keep the provider outage path readable too: concise prose, no raw
+        # catalogue heading or repeated fields. Only show requirements on request.
         if topic and explain and not school_query:
             overview = explain(topic)
             if overview:
-                heading = 'General overview of ' + topic + ':\n' + overview + '\n\n' + heading
-        elif explain and not school_query and lines:
-            # Ground the explanation in a title returned by the actual catalogue.
-            # The model receives only this public title, never the student's message.
-            overview_title = _scalar(matches[0][1].get('programme_name') or matches[0][1].get('course_name'))
-            overview = explain(overview_title, public_title=True) if overview_title else None
-            if overview:
-                heading = ('General course overview for ' + overview_title + ':\n' + overview +
-                           '\nThis is a general description, not an entry requirement.\n\n' + heading)
-        return heading + '\n' + '\n'.join(lines) + '\nCheck your grades on the relevant category page.\n' + _links(*[(k, _CATEGORIES[k] + ' checker') for k in dict.fromkeys(cat for cat, _ in matches[:4])])
+                suffix = ''
+                if wants_requirements:
+                    suffix = '\nPublished details found: ' + '; '.join(
+                        value for value in lines[0].split('\n')[1:] if value.strip()) if lines else ''
+                if not complete:
+                    suffix += '\nThe catalogue search was partial.'
+                return overview + suffix
+        summary = 'Courses Checker lists ' + '; '.join(
+            line.split('\n', 1)[0].removeprefix('• ') for line in lines[:2]) + '.'
+        if not complete:
+            summary += ' The catalogue search was partial.'
+        if wants_requirements:
+            details = [detail.strip() for line in lines for detail in line.split('\n')[1:] if detail.strip()]
+            if details:
+                summary += '\nPublished details: ' + '; '.join(details)
+        return summary
 
     if re.search(r'\b(how|start|use|check|assess|eligibility|results|help)\b', q) and (course_query or 'checker' in q or 'results' in q or 'eligibility' in q):
         return ('Choose a course category, enter your KCSE grades and follow the review and payment steps shown '

@@ -36,6 +36,11 @@
 .course-info-facts, .course-info-explanation { margin-top: 1.2rem; }
 .course-info-facts h3, .course-info-explanation h3 { font-size: 1.15rem; font-weight: 750; }
 .course-info-explanation h4 { font-size: 1rem; font-weight: 700; margin-top: 1rem; }
+.course-info-summary { margin: 0; color: #475569; font-size: .95rem; }
+.course-info-details, .course-info-reference { margin-top: .75rem; border: 1px solid #e2e8f0; border-radius: 12px; }
+.course-info-details summary, .course-info-reference summary { min-height: 44px; display: flex; align-items: center; padding: .55rem .85rem; color: #0b603a; font-weight: 700; cursor: pointer; }
+.course-info-details[open] summary, .course-info-reference[open] summary { border-bottom: 1px solid #e2e8f0; }
+.course-info-details > :not(summary), .course-info-reference > :not(summary) { margin-left: .85rem; margin-right: .85rem; }
 .course-info-fact-list { margin: 0; }
 .course-info-fact { display: grid; grid-template-columns: minmax(110px, 1fr) 2fr; gap: .6rem; padding: .55rem 0; border-bottom: 1px solid #e2e8f0; }
 .course-info-fact dt { color: #475569; font-weight: 600; }
@@ -43,6 +48,7 @@
 .course-info-list { padding-left: 1.3rem; }
 .course-info-note { font-size: .88rem; }
 .course-info-generated { padding: .85rem 1rem; border-left: 3px solid #137e4e; border-radius: 0 12px 12px 0; background: #eef9f3; }
+.course-info-description { color: #334155; white-space: pre-line; }
 .course-info-loading { color: #475569; }
 .course-info-explanation > p { white-space: pre-line; overflow-wrap: anywhere; }
 @media (max-width: 480px) {
