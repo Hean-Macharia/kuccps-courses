@@ -10065,6 +10065,20 @@ def _public_news_article(row):
     }
 
 
+def news_search_description(article):
+    """Produce a plain-text search summary for published news."""
+    from markupsafe import Markup
+    def plain(value):
+        return ' '.join(str(Markup(str(value or '')).striptags()).split())
+    summary = plain(article.get('excerpt'))
+    if len(summary) < 80:
+        title = plain(article.get('title')) or 'student course guidance'
+        summary = f'Read the Courses Checker update on {title}. Find related KCSE course guidance and student resources.'
+    if len(summary) > 160:
+        summary = summary[:157].rsplit(' ', 1)[0].rstrip(' ,.;:') + '…'
+    return summary
+
+
 @app.route('/news/<article_id>')
 def news_article(article_id):
     if not ObjectId.is_valid(article_id):
@@ -10079,7 +10093,7 @@ def news_article(article_id):
         abort(404)
     article = _public_news_article(row)
     return render_template('news_article.html', article=article, title=article['title'] + ' | Courses Checker',
-                           meta_description=article['excerpt'][:160] or 'Courses Checker student news and updates.',
+                           meta_description=news_search_description(article),
                            canonical_url=get_canonical_url('news_article', article_id=article_id))
 from flask import request, make_response
 import gzip

@@ -82,6 +82,29 @@ class SearchDiscoveryTests(unittest.TestCase):
                 self.assertTrue(page.schemas)
                 self.assertFalse(any('noindex' in r for r in page.robots))
 
+    def test_all_public_pages_have_valid_unique_head_signals(self):
+        from html import unescape
+        titles, descriptions = {}, {}
+        for path in sorted(PUBLIC_PATHS):
+            with self.subTest(path=path):
+                html = self.get(path).get_data(as_text=True)
+                head, separator, _ = html.partition('</head>')
+                self.assertTrue(separator)
+                head_signals = PageSignals()
+                head_signals.feed(head)
+                self.assertEqual(len(head_signals.descriptions), 1)
+                self.assertEqual(head_signals.canonicals, ['https://' + CANONICAL_HOST + path])
+                description = head_signals.descriptions[0].strip()
+                self.assertTrue(80 <= len(description) <= 160, description)
+                title = re.findall(r'<title\b[^>]*>(.*?)</title\s*>', head, re.I | re.S)
+                self.assertEqual(len(title), 1)
+                title = unescape(title[0]).strip()
+                self.assertTrue(title)
+                self.assertNotIn(title, titles, f'Duplicate title with {titles.get(title)}')
+                self.assertNotIn(description, descriptions, f'Duplicate description with {descriptions.get(description)}')
+                titles[title], descriptions[description] = path, path
+                self.assertRegex(html, r'(?is)<h1\b[^>]*>(?:(?!</?h[1-6]\b).)*</h1\s*>')
+
     def test_pathway_heading_and_description_markup(self):
         for path in ('degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'):
             with self.subTest(path=path):
@@ -91,6 +114,27 @@ class SearchDiscoveryTests(unittest.TestCase):
                 page.feed(html)
                 self.assertEqual(len(page.descriptions), 1)
                 self.assertTrue(80 <= len(page.descriptions[0]) <= 160)
+
+    def test_published_news_has_clean_search_metadata(self):
+        import app
+        from unittest.mock import Mock
+        article_id = '0123456789abcdef01234567'
+        row = {'_id': article_id, 'title': 'Choosing a diploma programme',
+               'excerpt': '<p>Diploma course selection</p>', 'is_published': True}
+        collection = Mock()
+        collection.find_one.return_value = row
+        with patch.object(app, 'database_connected', True), patch.object(app, 'news_collection', collection):
+            response = self.get('/news/' + article_id)
+        self.assertEqual(response.status_code, 200)
+        page = PageSignals()
+        page.feed(response.get_data(as_text=True))
+        self.assertEqual(len(page.descriptions), 1)
+        self.assertTrue(80 <= len(page.descriptions[0]) <= 160)
+        self.assertNotIn('<p>', page.descriptions[0])
+        self.assertEqual(page.canonicals, ['https://' + CANONICAL_HOST + '/news/' + article_id])
+        self.assertEqual(page.headings, 1)
+        long = app.news_search_description({'excerpt': 'Course guidance ' * 40})
+        self.assertLessEqual(len(long), 160)
 
     def test_guidance_covers_every_pathway_and_guide(self):
         self.assertEqual(set(PATHWAY_HELP), {'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'})
