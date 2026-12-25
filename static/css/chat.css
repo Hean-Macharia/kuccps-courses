@@ -210,7 +210,7 @@ body:has(.chat-page) .float-btn { display: none; }
   .chat-header h1 { font-size: 1rem; }
   .chat-messages { padding-inline: 11px; }
   .chat-suggestion { font-size: .82rem; }
-  .chat-tool-button { min-width: 40px; padding-inline: 6px; }
+  .chat-tool-button { min-width: 44px; min-height: 44px; padding-inline: 6px; }
 }
 
 @media (max-height: 640px) and (min-width: 761px) {
