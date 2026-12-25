@@ -216,7 +216,11 @@
         method: 'POST',
         signal: controller.signal,
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ message })
+        body: JSON.stringify({
+          message,
+          history: chatMessages.filter((item) => item.sender === 'user').slice(0, -1)
+            .slice(-3).map((item) => item.text.slice(0, 500))
+        })
       });
       const data = await response.json();
       if (!response.ok || !data.success || typeof data.response !== 'string') {

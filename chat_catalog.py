@@ -33,25 +33,57 @@ def _scalar(value):
     return str(value).strip()[:160] if isinstance(value, (str, int, float)) else ''
 
 
-def _read_collection(category, collection, terms):
-    query = {'$and': [
+def _institution_name(message):
+    """Extract an explicitly named institution from a direct question."""
+    text = re.sub(r"[?.!,;:]+$", '', message.strip()).strip()
+    text = re.sub(r'^(?:please\s+)?(?:tell me about|what do you know about|do you know about|'
+                  r'what courses (?:does|do)|which courses (?:does|do)|where (?:is|are)|'
+                  r'how (?:is|about)|what (?:is|about)|is)\s+', '', text, flags=re.I)
+    text = re.sub(r'\s+(?:located|based|situated|location|address|offer|offers|offering|'
+                  r'provide|provides|teach|teaches|its courses|and its courses|and its programmes)'
+                  r'\b.*$', '', text, flags=re.I).strip()
+    if not re.search(r'\b(?:university|college|institute|school)\b', text, re.I):
+        return None
+    words = re.findall(r'[a-z0-9]+', text.lower())
+    if len(words) < 2 or len(words) > 12:
+        return None
+    if re.search(r'\b(?:which|what|does|offer|courses|universities|colleges)\b', text, re.I):
+        return None
+    return text
+
+
+def _institution_matches(actual, requested):
+    # Allow a campus suffix while keeping similarly named institutions separate.
+    normalize = lambda value: ' '.join(re.findall(r'[a-z0-9]+', str(value or '').lower()))
+    actual, requested = normalize(actual), normalize(requested)
+    return bool(requested and (actual == requested or
+                actual.startswith(requested + ' ') and actual.endswith(' campus')))
+
+
+def _read_collection(category, collection, terms, institution=None):
+    if institution:
+        phrase = r'\s+'.join(re.escape(word) for word in re.findall(r'[a-z0-9]+', institution, re.I))
+        query = {'institution_name': {'$regex': r'^\s*' + phrase + r'(?:\s+.*\bcampus)?\s*$',
+                                      '$options': 'i'}}
+    else:
+        query = {'$and': [
         {'$or': [{field: {'$regex': re.escape(term), '$options': 'i'}}
                  for field in ('programme_name', 'course_name', 'institution_name')]}
         for term in terms
-    ]}
+        ]}
     with mongo_timeout(1.5):
         rows = collection.find(query, _FIELDS).max_time_ms(700).limit(12)
         return [(category, row) for row in rows]
 
 
-def lookup(message, catalogues):
+def lookup(message, catalogues, institution=None):
     """Return public matches and whether lookup completed. Never query user databases.
 
     catalogues contains (category, database, allowed collection names) tuples.
     A short deadline and bounded concurrency prevent slow searches blocking chat.
     """
     terms = _terms(message)
-    if not terms or not catalogues or not _SLOTS.acquire(blocking=False):
+    if (not terms and not institution) or not catalogues or not _SLOTS.acquire(blocking=False):
         return [], False
     try:
         selected = next((key for key in _CATEGORIES if re.search(r'\b' + key + r'\b', message, re.I)), None)
@@ -65,7 +97,7 @@ def lookup(message, catalogues):
                     submitted_all = False
                     continue
                 try:
-                    future = _POOL.submit(_read_collection, category, database[name], terms)
+                    future = _POOL.submit(_read_collection, category, database[name], terms, institution)
                 except Exception:
                     _JOBS.release()
                     submitted_all = False
@@ -82,7 +114,13 @@ def lookup(message, catalogues):
                 for category, row in future.result():
                     title = _scalar(row.get('programme_name') or row.get('course_name'))
                     school = _scalar(row.get('institution_name'))
+                    if institution:
+                        if title and _institution_matches(school, institution):
+                            matches.append((category, row, int(school.lower().strip() == institution.lower().strip()) + 1))
+                        continue
                     title_words, school_words = _words(title), _words(school)
+                    if not title_words.intersection(terms):
+                        continue
                     score = len(set(terms) & (title_words | school_words))
                     if not title or not score:
                         continue
@@ -154,12 +192,31 @@ def _fetch_school_location(name):
         return None
 
 
-def answer(message, catalogues=(), generate=None):
+def answer(message, catalogues=(), generate=None, history=()):
     """Answer product questions and present catalogue facts without model inference.
 
     generate is an optional existing provider for general, non-catalogue guidance.
     """
     q = message.lower().strip()
+    # Resolve only clear follow-ups from recent user questions. Never trust history
+    # as a source of facts or use assistant text as a catalogue identifier.
+    if re.fullmatch(r'(?:where (?:is|are) (?:it|they|that|the university|the college)(?: located| based| situated)?|'
+                    r'(?:what|which) (?:courses|programmes|programs) (?:does it offer|are offered)|'
+                    r'what about (?:its|their) (?:location|courses|programmes|requirements)|'
+                    r'what (?:are|is) (?:its|the) (?:location|requirements|entry requirements))[\s?.!]*', q):
+        recent = history[-3:] if isinstance(history, (list, tuple)) else ()
+        for previous in reversed(recent):
+            if not isinstance(previous, str) or len(previous) > 500:
+                continue
+            named = _institution_name(previous)
+            if named:
+                message = 'Where is ' + named + ' located?' if re.search(r'where|location', q) else 'Tell me about ' + named
+                q = message.lower()
+                break
+            if re.search(r'\b(bachelor|medicine|law|engineering|nursing|geoscience|computer science)\b', previous, re.I):
+                message = previous
+                q = message.lower().strip()
+                break
     category_links = _links(*_CATEGORIES.items())
     from educational_guides import SUPPORT_EMAIL
     if re.fullmatch(r'(?:hi|hello|hey|good (?:morning|afternoon|evening)|how (?:are you|r u|you doing|are you doing|is it going)|howdy|how’s it going)[\s!?.]*', q):
@@ -234,14 +291,23 @@ def answer(message, catalogues=(), generate=None):
                 'Courses Checker provides eligibility guidance.\n' + category_links)
 
     school_query = bool(re.search(r'\b(university|universities|colleges?|institutes?|institutions?|schools?|campus|located|location)\b', q))
-    course_query = bool(re.search(r'\b(courses?|programmes?|programs?|bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects|study|studying)\b', q))
+    course_query = bool(re.search(r'\b(courses?|programmes?|programs?|bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects|study|studying|medicine|law|engineering|nursing|geoscience|architecture|pharmacy|accounting|computing)\b', q))
     asking_for_providers = bool(re.search(r'\b(?:which|what)\s+(?:schools|universities|colleges|institutions)\b|\b(?:schools|universities|colleges)\s+(?:offer|offering|teach|that)\b', q))
-    school_focus = school_query and not asking_for_providers and not re.search(r'\b(bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects)\b', q)
+    scoped = re.search(r'\b(?:at|by|from)\s+(.+)$', message, re.I) if school_query else None
+    scoped_school = _institution_name(scoped.group(1)) if scoped else None
+    school_focus = school_query and not scoped_school and not asking_for_providers and not re.search(r'\b(bachelor|degree|diploma|certificate|artisan|kmtc|ttc|requirements|subjects|medicine|engineering|law|nursing|geoscience)\b', q)
     terms = _terms(message)
-    if (school_query or course_query) and terms:
-        matches, complete = lookup(message, catalogues)
+    institution = scoped_school or (_institution_name(message) if school_focus else None)
+    if (school_query or course_query) and (terms or institution):
+        matches, complete = lookup(message, catalogues, institution=institution)
+        if scoped_school:
+            course_terms = set(_terms(message[:scoped.start()]))
+            matches = [(cat, row) for cat, row in matches
+                       if _institution_matches(row.get('institution_name'), scoped_school)
+                       and course_terms and course_terms <= _words(row.get('programme_name') or row.get('course_name'))]
         if school_focus:
-            matches = [(cat, row) for cat, row in matches if set(terms) <= _words(row.get('institution_name'))]
+            matches = [(cat, row) for cat, row in matches
+                       if institution and _institution_matches(row.get('institution_name'), institution)]
         if not matches:
             detail = ('The catalogue lookup is currently unavailable or incomplete.' if not complete else
                       'I could not find an exact match in the Courses Checker catalogue.')
@@ -282,6 +348,10 @@ def answer(message, catalogues=(), generate=None):
                 continue
             seen.add(key)
             line = f'• {title} — {school or "institution not listed"} ({_CATEGORIES[category]})'
+            minimum = row.get('minimum_grade')
+            mean = _scalar(minimum.get('mean_grade')) if isinstance(minimum, dict) else _scalar(minimum)
+            if mean:
+                line += '\n  Minimum mean grade: ' + mean
             subjects = row.get('minimum_subject_requirements')
             if isinstance(subjects, dict):
                 values = [f'{_scalar(k)}: {_scalar(v)}' for k, v in list(subjects.items())[:12] if _scalar(k) and _scalar(v)]

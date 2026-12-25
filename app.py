@@ -6706,7 +6706,11 @@ def chat_api():
                     get_gemini_response(message, reference))
 
         # The chat renderer escapes text and only turns allowed URLs into links.
-        response = answer_courses_chat(user_message, catalogues, generate_guidance)
+        history = data.get('history', [])
+        if not isinstance(history, list):
+            history = []
+        history = [item[:500] for item in history[-3:] if isinstance(item, str)]
+        response = answer_courses_chat(user_message, catalogues, generate_guidance, history=history)
 
         return jsonify({
             'success': True,
