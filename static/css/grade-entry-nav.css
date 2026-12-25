@@ -3,56 +3,55 @@
   position: sticky;
   z-index: 20;
   top: 82px;
-  display: grid;
-  gap: 8px;
-  margin: 0 0 18px;
-  padding: 12px;
-  border: 1px solid #dce8e0;
-  border-radius: 16px;
-  background: rgba(255, 255, 255, .97);
-  box-shadow: 0 8px 22px rgba(7, 27, 47, .08);
-  backdrop-filter: blur(10px);
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 15px;
+  padding: 7px 0;
+  border-bottom: 1px solid #e2e8f0;
+  background: rgba(255, 255, 255, .98);
 }
-.grade-jump-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.grade-jump-title { margin: 0; color: #071b2f; font-size: .82rem; font-weight: 800; }
-.grade-jump-progress { margin: 0; color: #475569; font-size: .76rem; font-weight: 600; white-space: nowrap; }
-.grade-jump-links { display: flex; gap: 7px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: thin; overscroll-behavior-inline: contain; }
+.grade-jump-head { display: flex; flex: 0 0 auto; align-items: center; gap: 9px; }
+.grade-jump-title { margin: 0; color: #071b2f; font-size: .76rem; font-weight: 800; white-space: nowrap; }
+.grade-jump-progress { margin: 0; color: #64748b; font-size: .7rem; font-weight: 500; white-space: nowrap; }
+.grade-jump-links { display: flex; min-width: 0; flex: 1; gap: 0; overflow-x: auto; padding: 1px 0 3px; scrollbar-width: thin; overscroll-behavior-inline: contain; }
 .grade-jump-link {
+  position: relative;
   display: inline-flex;
-  min-height: 42px;
+  min-height: 32px;
   flex: 0 0 auto;
   align-items: center;
-  gap: 8px;
-  padding: 7px 11px;
-  border: 1px solid #dbe4e9;
-  border-radius: 999px;
-  background: #fff;
-  color: #334155;
+  gap: 5px;
+  padding: 3px 9px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #0f6a42;
   font: inherit;
-  font-size: .78rem;
-  font-weight: 700;
-  text-decoration: none;
-  transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease;
+  font-size: .74rem;
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .18s ease;
 }
+.grade-jump-link + .grade-jump-link::before { position: absolute; left: 0; color: #94a3b8; content: '·'; text-decoration: none; }
 .grade-jump-link:hover,
-.grade-jump-link:focus-visible { border-color: #8fc7a5; background: #eef9f3; color: #0f6a42; }
-.grade-jump-link:active { transform: scale(.98); }
-.grade-jump-count { color: #64748b; font-size: .7rem; font-variant-numeric: tabular-nums; }
-.grade-jump-link.has-grades { border-color: #b9dec8; background: #f4fbf6; color: #0f6a42; }
+.grade-jump-link:focus-visible { color: #08452f; }
+.grade-jump-count { color: #64748b; font-size: .66rem; font-variant-numeric: tabular-nums; text-decoration: none; }
 .grade-jump-link.has-grades .grade-jump-count { color: #0f6a42; }
 .grade-jump-nav :focus-visible { outline: 3px solid #137e4e; outline-offset: 2px; }
 .grade-subject-section { scroll-margin-top: 172px; }
 
 @media (max-width: 767px) {
-  .grade-jump-nav { top: 72px; gap: 7px; margin-bottom: 14px; padding: 10px; border-radius: 14px; }
-  .grade-jump-title { font-size: .78rem; }
-  .grade-jump-progress { font-size: .7rem; }
-  .grade-jump-link { min-height: 44px; padding-inline: 10px; }
+  .grade-jump-nav { top: 72px; display: grid; gap: 2px; margin-bottom: 12px; padding: 6px 0; }
+  .grade-jump-head { justify-content: space-between; }
+  .grade-jump-title { font-size: .72rem; }
+  .grade-jump-progress { font-size: .68rem; }
+  .grade-jump-links { width: 100%; }
+  .grade-jump-link { min-height: 30px; padding-inline: 8px; }
   .grade-subject-section { scroll-margin-top: 160px; }
-}
-
-@media (max-width: 380px) {
-  .grade-jump-head { align-items: flex-start; flex-direction: column; gap: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
