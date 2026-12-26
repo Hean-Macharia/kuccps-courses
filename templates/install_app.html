@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}Install Courses Checker on Android or iPhone | PWA Guide{% endblock %}
+{% block links %}<link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">{% endblock %}
+{% block content %}
+<div class="education-page">
+  <nav class="education-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a><span>/</span><span aria-current="page">Install app</span>
+  </nav>
+  <header class="education-hero">
+    <span class="education-label">Installable web app</span>
+    <h1>Install Courses Checker on your phone</h1>
+    <p>Add Courses Checker to your home screen for quick access. Previously opened pages and saved course information may be available offline; live checks, payments and chat need an internet connection.</p>
+  </header>
+  <div class="education-reading">
+    <article class="education-article">
+      <section aria-labelledby="android-install">
+        <h2 id="android-install">Android</h2>
+        <ol>
+          <li>Open <a href="{{ url_for('index') }}">Courses Checker</a> in Chrome.</li>
+          <li>Open the browser menu and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.</li>
+          <li>Confirm the prompt. Launch Courses Checker from your home screen.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="iphone-install">
+        <h2 id="iphone-install">iPhone</h2>
+        <ol>
+          <li>Open <a href="{{ url_for('index') }}">Courses Checker</a> in Safari.</li>
+          <li>Tap <strong>Share</strong>, then choose <strong>Add to Home Screen</strong>.</li>
+          <li>Confirm the name and tap <strong>Add</strong>. Open it from your home screen.</li>
+        </ol>
+      </section>
+      <section aria-labelledby="offline-install">
+        <h2 id="offline-install">Using it offline</h2>
+        <p>The installed app can reopen cached pages and information saved on the device. New eligibility assessments, payments, AI chat and other live services require connectivity. Reconnect and reopen the app to refresh online information.</p>
+      </section>
+    </article>
+    <aside class="education-side">
+      <h2>Start checking courses</h2>
+      {% for label, path in [('Degree','degree'),('Diploma','diploma'),('KMTC','kmtc'),('Certificate','certificate'),('Artisan','artisan'),('Teacher training','ttc')] %}
+      <a href="/{{ path }}">{{ label }} →</a>
+      {% endfor %}
+    </aside>
+  </div>
+</div>
+{% endblock %}

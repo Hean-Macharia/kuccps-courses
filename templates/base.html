@@ -37,7 +37,7 @@
   <link rel="apple-touch-icon" href="/static/icons/icon-152x152.png">
   <link rel="icon" href="/static/icons/icon-192x192.png" type="image/png">
   <title>{% block title %}{{ title|default('KCSE Course Eligibility Checker | Courses Checker', true)|striptags|trim|e }}{% endblock %}</title>
-  {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'] %}
+  {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc', 'install_app'] %}
     {% set schema_page_title = self.title()|striptags|trim %}
     {% include 'components/public_page_schema.html' %}
   {% endif %}
@@ -284,9 +284,9 @@ button,a,input,select,textarea{touch-action:manipulation}
       <a href="https://short-courses.onrender.com/" rel="noopener noreferrer" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-laptop-code"></i>Short Courses</a>
       <div class="sidebar-group-label" style="margin-top:14px;">Guides</div>
       <a href="/guides" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-list"></i>All Guides</a>
-      <a href="/guides/cluster-points" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-chart-bar"></i>Cluster Points</a>
-      <a href="/guides/kcse-requirements" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-file-alt"></i>KCSE Requirements</a>
-      <a href="/guides/scholarships" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-hand-holding-usd"></i>Scholarships</a>
+      <a href="{{ url_for('kuccps_guides.cluster_points') }}" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-chart-bar"></i>Cluster Points</a>
+      <a href="{{ url_for('kuccps_guides.kcse_admission') }}" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-file-alt"></i>KCSE Requirements</a>
+      <a href="{{ url_for('kuccps_guides.scholarships') }}" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-hand-holding-usd"></i>Scholarships</a>
 
       <div class="sidebar-group-label" style="margin-top:14px;">Company</div>
       <a href="/about" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-info-circle"></i>About Us</a>

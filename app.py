@@ -3901,6 +3901,7 @@ def sitemap_main():
         {'loc': '/about', 'priority': '0.7', 'freq': 'monthly'},
         {'loc': '/contact', 'priority': '0.6', 'freq': 'monthly'},
         {'loc': '/user-guide', 'priority': '0.7', 'freq': 'monthly'},
+        {'loc': '/install-app', 'priority': '0.5', 'freq': 'yearly'},
         {'loc': '/news', 'priority': '0.8', 'freq': 'weekly'},
         {'loc': '/guides', 'priority': '0.8', 'freq': 'monthly'},
         {'loc': '/chat', 'priority': '0.5', 'freq': 'monthly'},
@@ -4074,6 +4075,27 @@ def all_guides():
                          meta_description='Comprehensive guides for KUCCPS course selection, cluster points, admission requirements, and career planning.',
                          canonical_url=canonical)
 
+@app.route('/install-app')
+def install_app():
+    """Public instructions for installing Courses Checker as a PWA."""
+    return render_template(
+        'install_app.html',
+        title='Install Courses Checker on Android or iPhone | PWA Guide',
+        meta_description='Install Courses Checker on Android or iPhone for quick home-screen access and supported offline features.',
+    )
+
+@app.route('/guides/cluster-points')
+def legacy_guide_cluster_points():
+    return redirect(url_for('kuccps_guides.cluster_points'), code=301)
+
+@app.route('/guides/kcse-requirements')
+def legacy_guide_kcse_requirements():
+    return redirect(url_for('kuccps_guides.kcse_admission'), code=301)
+
+@app.route('/guides/scholarships')
+def legacy_guide_scholarships():
+    return redirect(url_for('kuccps_guides.scholarships'), code=301)
+
 @app.route('/guides/how-to-check-kuccps-courses-2026')
 def guide_kuccps_check():
     """Guide: How to check KUCCPS courses 2026"""
@@ -4171,7 +4193,7 @@ def inject_global_vars():
     endpoint = request.endpoint or ''
     public_search_endpoint = (
         endpoint in {'index', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc',
-                     'all_guides', 'all_news', 'news_article', 'about', 'contact', 'userguide', 'chat'}
+                     'all_guides', 'all_news', 'news_article', 'about', 'contact', 'userguide', 'chat', 'install_app'}
         or endpoint in {guide['route'] for guide in GUIDES.values()}
         or endpoint.startswith('kuccps_guides.')
     )
