@@ -9,7 +9,16 @@
   '@context': 'https://schema.org', '@type': 'Article',
   'headline': guide.title, 'description': guide.summary,
   'author': {'@type': 'Organization', 'name': 'Courses Checker'},
+  'publisher': {'@id': 'https://www.studentsplacement.co.ke/#organization'},
   'mainEntityOfPage': get_canonical_url(request.endpoint)
+}|tojson }}</script>
+<script type="application/ld+json">{{ {
+  '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+  'itemListElement': [
+    {'@type': 'ListItem', 'position': 1, 'name': 'Home', 'item': get_canonical_url('index')},
+    {'@type': 'ListItem', 'position': 2, 'name': 'Guides', 'item': get_canonical_url('all_guides')},
+    {'@type': 'ListItem', 'position': 3, 'name': guide.title, 'item': get_canonical_url(request.endpoint)}
+  ]
 }|tojson }}</script>
 {% endblock %}
 {% block content %}

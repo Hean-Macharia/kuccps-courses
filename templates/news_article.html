@@ -2,15 +2,25 @@
 {% block title %}{{ article.title }} | Courses Checker News{% endblock %}
 {% block links %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">
-{% set schema = {'@context':'https://schema.org','@type':'NewsArticle','headline':article.title,'description':article.excerpt,'author':{'@type':'Organization','name':'Courses Checker'},'mainEntityOfPage':get_canonical_url(request.endpoint, **request.view_args)} %}
+{% set article_url = get_canonical_url(request.endpoint, **request.view_args) %}
+{% set schema = {'@context':'https://schema.org','@type':'NewsArticle','headline':article.title,'description':article.excerpt,'author':{'@type':'Organization','name':'Courses Checker'},'publisher':{'@id':'https://www.studentsplacement.co.ke/#organization'},'mainEntityOfPage':article_url,'inLanguage':'en-KE'} %}
 {% if article.published_at %}{% set _ = schema.update({'datePublished': article.published_at.isoformat()}) %}{% endif %}
 {% if article.updated_at %}{% set _ = schema.update({'dateModified': article.updated_at.isoformat()}) %}{% endif %}
 {% if article.image_url %}{% set _ = schema.update({'image': article.image_url}) %}{% endif %}
 <script type="application/ld+json">{{ schema|tojson }}</script>
+<script type="application/ld+json">{{ {
+  '@context':'https://schema.org',
+  '@type':'BreadcrumbList',
+  'itemListElement':[
+    {'@type':'ListItem','position':1,'name':'Home','item':get_canonical_url('index')},
+    {'@type':'ListItem','position':2,'name':'News','item':get_canonical_url('all_news')},
+    {'@type':'ListItem','position':3,'name':article.title,'item':article_url}
+  ]
+}|tojson }}</script>
 {% endblock %}
 {% block content %}
 <div class="education-page">
-  <nav class="education-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span>/</span><a href="{{ url_for('all_news') }}">News</a><span>/</span><span aria-current="page">Update</span></nav>
+  <nav class="education-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span>/</span><a href="{{ url_for('all_news') }}">News</a><span>/</span><span aria-current="page">{{ article.title }}</span></nav>
   <header class="education-hero"><span class="education-label">Published update</span><h1>{{ article.title }}</h1>
   {% if article.published_at %}<p><time datetime="{{ article.published_at.isoformat() }}">{{ article.published_at.strftime('%d %B %Y') }}</time></p>{% endif %}</header>
   <div class="education-reading"><article class="education-article">
