@@ -4040,6 +4040,66 @@ def robots():
     response = make_response(robots_content)
     response.headers['Content-Type'] = 'text/plain; charset=utf-8'
     return response
+
+
+@app.route('/llms.txt')
+@cache.cached(timeout=3600)
+def llms_txt():
+    """Provide AI agents a concise, accurate map of public Courses Checker pages."""
+    content = f'''# Courses Checker
+
+> Courses Checker is an independent Kenyan education guidance platform. It lets students compare KCSE grades with course and institution records available in its catalogue. It does not submit KUCCPS applications, make placement decisions, or guarantee admission.
+
+The public site is for students and families exploring Kenyan degree, diploma, certificate, KMTC, artisan, technical and teacher-training options. Requirements, course availability, cut-offs and application dates can vary by programme, institution and placement cycle. Treat old cut-offs as historical context and confirm current requirements through official notices.
+
+## Start here
+
+- [Home](https://www.studentsplacement.co.ke/): Overview and course pathways.
+- [Degree eligibility checker](https://www.studentsplacement.co.ke/degree): Compare grades and cluster-point information with available degree records.
+- [Diploma checker](https://www.studentsplacement.co.ke/diploma): Compare overall and subject grades with available diploma records.
+- [Certificate checker](https://www.studentsplacement.co.ke/certificate): Explore certificate programme records.
+- [KMTC checker](https://www.studentsplacement.co.ke/kmtc): Explore health programme records.
+- [Artisan checker](https://www.studentsplacement.co.ke/artisan): Explore artisan and trade programme records.
+- [Teacher-training checker](https://www.studentsplacement.co.ke/ttc): Explore teacher-training programme records.
+- [Course and KCSE guides](https://www.studentsplacement.co.ke/guides): Explanations and planning guidance.
+- [News and updates](https://www.studentsplacement.co.ke/news): Public student updates.
+- [Course Assistant](https://www.studentsplacement.co.ke/chat): Answers about Courses Checker and its available course information.
+- [Install and offline guidance](https://www.studentsplacement.co.ke/install-app): PWA installation instructions.
+
+## Student guides
+
+- [How to check KUCCPS courses for 2027 planning](https://www.studentsplacement.co.ke/guides/how-to-check-kuccps-courses-2027)
+- [Cluster points explained](https://www.studentsplacement.co.ke/guides/kuccps-cluster-points-explained)
+- [KCSE admission requirements](https://www.studentsplacement.co.ke/guides/kcse-grades-university-admission)
+- [Diploma courses in Kenya](https://www.studentsplacement.co.ke/guides/diploma-courses-kenya)
+- [Certificate courses](https://www.studentsplacement.co.ke/guides/certificate-courses-requirements)
+- [KMTC courses and admission](https://www.studentsplacement.co.ke/guides/kmtc-courses-admission)
+- [Artisan courses](https://www.studentsplacement.co.ke/guides/artisan-courses-kenya)
+- [Teacher-training courses](https://www.studentsplacement.co.ke/guides/ttc-teacher-training-courses)
+- [KUCCPS application process](https://www.studentsplacement.co.ke/guides/kuccps-application-process)
+- [Scholarships and student funding](https://www.studentsplacement.co.ke/guides/scholarships-opportunities)
+
+## Official reference points
+
+- [KUCCPS placement information](https://kuccps.ac.ke/Placem): Official placement eligibility and process information.
+- [KUCCPS student portal](https://students.kuccps.ac.ke/): Official student applications and placement services.
+- [KMTC academic programmes](https://kmtc.ac.ke/study/academic-programmes): Official KMTC programme information.
+- [Higher Education Financing](https://www.hef.co.ke/): Official student funding information.
+
+## Site and contact
+
+- [XML sitemap index](https://www.studentsplacement.co.ke/sitemap-index.xml)
+- [About Courses Checker](https://www.studentsplacement.co.ke/about)
+- [Contact support](https://www.studentsplacement.co.ke/contact): info@studentsplacement.co.ke
+
+Private student records, results, accounts, payments, APIs and administrator pages are not public reference material. Never infer personal information from this site.
+'''
+    response = make_response(content)
+    response.headers['Content-Type'] = 'text/plain; charset=utf-8'
+    response.headers['Cache-Control'] = 'public, max-age=3600'
+    return response
+
+
 @app.route('/<key>.txt')
 def indexnow_key_file(key):
     import hmac
