@@ -14,6 +14,7 @@
             <a href="{{ url_for('admin_dashboard') }}" class="btn btn-outline-secondary me-2">
                 <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
             </a>
+            <a href="{{ url_for('admin_all_payment_issues') }}" class="btn btn-outline-success me-2">All verification records</a>
             <button onclick="location.reload()" class="btn btn-outline-primary">
                 <i class="fas fa-sync-alt me-2"></i>Refresh
             </button>
@@ -86,11 +87,10 @@
         <div class="card-body">
             <div class="row align-items-center">
                 <div class="col-md-8">
-                    <p class="mb-2"><strong>Batch Payment Verification</strong></p>
+                    <p class="mb-2"><strong>Local payment reconciliation</strong></p>
                     <p class="text-muted small mb-0">
                         <i class="fas fa-info-circle me-1"></i>
-                        This will check ALL pending payment issues against the database to verify if the payment exists.
-                        Issues with valid confirmed payments will be marked as verified. No course checking involved.
+                        This checks existing confirmed payment records. Use “Check Safaricom again” in the issue log for an unresolved report that needs a Daraja Transaction Status query.
                     </p>
                 </div>
                 <div class="col-md-4 text-end">
@@ -112,7 +112,7 @@
                         <option value="pending" selected>Pending Issues</option>
                         <option value="approved">Approved Issues</option>
                         <option value="deleted">Deleted Issues</option>
-                        <option value="verified">Verified Issues</option>
+                        <option value="rejected">Rejected Issues</option>
                         <option value="all">All Issues</option>
                     </select>
                 </div>

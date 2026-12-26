@@ -26,7 +26,8 @@
                     {% endif %}
                     {% endwith %}
 
-                    <form id="paymentIssueForm" method="POST" action="{{ url_for('submit_payment_issue') }}" enctype="multipart/form-data">
+                    <div id="paymentIssueFeedback" class="alert alert-info d-none" role="status" aria-live="polite"></div>
+                    <form id="paymentIssueReportForm" method="POST" action="{{ url_for('submit_payment_issue') }}" enctype="multipart/form-data">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
 
                         <!-- Email -->
@@ -47,6 +48,15 @@
                             <input type="text" class="form-control" id="index_number" name="index_number"
                                    placeholder="12345678901/2024" required>
                             <div class="form-text">Format: 11 digits / 4-digit year (e.g., 12345678901/2024)</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="account_number" class="form-label fw-bold">
+                                <i class="fas fa-barcode me-1 text-muted"></i>Paybill Account / Reference
+                            </label>
+                            <input type="text" class="form-control text-uppercase" id="account_number" name="account_number"
+                                   placeholder="As shown in the M-Pesa message" maxlength="24" required>
+                            <div class="form-text">Enter the account/reference shown in the confirmation SMS. For this checker it is usually your KCSE index number.</div>
                         </div>
 
                         <!-- M-PESA Receipt -->
@@ -82,7 +92,7 @@
                                 <i class="fas fa-camera me-1 text-muted"></i>M-PESA Message Screenshot
                             </label>
                             <input type="file" class="form-control" id="screenshot" name="screenshot"
-                                   accept="image/*" required>
+                                   accept="image/jpeg,image/png,image/webp" required>
                             <div class="form-text">
                                 <i class="fas fa-info-circle me-1"></i>
                                 Please upload a screenshot of your M-PESA confirmation message (max 5MB)
@@ -104,9 +114,9 @@
                             <i class="fas fa-info-circle me-2"></i>
                             <strong>What happens next?</strong>
                             <ul class="mb-0 mt-2">
-                                <li>Our support team will review your submission within 24-48 hours</li>
-                                <li>You'll receive an email confirmation when your issue is resolved</li>
-                                <li>Once verified, you'll be manually activated for the selected course category</li>
+                                <li>We check the receipt and account reference against the M-Pesa Paybill record.</li>
+                                <li>If confirmed, we restore access for the selected category and email you instructions to submit grades again at no extra charge.</li>
+                                <li>If verification is unavailable, the issue remains pending for support review. Do not pay again.</li>
                             </ul>
                         </div>
 
@@ -180,13 +190,16 @@
             e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         });
     }
+    const accountInput = document.getElementById('account_number');
+    if (accountInput) accountInput.addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9/._-]/g, ''); });
 
     // Form validation
-    const form = document.getElementById('paymentIssueForm');
+    const form = document.getElementById('paymentIssueReportForm');
     if (form) {
         form.addEventListener('submit', function(e) {
             const email = document.getElementById('email').value;
             const indexNumber = document.getElementById('index_number').value;
+            const accountNumber = document.getElementById('account_number').value.trim();
             const receipt = document.getElementById('mpesa_receipt').value;
             const category = document.getElementById('category').value;
             const screenshot = document.getElementById('screenshot').files[0];
@@ -207,10 +220,16 @@
                 return false;
             }
 
-            // Validate receipt
-            if (receipt.length < 5) {
+            if (!/^[A-Z0-9/._-]{1,24}$/i.test(accountNumber)) {
                 e.preventDefault();
-                alert('Please enter a valid M-PESA receipt (minimum 5 characters)');
+                alert('Please enter the Paybill account/reference shown in the M-Pesa message.');
+                return false;
+            }
+
+            // Validate receipt
+            if (!/^[A-Z0-9]{10}$/.test(receipt)) {
+                e.preventDefault();
+                alert('Please enter the 10-character M-Pesa receipt from the confirmation message.');
                 return false;
             }
 
@@ -236,19 +255,30 @@
             }
 
             // Check file type
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/jpg', 'image/heic'];
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
             if (!allowedTypes.includes(screenshot.type)) {
                 e.preventDefault();
                 alert('Please upload a valid image file (JPEG, PNG, or HEIC)');
                 return false;
             }
 
-            // Disable submit button
+            e.preventDefault();
+            // Submit securely and keep the student on the page while Daraja checks.
             const submitBtn = document.getElementById('submitBtn');
+            const feedback = document.getElementById('paymentIssueFeedback');
             submitBtn.disabled = true;
             submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
-
-            return true;
+            feedback.className = 'alert alert-info';
+            feedback.textContent = 'Submitting your report…';
+            fetch(form.action, {method: 'POST', body: new FormData(form)})
+                .then(async response => ({response, data: await response.json()}))
+                .then(({response, data}) => {
+                    feedback.className = `alert ${response.ok && data.success ? 'alert-success' : 'alert-danger'}`;
+                    feedback.textContent = data.message || data.error || 'We could not submit the report. Please contact support.';
+                    if (response.ok && data.success) form.reset();
+                })
+                .catch(() => { feedback.className = 'alert alert-danger'; feedback.textContent = 'Network error. Please try again or contact support. Do not pay again.'; })
+                .finally(() => { submitBtn.disabled = false; submitBtn.innerHTML = '<i class="fas fa-paper-plane me-2"></i>Submit Payment Issue'; });
         });
     }
 </script>

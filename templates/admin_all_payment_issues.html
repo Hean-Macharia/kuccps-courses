@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+{% block title %}Payment Issue Verification Log | Admin{% endblock %}
+{% block content %}
+<main class="container py-4 admin-payment-issue-log">
+  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-success fw-bold small mb-1">Administration</p>
+      <h1 class="h2 mb-1">Payment issue verification log</h1>
+      <p class="text-muted mb-0">Submitted reports, Safaricom checks, decisions, and email delivery.</p>
+    </div>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_payment_issues') }}">Pending queue</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="row g-3 mb-4" aria-label="Issue totals">
+    {% for key, label in [('all', 'All reports'), ('pending', 'Pending review'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('deleted', 'Deleted')] %}
+    <div class="col-6 col-lg">
+      <a class="card h-100 text-decoration-none border-0 shadow-sm" href="{{ url_for('admin_all_payment_issues', status=key) }}">
+        <div class="card-body py-3"><div class="small text-muted">{{ label }}</div><div class="fs-3 fw-bold text-dark">{{ counts[key]|default(0) }}</div></div>
+      </a>
+    </div>
+    {% endfor %}
+  </section>
+
+  <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter payment issues">
+    {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('deleted', 'Deleted')] %}
+    <a class="btn btn-sm {{ 'btn-success' if current_status == key else 'btn-outline-secondary' }}" href="{{ url_for('admin_all_payment_issues', status=key) }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  <div class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      {% if issues %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light"><tr>
+            <th>Submitted</th><th>Student / KCSE index</th><th>Category</th><th>Receipt / account reference</th><th>Decision</th><th>Safaricom verification</th><th>Evidence / actions</th>
+          </tr></thead>
+          <tbody>
+          {% for issue in issues %}
+            {% set status = issue.status|default('pending') %}
+            <tr>
+              <td class="text-nowrap small">{% if issue.created_at %}{{ issue.created_at.strftime('%Y-%m-%d %H:%M') if issue.created_at is not string else issue.created_at[:16] }}{% else %}—{% endif %}</td>
+              <td><strong>{{ issue.email|default('—') }}</strong><br><span class="small text-muted">{{ issue.index_number|default('—') }}</span></td>
+              <td>{{ (issue.category|default('not recorded'))|replace('_', ' ')|title }}</td>
+              <td><strong>{{ issue.mpesa_receipt|default('—') }}</strong><br><span class="small text-muted">Account: {{ issue.account_number|default('—') }}</span>
+                {% if issue.verified_amount %}<br><span class="small text-muted">Confirmed amount: KES {{ issue.verified_amount }}</span>{% endif %}</td>
+              <td>
+                {% if status == 'approved' %}<span class="badge text-bg-success">Approved</span>
+                {% elif status == 'rejected' %}<span class="badge text-bg-danger">Rejected</span>
+                {% elif status == 'deleted' %}<span class="badge text-bg-secondary">Deleted</span>
+                {% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}
+                {% if issue.email_sent is defined %}<div class="small mt-1 {{ 'text-success' if issue.email_sent else 'text-muted' }}">Email {{ 'sent' if issue.email_sent else 'not sent' }}</div>{% endif %}
+              </td>
+              <td>
+                <div class="fw-semibold">{{ (issue.verification_status|default('not checked'))|replace('_', ' ')|title }}</div>
+                {% if issue.verification_message or issue.verification_result_description or issue.rejection_reason %}<div class="small text-muted" style="max-width:24rem">{{ issue.rejection_reason|default(issue.verification_message|default(issue.verification_result_description)) }}</div>{% endif %}
+                {% if issue.verified_at %}<div class="small text-muted">Verified {{ issue.verified_at.strftime('%Y-%m-%d %H:%M') if issue.verified_at is not string else issue.verified_at[:16] }}</div>{% endif %}
+              </td>
+              <td class="text-nowrap">
+                {% if issue.screenshot_url %}<a class="btn btn-sm btn-outline-primary" href="{{ issue.screenshot_url }}" target="_blank" rel="noopener">View screenshot</a>{% else %}<span class="small text-muted">No screenshot</span>{% endif %}
+                {% if issue.retry_available %}
+                  <form class="mt-2" method="post" action="{{ url_for('admin_retry_payment_issue_verification', issue_id=issue._id) }}">
+                    <button class="btn btn-sm btn-outline-success" type="submit">Check Safaricom again</button>
+                  </form>
+                {% endif %}
+                {% if issue.notes %}<details class="mt-2"><summary class="small">Student note</summary><div class="small text-muted text-wrap">{{ issue.notes }}</div></details>{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="p-5 text-center"><h2 class="h5">No payment issue reports found</h2><p class="text-muted mb-0">Choose another status filter or wait for a new submission.</p></div>
+      {% endif %}
+    </div>
+  </div>
+</main>
+<style>
+.admin-payment-issue-log .card{border-radius:16px}.admin-payment-issue-log th{white-space:nowrap;font-size:.8rem}.admin-payment-issue-log td{font-size:.9rem;min-width:120px}.admin-payment-issue-log td:nth-child(2){min-width:210px}.admin-payment-issue-log td:nth-child(6){min-width:230px}
+</style>
+{% endblock %}

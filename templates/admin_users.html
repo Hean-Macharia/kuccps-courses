@@ -11,7 +11,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">KUCCPS Admin</a>
+            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">KUCCPS Admin</a>
             <div class="navbar-nav">
                 <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
                 <a class="nav-link" href="{{ url_for('admin_payments') }}">Payments</a>
@@ -60,7 +60,7 @@
                                 </td>
                                 <td>
                                     {% if user.last_activity != 'N/A' %}
-                                    {{ user.last_activity.strftime('%Y-%m-%d %H:%M') }}
+                                    {{ user.last_activity[:16] if user.last_activity is string else user.last_activity.strftime('%Y-%m-%d %H:%M') }}
                                     {% else %}
                                     N/A
                                     {% endif %}
