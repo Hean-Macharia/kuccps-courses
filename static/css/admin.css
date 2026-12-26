@@ -154,6 +154,24 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
   border-color: #f2dfaa;
 }
 
+.admin-overview-card {
+  min-height: 155px;
+  border-left: 4px solid var(--admin-green);
+  border-radius: 16px;
+  transition: transform .2s cubic-bezier(.22, 1, .36, 1), box-shadow .2s ease, border-color .2s ease;
+}
+.admin-overview-card:hover { transform: translateY(-2px); box-shadow: 0 12px 24px rgba(7, 27, 47, .09); }
+.admin-overview-card .card-body { display: flex; min-width: 0; flex-direction: column; align-items: flex-start; padding: 1rem; }
+.admin-overview-icon { display: grid; width: 36px; height: 36px; margin-bottom: .55rem; place-items: center; color: var(--admin-green-dark); background: var(--admin-green-soft); border-radius: 11px; }
+.admin-overview-label { color: #405365; font-size: .76rem; font-weight: 800; line-height: 1.35; }
+.admin-overview-value { margin-top: .2rem; color: var(--admin-navy); font-size: clamp(1.18rem, 1.8vw, 1.6rem); line-height: 1.2; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.admin-overview-help { margin-top: auto; padding-top: .5rem; color: var(--admin-muted); font-size: .72rem; line-height: 1.4; }
+.admin-overview-success { border-left-color: #16804e; }
+.admin-overview-failed { border-left-color: #b42318; }
+.admin-overview-failed .admin-overview-icon { color: #a3211b; background: #fff1f0; }
+.admin-overview-pending { border-left-color: #a36b00; }
+.admin-overview-pending .admin-overview-icon { color: #735300; background: #fff7df; }
+
 .payment-summary-card {
   min-height: 178px;
   border-radius: 17px;

@@ -54,6 +54,45 @@
         {% endif %}
         {% endwith %}
 
+        <section class="row g-3 mt-2 mb-4 admin-overview-grid" aria-label="Payment and support overview">
+            <div class="col-6 col-xl-3">
+                <a class="card admin-overview-card h-100 text-decoration-none" href="{{ url_for('admin_payment_management') }}">
+                    <div class="card-body"><span class="admin-overview-icon"><i class="fas fa-coins" aria-hidden="true"></i></span>
+                        <span class="admin-overview-label">Confirmed revenue</span>
+                        <strong class="admin-overview-value">KES {{ "%.2f"|format(payment_stats.total_revenue|default(0)) }}</strong>
+                        <span class="admin-overview-help">{{ payment_stats.confirmed_payments|default(0) }} successful payments · View payment report</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card admin-overview-card admin-overview-success h-100 text-decoration-none" href="{{ url_for('admin_payment_management', status='successful') }}">
+                    <div class="card-body"><span class="admin-overview-icon"><i class="fas fa-circle-check" aria-hidden="true"></i></span>
+                        <span class="admin-overview-label">Successful payments</span>
+                        <strong class="admin-overview-value">{{ payment_stats.confirmed_payments|default(0) }}</strong>
+                        <span class="admin-overview-help">KES {{ "%.2f"|format(payment_stats.total_revenue|default(0)) }} confirmed · Open successful list</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card admin-overview-card admin-overview-failed h-100 text-decoration-none" href="{{ url_for('admin_payment_management', status='failed') }}">
+                    <div class="card-body"><span class="admin-overview-icon"><i class="fas fa-circle-exclamation" aria-hidden="true"></i></span>
+                        <span class="admin-overview-label">Failed or cancelled</span>
+                        <strong class="admin-overview-value">{{ payment_stats.failed_payments|default(0) }}</strong>
+                        <span class="admin-overview-help">KES {{ "%.2f"|format(payment_stats.failed_amount|default(0)) }} · Open failed list</span>
+                    </div>
+                </a>
+            </div>
+            <div class="col-6 col-xl-3">
+                <a class="card admin-overview-card admin-overview-pending h-100 text-decoration-none" href="{{ url_for('admin_payment_issues') }}">
+                    <div class="card-body"><span class="admin-overview-icon"><i class="fas fa-list-check" aria-hidden="true"></i></span>
+                        <span class="admin-overview-label">Payment issues to review</span>
+                        <strong class="admin-overview-value">{{ issue_stats.pending|default(0) }}</strong>
+                        <span class="admin-overview-help">{{ issue_stats.accepted|default(0) }} awaiting Safaricom · {{ issue_stats.email_failed|default(0) }} email failures</span>
+                    </div>
+                </a>
+            </div>
+        </section>
+
         <!-- Admin Cards Row 1 -->
         <div class="row mt-4">
             <!-- Payments Card -->

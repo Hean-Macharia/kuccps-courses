@@ -216,6 +216,7 @@
                                 <th>M-Pesa Receipt</th>
                                 <th>Transaction Ref</th>
                                 <th>Date</th>
+                                <th>Record</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -260,6 +261,7 @@
                                     N/A
                                     {% endif %}
                                 </td>
+                                <td>{% if payment.get('transaction_ref') and payment.get('payment_method') != 'manual_activation' and not payment.get('is_manual_activation') and not (payment.get('transaction_ref') or '').startswith('MANUAL_') %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('admin_payment_transaction_detail', transaction_ref=payment.get('transaction_ref')) }}">Details</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
                             </tr>
                             {% endfor %}
                         </tbody>

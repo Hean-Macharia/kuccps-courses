@@ -2674,6 +2674,19 @@ def admin_all_payment_issues():
         for issue in issues:
             if isinstance(issue.get('_id'), ObjectId):
                 issue['_id'] = str(issue['_id'])
+    elif status == 'accepted':
+        issues = list(payment_issues_collection.find({'verification_status': 'query_accepted'}).sort('created_at', -1)) if database_connected and payment_issues_collection is not None else []
+        for issue in issues:
+            if isinstance(issue.get('_id'), ObjectId):
+                issue['_id'] = str(issue['_id'])
+    elif status == 'email_failed':
+        issues = list(payment_issues_collection.find({
+            'verification_status': {'$in': ['verified', 'not_found', 'reference_mismatch']},
+            'email_sent': False
+        }).sort('updated_at', -1)) if database_connected and payment_issues_collection is not None else []
+        for issue in issues:
+            if isinstance(issue.get('_id'), ObjectId):
+                issue['_id'] = str(issue['_id'])
     else:
         issues = get_all_payment_issues(status)
 
@@ -9374,7 +9387,24 @@ def admin_dashboard():
         flash("Please login as administrator", "error")
         return redirect(url_for('admin_login'))
 
-    return render_template('admin_dashboard.html')
+    payment_stats = calculate_payment_statistics()
+    issue_stats = {'pending': 0, 'accepted': 0, 'email_failed': 0}
+    if database_connected and payment_issues_collection is not None:
+        try:
+            issue_stats['pending'] = payment_issues_collection.count_documents({
+                'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+            })
+            issue_stats['accepted'] = payment_issues_collection.count_documents({
+                'verification_status': 'query_accepted'
+            })
+            issue_stats['email_failed'] = payment_issues_collection.count_documents({
+                'verification_status': {'$in': ['verified', 'not_found', 'reference_mismatch']},
+                'email_sent': False
+            })
+        except Exception as exc:
+            logging.warning('Could not load admin payment issue summary (%s)', type(exc).__name__)
+
+    return render_template('admin_dashboard.html', payment_stats=payment_stats, issue_stats=issue_stats)
 
 @app.route('/admin/auth', methods=['POST'])
 def admin_authentication():
@@ -9781,6 +9811,22 @@ def admin_payment_management():
                          page=page,
                          total_pages=total_pages,
                          total_records=total_records)
+
+
+@app.route('/admin/payment-transactions/<transaction_ref>')
+def admin_payment_transaction_detail(transaction_ref):
+    """Show the saved callback and receipt trail for one checkout request."""
+    if not session.get('admin_logged_in'):
+        flash("Please login as administrator", "error")
+        return redirect(url_for('admin_login'))
+    if not database_connected:
+        abort(503)
+
+    history_collection = _payment_history_source()
+    transaction = history_collection.find_one({'transaction_ref': transaction_ref}) if history_collection is not None else None
+    if not transaction:
+        abort(404)
+    return render_template('admin_payment_transaction_detail.html', transaction=transaction)
 
 def _payment_amount_value(payment):
     """Return a safe numeric amount for legacy and current payment records."""
@@ -10952,7 +10998,7 @@ def after_request_handler(response):
         # form hooks, routes, scripts, or page-specific markup.
         try:
             html = response.get_data(as_text=True)
-            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-payment-statuses-20261226">'
+            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-payment-ops-20261226">'
             if '</head>' in html and '/static/css/admin.css' not in html:
                 response.set_data(html.replace('</head>', f'{admin_stylesheet}</head>', 1))
         except Exception:
