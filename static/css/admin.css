@@ -154,6 +154,52 @@ select:focus-visible, textarea:focus-visible, summary:focus-visible {
   border-color: #f2dfaa;
 }
 
+.payment-summary-card {
+  min-height: 178px;
+  border-radius: 17px;
+}
+.payment-summary-card .card-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1rem;
+}
+.payment-summary-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  margin-bottom: .7rem;
+  place-items: center;
+  color: var(--admin-green-dark);
+  background: var(--admin-green-soft);
+  border: 1px solid #d6ecdf;
+  border-radius: 12px;
+}
+.payment-summary-label { color: #405365; font-size: .78rem; font-weight: 750; line-height: 1.35; }
+.payment-summary-value { margin-top: .25rem; color: var(--admin-navy); font-size: clamp(1.25rem, 2vw, 1.8rem); font-weight: 850; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.payment-summary-foot { margin-top: auto; padding-top: .55rem; color: var(--admin-muted); font-size: .73rem; line-height: 1.4; overflow-wrap: anywhere; }
+.payment-summary-success .payment-summary-icon { color: #0e663f; background: #e8f7ee; }
+.payment-summary-failed .payment-summary-icon { color: #a3211b; background: #fff1f0; border-color: #f2c4c1; }
+.payment-summary-pending .payment-summary-icon { color: #735300; background: #fff7df; border-color: #f0d98f; }
+.payment-summary-unknown .payment-summary-icon { color: #475569; background: #f1f5f9; border-color: #dbe2ea; }
+.verification-summary-item {
+  display: flex;
+  min-height: 58px;
+  align-items: center;
+  justify-content: space-between;
+  gap: .6rem;
+  padding: .7rem .8rem;
+  color: #405365;
+  background: #f8fafc;
+  border: 1px solid var(--admin-border);
+  border-radius: 12px;
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.verification-summary-item strong { color: var(--admin-navy); font-size: 1.1rem; font-variant-numeric: tabular-nums; }
+.admin-payment-issue-log table { min-width: 980px; }
+.admin-payment-issue-log .verification-summary-grid { row-gap: .5rem; }
+
 .card {
   min-width: 0;
   color: var(--admin-navy);

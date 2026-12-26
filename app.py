@@ -3,7 +3,7 @@ import base64
 from datetime import datetime, timedelta
 from flask_caching import Cache
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, make_response, Response, abort
-from pymongo import MongoClient
+from pymongo import MongoClient, UpdateOne
 from courses import get_user_courses, save_user_courses
 from pymongo.errors import ConnectionFailure, ServerSelectionTimeoutError
 from dotenv import load_dotenv
@@ -656,6 +656,7 @@ db_Teachers = None
 db_certificate = None
 db_artisan = None
 user_payments_collection = None
+payment_transactions_collection = None
 user_courses_collection = None
 user_baskets_collection = None
 admin_activations_collection = None
@@ -666,7 +667,7 @@ payment_issues_collection = None
 def initialize_database():
     """Initialize database connections with robust error handling and fixed index creation"""
     global db, db_user_data, db_diploma, db_kmtc, db_certificate, db_artisan, db_Teachers
-    global user_payments_collection, user_courses_collection, user_baskets_collection, admin_activations_collection, payment_issues_collection
+    global user_payments_collection, payment_transactions_collection, user_courses_collection, user_baskets_collection, admin_activations_collection, payment_issues_collection
     global database_connected, client
 
     max_retries = 3
@@ -848,6 +849,59 @@ def initialize_database():
                 print(f"❌ Error initializing user_payments collection: {str(e)}")
                 user_payments_collection = None
                 collections_initialized = False
+
+            # Immutable-per-checkout history used by admin revenue reports.
+            # user_payments is intentionally keyed by student/category and can
+            # be overwritten on retry, so it cannot serve as a transaction ledger.
+            try:
+                payment_transactions_collection = db_user_data['payment_transactions']
+                payment_transactions_collection.create_index(
+                    [('transaction_ref', 1)], unique=True, name='payment_transaction_ref_unique'
+                )
+                payment_transactions_collection.create_index(
+                    [('created_at', -1)], name='payment_transaction_created_at'
+                )
+
+                migration_collection = db_user_data['schema_migrations']
+                migration_id = 'payment_transactions_legacy_snapshot_v1'
+                if not migration_collection.find_one({'_id': migration_id}):
+                    legacy_ops = []
+                    for payment in user_payments_collection.find({}):
+                        transaction_ref = str(payment.get('transaction_ref') or '').strip()
+                        if not transaction_ref or transaction_ref == 'N/A' or transaction_ref.startswith('MANUAL_'):
+                            continue
+                        legacy_ops.append(UpdateOne(
+                            {'transaction_ref': transaction_ref},
+                            {'$setOnInsert': {
+                                'transaction_ref': transaction_ref,
+                                'email': payment.get('email'),
+                                'index_number': payment.get('index_number'),
+                                'level': payment.get('level'),
+                                'payment_amount': payment.get('payment_amount', 0),
+                                'payment_confirmed': payment.get('payment_confirmed') is True,
+                                'payment_status': payment.get('payment_status') or (
+                                    'confirmed' if payment.get('payment_confirmed') is True else 'unclassified'
+                                ),
+                                'mpesa_receipt': payment.get('mpesa_receipt'),
+                                'created_at': payment.get('created_at') or datetime.now(),
+                                'payment_date': payment.get('payment_date'),
+                                'legacy_snapshot': True
+                            }},
+                            upsert=True
+                        ))
+                    if legacy_ops:
+                        payment_transactions_collection.bulk_write(legacy_ops, ordered=False)
+                    migration_collection.update_one(
+                        {'_id': migration_id},
+                        {'$setOnInsert': {'completed_at': datetime.now(), 'copied_records': len(legacy_ops)}},
+                        upsert=True
+                    )
+                    print(f"✅ Payment transaction history initialized; copied {len(legacy_ops)} current legacy records")
+            except Exception as e:
+                # The payment access flow can continue using user_payments even
+                # if optional historical reporting collection setup fails.
+                payment_transactions_collection = None
+                print(f"⚠️ Payment transaction history unavailable: {type(e).__name__}")
 
             # ===== USER BASKETS COLLECTION =====
             try:
@@ -2146,6 +2200,7 @@ def api_manual_activation_advanced():
                     'transaction_ref': f"MANUAL_{mpesa_receipt}",
                     'payment_amount': 0,  # No charge for manual activation
                     'payment_confirmed': True,  # 🔥 CRITICAL: Set to True
+                    'payment_status': 'manual_activation',
                     'payment_method': 'manual_activation',
                     'activated_by': session.get('admin_username', 'admin'),
                     'created_at': datetime.now(),
@@ -2623,11 +2678,27 @@ def admin_all_payment_issues():
         issues = get_all_payment_issues(status)
 
     counts = {'all': 0, 'pending': 0, 'approved': 0, 'rejected': 0, 'deleted': 0}
+    verification_counts = {
+        'queued': 0, 'accepted': 0, 'verified': 0, 'unavailable': 0,
+        'not_found': 0, 'reference_mismatch': 0, 'email_sent': 0,
+        'email_failed': 0
+    }
     if database_connected and payment_issues_collection is not None:
         counts['all'] = payment_issues_collection.count_documents({})
         counts['pending'] = payment_issues_collection.count_documents({'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}})
         for state in ('approved', 'rejected', 'deleted'):
             counts[state] = payment_issues_collection.count_documents({'status': state})
+        verification_counts['queued'] = payment_issues_collection.count_documents({'verification_status': 'queued'})
+        verification_counts['accepted'] = payment_issues_collection.count_documents({'verification_status': 'query_accepted'})
+        verification_counts['verified'] = payment_issues_collection.count_documents({'verification_status': 'verified'})
+        verification_counts['unavailable'] = payment_issues_collection.count_documents({'verification_status': 'unavailable'})
+        verification_counts['not_found'] = payment_issues_collection.count_documents({'verification_status': 'not_found'})
+        verification_counts['reference_mismatch'] = payment_issues_collection.count_documents({'verification_status': 'reference_mismatch'})
+        verification_counts['email_sent'] = payment_issues_collection.count_documents({'email_sent': True})
+        verification_counts['email_failed'] = payment_issues_collection.count_documents({
+            'verification_status': {'$in': ['verified', 'not_found', 'reference_mismatch']},
+            'email_sent': False
+        })
 
     for issue in issues:
         requested_at = issue.get('verification_requested_at')
@@ -2641,7 +2712,8 @@ def admin_all_payment_issues():
     return render_template('admin_all_payment_issues.html',
                          issues=issues,
                          current_status=status,
-                         counts=counts)
+                         counts=counts,
+                         verification_counts=verification_counts)
 
 # --- News Model ---
 # --- News Model ---
@@ -4362,6 +4434,7 @@ def update_transaction_ref(email, index_number, level, transaction_ref):
                 'transaction_ref': transaction_ref,
                 'payment_amount': session.get('payment_amount', 1),
                 'payment_confirmed': False,  # 🔥 Critical: Not confirmed
+                'payment_status': 'pending',
                 'created_at': datetime.now().isoformat()
             }
         print(f"✅ Transaction reference updated in session: {transaction_ref}")
@@ -4373,10 +4446,15 @@ def update_transaction_ref(email, index_number, level, transaction_ref):
             {'$set': {
                 'transaction_ref': transaction_ref,
                 'payment_confirmed': False,  # 🔥 Critical: Not confirmed
+                'payment_status': 'pending',
                 'updated_at': datetime.now()
             }},
             upsert=True
         )
+        _record_payment_transaction(transaction_ref, {
+            'email': email, 'index_number': index_number, 'level': level,
+            'payment_amount': session.get('payment_amount', 1)
+        })
         print(f"✅ Transaction reference updated in database: {transaction_ref}")
     except Exception as e:
         print(f"❌ Error updating transaction reference: {str(e)}")
@@ -4389,6 +4467,7 @@ def update_transaction_ref(email, index_number, level, transaction_ref):
             'transaction_ref': transaction_ref,
             'payment_amount': session.get('payment_amount', 1),
             'payment_confirmed': False,
+            'payment_status': 'pending',
             'created_at': datetime.now().isoformat()
         }
 def check_existing_user_data(email, index_number):
@@ -4434,6 +4513,7 @@ def mark_payment_confirmed(transaction_ref, mpesa_receipt=None):
         for key in list(session.keys()):
             if isinstance(session.get(key), dict) and session[key].get('transaction_ref') == transaction_ref:
                 session[key]['payment_confirmed'] = True
+                session[key]['payment_status'] = 'confirmed'
                 session[key]['mpesa_receipt'] = mpesa_receipt
                 session[key]['payment_date'] = datetime.now().isoformat()
 
@@ -4451,10 +4531,15 @@ def mark_payment_confirmed(transaction_ref, mpesa_receipt=None):
             {'transaction_ref': transaction_ref},
             {'$set': {
                 'payment_confirmed': True,
+                'payment_status': 'confirmed',
                 'mpesa_receipt': mpesa_receipt,
                 'payment_date': datetime.now()
             }}
         )
+        _update_payment_transaction(transaction_ref, {
+            'payment_confirmed': True, 'payment_status': 'confirmed',
+            'mpesa_receipt': mpesa_receipt, 'payment_date': datetime.now()
+        })
 
         if result.modified_count > 0:
             print(f"✅ Payment confirmed in database: {transaction_ref} with receipt: {mpesa_receipt}")
@@ -4601,6 +4686,7 @@ def mark_payment_confirmed_by_account(account_number, mpesa_receipt, amount=None
         for key in session:
             if session[key].get('index_number') == account_number:
                 session[key]['payment_confirmed'] = True
+                session[key]['payment_status'] = 'confirmed'
                 session[key]['mpesa_receipt'] = mpesa_receipt
                 if amount:
                     session[key]['payment_amount'] = amount
@@ -4610,6 +4696,7 @@ def mark_payment_confirmed_by_account(account_number, mpesa_receipt, amount=None
     try:
         update_data = {
             'payment_confirmed': True,
+            'payment_status': 'confirmed',
             'mpesa_receipt': mpesa_receipt,
             'payment_date': datetime.now()
         }
@@ -4620,6 +4707,12 @@ def mark_payment_confirmed_by_account(account_number, mpesa_receipt, amount=None
             {'index_number': account_number},
             {'$set': update_data}
         )
+        confirmed_payment = user_payments_collection.find_one(
+            {'index_number': account_number, 'payment_confirmed': True},
+            {'transaction_ref': 1}
+        )
+        if confirmed_payment:
+            _update_payment_transaction(confirmed_payment.get('transaction_ref'), update_data)
         return result.modified_count > 0
     except Exception as e:
         print(f"❌ Error marking payment confirmed by account: {str(e)}")
@@ -5247,6 +5340,7 @@ def save_user_payment(email, index_number, level, transaction_ref=None, amount=1
             'transaction_ref': transaction_ref,
             'payment_amount': amount,
             'payment_confirmed': False,
+            'payment_status': 'pending',
             'created_at': datetime.now().isoformat()
         }
         return
@@ -5258,6 +5352,7 @@ def save_user_payment(email, index_number, level, transaction_ref=None, amount=1
         'transaction_ref': transaction_ref,
         'payment_amount': amount,
         'payment_confirmed': False,
+        'payment_status': 'pending',
         'created_at': datetime.now()
     }
 
@@ -5289,6 +5384,10 @@ def update_transaction_ref(email, index_number, level, transaction_ref):
                 'payment_confirmed': False
             }}
         )
+        _record_payment_transaction(transaction_ref, {
+            'email': email, 'index_number': index_number, 'level': level,
+            'payment_amount': session.get('payment_amount', 1)
+        })
         print(f"✅ Transaction reference updated: {transaction_ref}")
     except Exception as e:
         print(f"❌ Error updating transaction reference: {str(e)}")
@@ -5619,6 +5718,7 @@ def create_manual_activation_payment(email, index_number, flow, mpesa_receipt):
         'mpesa_receipt': mpesa_receipt,
         'payment_amount': existing_payment.get('payment_amount', 100) if existing_payment else 100,
         'payment_confirmed': True,  # 🔥 FIXED: Set to True
+        'payment_status': 'manual_activation',
         'payment_method': 'manual_activation',
         'activated_by': 'admin',
         'created_at': existing_payment.get('created_at', datetime.now()) if existing_payment else datetime.now(),
@@ -7647,8 +7747,35 @@ def _process_mpesa_callback(data):
         except (TypeError, ValueError):
             result_code = -1
  
-        if result_code != 0 or not txn_ref:
-            print(f"⚠️ Callback: result_code={result_code}, no action")
+        if not txn_ref:
+            print(f"⚠️ Callback: result_code={result_code}, transaction reference missing")
+            return
+
+        if result_code != 0:
+            # Keep provider-declared failures separate from payments that are
+            # still waiting for a callback. This is reporting metadata only;
+            # payment_confirmed remains the access-control source of truth.
+            result_description = str(stk.get('ResultDesc') or 'Safaricom did not confirm this payment.')[:300]
+            if database_connected and user_payments_collection is not None:
+                failure_status = 'cancelled' if result_code == 1032 else 'failed'
+                user_payments_collection.update_one(
+                    {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
+                    {'$set': {
+                        'payment_status': failure_status,
+                        'payment_result_code': result_code,
+                        'payment_result_description': result_description,
+                        'callback_received': True,
+                        'callback_time': datetime.now(),
+                        'failed_at': datetime.now()
+                    }}
+                )
+                _update_payment_transaction(txn_ref, {
+                    'payment_status': failure_status, 'payment_result_code': result_code,
+                    'payment_result_description': result_description,
+                    'callback_received': True, 'callback_time': datetime.now(),
+                    'failed_at': datetime.now()
+                })
+            print(f"⚠️ Callback: result_code={result_code}, provider-declared payment failure recorded when storage is available")
             return
 
         # Extract receipt and amount
@@ -7663,6 +7790,18 @@ def _process_mpesa_callback(data):
  
         if not mpesa_receipt or amount is None:
             logging.warning("M-Pesa callback missing receipt or amount")
+            if database_connected and user_payments_collection is not None:
+                user_payments_collection.update_one(
+                    {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
+                    {'$set': {'payment_status': 'verification_error',
+                              'payment_result_description': 'Successful callback did not include receipt and amount.',
+                              'callback_received': True, 'callback_time': datetime.now()}}
+                )
+                _update_payment_transaction(txn_ref, {
+                    'payment_status': 'verification_error',
+                    'payment_result_description': 'Successful callback did not include receipt and amount.',
+                    'callback_received': True, 'callback_time': datetime.now()
+                })
             return
 
         if not database_connected:
@@ -7673,8 +7812,13 @@ def _process_mpesa_callback(data):
         # before changing payment state. A receipt may only be attached once.
         pending_payment = user_payments_collection.find_one(
             {'transaction_ref': txn_ref},
-            {'payment_amount': 1, 'payment_confirmed': 1}
+            {'payment_amount': 1, 'payment_confirmed': 1, 'email': 1, 'index_number': 1, 'level': 1}
         )
+        if not pending_payment and payment_transactions_collection is not None:
+            pending_payment = payment_transactions_collection.find_one(
+                {'transaction_ref': txn_ref},
+                {'payment_amount': 1, 'payment_confirmed': 1, 'email': 1, 'index_number': 1, 'level': 1}
+            )
         if not pending_payment:
             logging.warning("M-Pesa callback references an unknown transaction")
             return
@@ -7686,16 +7830,54 @@ def _process_mpesa_callback(data):
             expected_amount = float(pending_payment.get('payment_amount'))
         except (TypeError, ValueError):
             logging.warning("M-Pesa callback amount is invalid")
+            user_payments_collection.update_one(
+                {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
+                {'$set': {'payment_status': 'verification_error',
+                          'payment_result_description': 'Callback amount could not be validated.',
+                          'callback_received': True, 'callback_time': datetime.now()}}
+            )
+            _update_payment_transaction(txn_ref, {
+                'payment_status': 'verification_error',
+                'payment_result_description': 'Callback amount could not be validated.',
+                'callback_received': True, 'callback_time': datetime.now()
+            })
             return
         if not math.isfinite(received_amount) or not math.isfinite(expected_amount) or received_amount != expected_amount:
             logging.warning("M-Pesa callback amount did not match pending payment")
+            user_payments_collection.update_one(
+                {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
+                {'$set': {'payment_status': 'verification_error',
+                          'payment_result_description': 'Callback amount did not match the expected payment amount.',
+                          'callback_received': True, 'callback_time': datetime.now()}}
+            )
+            _update_payment_transaction(txn_ref, {
+                'payment_status': 'verification_error',
+                'payment_result_description': 'Callback amount did not match the expected payment amount.',
+                'callback_received': True, 'callback_time': datetime.now()
+            })
             return
         receipt_owner = user_payments_collection.find_one(
             {'mpesa_receipt': mpesa_receipt, 'transaction_ref': {'$ne': txn_ref}},
             {'_id': 1}
         )
+        if not receipt_owner and payment_transactions_collection is not None:
+            receipt_owner = payment_transactions_collection.find_one(
+                {'mpesa_receipt': mpesa_receipt, 'transaction_ref': {'$ne': txn_ref}},
+                {'_id': 1}
+            )
         if receipt_owner:
             logging.warning("M-Pesa callback receipt was already used")
+            user_payments_collection.update_one(
+                {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
+                {'$set': {'payment_status': 'verification_error',
+                          'payment_result_description': 'Receipt was already attached to another payment record.',
+                          'callback_received': True, 'callback_time': datetime.now()}}
+            )
+            _update_payment_transaction(txn_ref, {
+                'payment_status': 'verification_error',
+                'payment_result_description': 'Receipt was already attached to another payment record.',
+                'callback_received': True, 'callback_time': datetime.now()
+            })
             return
 
         # Conditional update makes callback processing idempotent under retries.
@@ -7703,6 +7885,9 @@ def _process_mpesa_callback(data):
             {'transaction_ref': txn_ref, 'payment_confirmed': {'$ne': True}},
             {'$set': {
                 'payment_confirmed': True,
+                'payment_status': 'confirmed',
+                'payment_result_code': 0,
+                'payment_result_description': str(stk.get('ResultDesc') or 'Payment confirmed.')[:300],
                 'mpesa_receipt':     mpesa_receipt,
                 'payment_amount':    amount,
                 'payment_date':      datetime.now(),
@@ -7710,10 +7895,41 @@ def _process_mpesa_callback(data):
                 'callback_time':     datetime.now()
             }}
         )
-
-        if result.modified_count == 0:
-            logging.info("M-Pesa callback was already processed or no longer pending")
+        if result.modified_count == 0 and pending_payment.get('payment_confirmed') is True:
+            logging.info("M-Pesa callback was already processed")
             return
+
+        # A later retry can replace the current student/category row before an
+        # earlier checkout callback arrives. Record that successful checkout
+        # and restore access on the current row without losing the ledger row.
+        if result.modified_count == 0:
+            payment_identity = {
+                'email': pending_payment.get('email'),
+                'index_number': pending_payment.get('index_number'),
+                'level': pending_payment.get('level')
+            }
+            if all(payment_identity.values()):
+                user_payments_collection.update_one(
+                    payment_identity,
+                    {'$set': {
+                        'payment_confirmed': True, 'payment_status': 'confirmed',
+                        'payment_result_code': 0,
+                        'payment_result_description': str(stk.get('ResultDesc') or 'Payment confirmed.')[:300],
+                        'mpesa_receipt': mpesa_receipt, 'payment_amount': amount,
+                        'payment_date': datetime.now(), 'callback_received': True,
+                        'callback_time': datetime.now()
+                    }},
+                    upsert=True
+                )
+
+        _update_payment_transaction(txn_ref, {
+            'payment_confirmed': True, 'payment_status': 'confirmed',
+            'payment_result_code': 0,
+            'payment_result_description': str(stk.get('ResultDesc') or 'Payment confirmed.')[:300],
+            'mpesa_receipt': mpesa_receipt, 'payment_amount': amount,
+            'payment_date': datetime.now(), 'callback_received': True,
+            'callback_time': datetime.now()
+        })
  
         logging.info("M-Pesa payment confirmed")
  
@@ -7722,6 +7938,12 @@ def _process_mpesa_callback(data):
             {'transaction_ref': txn_ref},
             {'email': 1, 'index_number': 1, 'level': 1}
         )
+        if not payment:
+            payment = {
+                'email': pending_payment.get('email'),
+                'index_number': pending_payment.get('index_number'),
+                'level': pending_payment.get('level')
+            }
         if not payment:
             return
 
@@ -9299,16 +9521,25 @@ def admin_payments():
         statistics = {
             'total_payments': 0,
             'total_amount': 0,
+            'total_revenue': 0.0,
             'first_category_count': 0,
             'additional_category_count': 0,
             'failed_payments': 0,
+            'failed_amount': 0.0,
+            'pending_payments': 0,
+            'pending_amount': 0.0,
+            'needs_review_payments': 0,
+            'needs_review_amount': 0.0,
+            'unclassified_payments': 0,
+            'unclassified_amount': 0.0,
             'confirmed_payments': 0,
             'manual_activations': 0
         }
 
         if database_connected:
             # Get all payments
-            all_payments = list(user_payments_collection.find().sort('created_at', -1))
+            history_collection = _payment_history_source()
+            all_payments = list(history_collection.find().sort('created_at', -1)) if history_collection is not None else []
 
             for payment in all_payments:
                 payment_data = {
@@ -9320,26 +9551,48 @@ def admin_payments():
                     'mpesa_receipt': payment.get('mpesa_receipt', 'N/A'),
                     'transaction_ref': payment.get('transaction_ref', 'N/A'),
                     'created_at': payment.get('created_at', 'N/A'),
-                    'payment_date': payment.get('payment_date', 'N/A')
+                    'payment_date': payment.get('payment_date', 'N/A'),
+                    'payment_status': payment.get('payment_status'),
+                    'payment_result_description': payment.get('payment_result_description'),
+                    'is_manual_activation': _is_manual_payment_record(payment)
                 }
                 payments_data.append(payment_data)
 
                 # Calculate statistics
+                payment_amount = _payment_amount_value(payment)
                 statistics['total_payments'] += 1
-                statistics['total_amount'] += payment_data['payment_amount']
+                if payment_data['is_manual_activation']:
+                    statistics['manual_activations'] += 1
+                else:
+                    statistics['total_amount'] += payment_amount
 
-                if payment_data['payment_confirmed']:
+                if payment_data['payment_confirmed'] and not payment_data['is_manual_activation']:
                     statistics['confirmed_payments'] += 1
-                    # Determine if first or additional category
-                    if payment_data['payment_amount'] == 2:
+                    statistics['total_revenue'] += payment_amount
+                    if payment_amount == 2:
                         statistics['first_category_count'] += 1
                     else:
                         statistics['additional_category_count'] += 1
-                else:
+                elif payment_data['payment_status'] in {'failed', 'cancelled', 'timeout'}:
                     statistics['failed_payments'] += 1
+                    statistics['failed_amount'] += payment_amount
+                elif payment_data['payment_status'] in {'pending', 'verification_error'}:
+                    if payment_data['payment_status'] == 'pending':
+                        statistics['pending_payments'] += 1
+                        statistics['pending_amount'] += payment_amount
+                    else:
+                        statistics['needs_review_payments'] += 1
+                        statistics['needs_review_amount'] += payment_amount
+                elif not payment_data['payment_confirmed']:
+                    statistics['unclassified_payments'] += 1
+                    statistics['unclassified_amount'] += payment_amount
 
             # Get manual activations count
-            statistics['manual_activations'] = admin_activations_collection.count_documents({'is_active': True})
+            statistics['manual_activations'] = max(
+                statistics['manual_activations'],
+                admin_activations_collection.count_documents({'is_active': True})
+                if admin_activations_collection is not None else 0
+            )
 
         else:
             # Session fallback for statistics
@@ -9444,7 +9697,11 @@ def admin_payment_management():
         daily_payments = get_daily_payment_summary()
 
         # FIX: Compare with None instead of bool()
-        if database_connected and user_payments_collection is not None:
+        history_collection = user_payments_collection
+        if status_filter != 'manual':
+            history_collection = _payment_history_source()
+
+        if database_connected and history_collection is not None:
             # Build filter query
             filter_query = {}
 
@@ -9467,23 +9724,40 @@ def admin_payment_management():
                 except ValueError:
                     flash("Invalid end date format", "error")
 
-            # Status filter
-            if status_filter == 'confirmed':
-                filter_query['payment_confirmed'] = True
+            # Keep provider-confirmed, failed, pending, legacy, and no-charge
+            # admin activations distinct in the payment table.
+            if status_filter == 'successful':
+                filter_query.update({
+                    'payment_confirmed': True,
+                    'payment_method': {'$ne': 'manual_activation'},
+                    'is_manual_activation': {'$ne': True},
+                    'transaction_ref': {'$not': {'$regex': '^MANUAL_'}}
+                })
             elif status_filter == 'failed':
-                filter_query['payment_confirmed'] = False
+                filter_query['payment_status'] = {'$in': ['failed', 'cancelled', 'timeout']}
+            elif status_filter == 'pending':
+                filter_query['payment_status'] = {'$in': ['pending', 'verification_error']}
+            elif status_filter == 'unclassified':
+                filter_query['payment_confirmed'] = {'$ne': True}
+                filter_query['payment_status'] = {'$in': ['unclassified', None]}
+            elif status_filter == 'manual':
+                filter_query['$or'] = [
+                    {'payment_method': 'manual_activation'},
+                    {'is_manual_activation': True},
+                    {'transaction_ref': {'$regex': '^MANUAL_'}}
+                ]
 
             # Get payments with pagination
             page = int(request.args.get('page', 1))
             limit = 50
             skip = (page - 1) * limit
 
-            payment_records = list(user_payments_collection.find(filter_query)
+            payment_records = list(history_collection.find(filter_query)
                                   .sort('created_at', -1)
                                   .skip(skip)
                                   .limit(limit))
 
-            total_records = user_payments_collection.count_documents(filter_query)
+            total_records = history_collection.count_documents(filter_query)
             total_pages = (total_records + limit - 1) // limit if total_records > 0 else 1
 
     except Exception as e:
@@ -9508,14 +9782,89 @@ def admin_payment_management():
                          total_pages=total_pages,
                          total_records=total_records)
 
+def _payment_amount_value(payment):
+    """Return a safe numeric amount for legacy and current payment records."""
+    try:
+        amount = float((payment or {}).get('payment_amount', 0) or 0)
+        return amount if math.isfinite(amount) and amount >= 0 else 0.0
+    except (TypeError, ValueError, OverflowError):
+        return 0.0
+
+
+def _payment_history_source():
+    """Return the append-only checkout ledger when it is available."""
+    if payment_transactions_collection is not None:
+        return payment_transactions_collection
+    return user_payments_collection
+
+
+def _record_payment_transaction(transaction_ref, record):
+    """Create one history row per Safaricom checkout request; never overwrite it."""
+    if payment_transactions_collection is None or not transaction_ref:
+        return False
+    transaction_ref = str(transaction_ref).strip()
+    if not transaction_ref or transaction_ref.startswith('MANUAL_'):
+        return False
+    payload = {
+        'transaction_ref': transaction_ref,
+        'email': record.get('email'),
+        'index_number': record.get('index_number'),
+        'level': record.get('level'),
+        'payment_amount': record.get('payment_amount', 0),
+        'payment_confirmed': False,
+        'payment_status': 'pending',
+        'mpesa_receipt': None,
+        'created_at': datetime.now(),
+        'legacy_snapshot': False
+    }
+    try:
+        payment_transactions_collection.update_one(
+            {'transaction_ref': transaction_ref}, {'$setOnInsert': payload}, upsert=True
+        )
+        return True
+    except Exception as exc:
+        logging.warning('Could not record payment transaction (%s)', type(exc).__name__)
+        return False
+
+
+def _update_payment_transaction(transaction_ref, updates):
+    """Update reporting status for a checkout without changing access decisions."""
+    if payment_transactions_collection is None or not transaction_ref:
+        return False
+    try:
+        payment_transactions_collection.update_one(
+            {'transaction_ref': str(transaction_ref)}, {'$set': updates}
+        )
+        return True
+    except Exception as exc:
+        logging.warning('Could not update payment transaction status (%s)', type(exc).__name__)
+        return False
+
+
+def _is_manual_payment_record(payment):
+    payment = payment or {}
+    return (payment.get('payment_method') == 'manual_activation'
+            or payment.get('is_manual_activation') is True
+            or str(payment.get('transaction_ref') or '').startswith('MANUAL_'))
+
+
 def calculate_payment_statistics():
     """Calculate comprehensive payment statistics with safe defaults"""
     # Initialize stats with default values
     stats = {
         'total_payments': 0,
+        'total_recorded_amount': 0.0,
         'total_revenue': 0.0,
         'confirmed_payments': 0,
         'failed_payments': 0,
+        'failed_amount': 0.0,
+        'pending_payments': 0,
+        'pending_amount': 0.0,
+        'needs_review_payments': 0,
+        'needs_review_amount': 0.0,
+        'unclassified_payments': 0,
+        'unclassified_amount': 0.0,
+        'manual_activations': 0,
         'today_payments': 0,
         'today_revenue': 0.0,
         'weekly_payments': 0,
@@ -9527,7 +9876,8 @@ def calculate_payment_statistics():
     }
 
     # FIX: Compare with None instead of not
-    if not database_connected or user_payments_collection is None:
+    history_collection = _payment_history_source()
+    if not database_connected or history_collection is None:
         print("⚠️ Database not connected for statistics calculation")
         return stats
 
@@ -9535,62 +9885,93 @@ def calculate_payment_statistics():
         print("📊 Calculating payment statistics...")
 
         # Get all payments
-        all_payments = list(user_payments_collection.find({}))
+        all_payments = list(history_collection.find({}))
         stats['total_payments'] = len(all_payments)
 
         print(f"📊 Total payments found: {stats['total_payments']}")
 
-        # Calculate confirmed vs failed
+        # Confirmed, provider-declared failures, pending attempts, and legacy
+        # unclassified records are separate so a missing callback is not
+        # incorrectly counted as a failed payment.
         confirmed_count = 0
         total_revenue = 0.0
 
         for payment in all_payments:
-            amount = float(payment.get('payment_amount', 0))
-            if payment.get('payment_confirmed'):
+            amount = _payment_amount_value(payment)
+            if _is_manual_payment_record(payment):
+                stats['manual_activations'] += 1
+                continue
+            stats['total_recorded_amount'] += amount
+            payment_status = str(payment.get('payment_status') or '').casefold()
+            if payment.get('payment_confirmed') is True:
                 confirmed_count += 1
                 total_revenue += amount
+            elif payment_status in {'failed', 'cancelled', 'timeout'}:
+                stats['failed_payments'] += 1
+                stats['failed_amount'] += amount
+            elif payment_status == 'pending':
+                stats['pending_payments'] += 1
+                stats['pending_amount'] += amount
+            elif payment_status == 'verification_error':
+                stats['needs_review_payments'] += 1
+                stats['needs_review_amount'] += amount
+            else:
+                stats['unclassified_payments'] += 1
+                stats['unclassified_amount'] += amount
 
         stats['confirmed_payments'] = confirmed_count
-        stats['failed_payments'] = stats['total_payments'] - confirmed_count
         stats['total_revenue'] = total_revenue
         stats['average_transaction'] = total_revenue / confirmed_count if confirmed_count > 0 else 0.0
+        if admin_activations_collection is not None:
+            stats['manual_activations'] = admin_activations_collection.count_documents({'is_active': True})
 
-        print(f"📊 Confirmed: {confirmed_count}, Failed: {stats['failed_payments']}, Revenue: {total_revenue}")
+        print(f"📊 Confirmed: {confirmed_count}, Failed: {stats['failed_payments']}, Pending: {stats['pending_payments']}, Unclassified: {stats['unclassified_payments']}, Revenue: {total_revenue}")
 
         # Today's statistics
         today_start = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
-        today_payments = list(user_payments_collection.find({
+        today_payments = list(history_collection.find({
             'created_at': {'$gte': today_start},
             'payment_confirmed': True
         }))
 
         stats['today_payments'] = len(today_payments)
-        stats['today_revenue'] = sum(float(p.get('payment_amount', 0)) for p in today_payments)
+        paid_today = [p for p in today_payments if not _is_manual_payment_record(p)]
+        stats['today_payments'] = len(paid_today)
+        stats['today_revenue'] = sum(_payment_amount_value(p) for p in paid_today)
 
         # Weekly statistics (last 7 days)
         week_start = today_start - timedelta(days=7)
-        weekly_payments = list(user_payments_collection.find({
+        weekly_payments = list(history_collection.find({
             'created_at': {'$gte': week_start},
             'payment_confirmed': True
         }))
 
         stats['weekly_payments'] = len(weekly_payments)
-        stats['weekly_revenue'] = sum(float(p.get('payment_amount', 0)) for p in weekly_payments)
+        paid_weekly = [p for p in weekly_payments if not _is_manual_payment_record(p)]
+        stats['weekly_payments'] = len(paid_weekly)
+        stats['weekly_revenue'] = sum(_payment_amount_value(p) for p in paid_weekly)
 
         # Monthly statistics (last 30 days)
         month_start = today_start - timedelta(days=30)
-        monthly_payments = list(user_payments_collection.find({
+        monthly_payments = list(history_collection.find({
             'created_at': {'$gte': month_start},
             'payment_confirmed': True
         }))
 
         stats['monthly_payments'] = len(monthly_payments)
-        stats['monthly_revenue'] = sum(float(p.get('payment_amount', 0)) for p in monthly_payments)
+        paid_monthly = [p for p in monthly_payments if not _is_manual_payment_record(p)]
+        stats['monthly_payments'] = len(paid_monthly)
+        stats['monthly_revenue'] = sum(_payment_amount_value(p) for p in paid_monthly)
 
         # Top categories by revenue
         try:
             pipeline = [
-                {'$match': {'payment_confirmed': True}},
+                {'$match': {
+                    'payment_confirmed': True,
+                    'payment_method': {'$ne': 'manual_activation'},
+                    'is_manual_activation': {'$ne': True},
+                    'transaction_ref': {'$not': {'$regex': '^MANUAL_'}}
+                }},
                 {'$group': {
                     '_id': '$level',
                     'total_revenue': {'$sum': '$payment_amount'},
@@ -9600,7 +9981,7 @@ def calculate_payment_statistics():
                 {'$limit': 5}
             ]
 
-            top_categories = list(user_payments_collection.aggregate(pipeline))
+            top_categories = list(history_collection.aggregate(pipeline))
             stats['top_categories'] = top_categories
             print(f"📊 Top categories: {len(top_categories)}")
         except Exception as e:
@@ -9620,7 +10001,8 @@ def get_daily_payment_summary(days=30):
     daily_data = []
 
     # FIX: Compare with None instead of bool()
-    if not database_connected or user_payments_collection is None:
+    history_collection = _payment_history_source()
+    if not database_connected or history_collection is None:
         return daily_data
 
     try:
@@ -9631,7 +10013,10 @@ def get_daily_payment_summary(days=30):
         pipeline = [
             {'$match': {
                 'created_at': {'$gte': start_date},
-                'payment_confirmed': True
+                'payment_confirmed': True,
+                'payment_method': {'$ne': 'manual_activation'},
+                'is_manual_activation': {'$ne': True},
+                'transaction_ref': {'$not': {'$regex': '^MANUAL_'}}
             }},
             {'$group': {
                 '_id': {
@@ -9645,7 +10030,7 @@ def get_daily_payment_summary(days=30):
             {'$sort': {'_id': 1}}
         ]
 
-        daily_results = list(user_payments_collection.aggregate(pipeline))
+        daily_results = list(history_collection.aggregate(pipeline))
 
         for result in daily_results:
             date_id = result['_id']
@@ -9663,12 +10048,15 @@ def get_daily_payment_summary(days=30):
 
     return daily_data
 def delete_failed_payments():
-    """Delete all payments with payment_confirmed=False"""
+    """Delete only provider-declared failed/cancelled attempts, never pending rows."""
     if not database_connected:
         return 0
 
     try:
-        result = user_payments_collection.delete_many({'payment_confirmed': False})
+        result = user_payments_collection.delete_many({
+            'payment_confirmed': {'$ne': True},
+            'payment_status': {'$in': ['failed', 'cancelled', 'timeout']}
+        })
         deleted_count = result.deleted_count
         print(f"🗑️ Deleted {deleted_count} failed payment records")
         return deleted_count
@@ -9690,21 +10078,28 @@ def admin_export_payments():
             return redirect(url_for('admin_payment_management'))
 
         # Get all confirmed payments
-        payments = list(user_payments_collection.find({'payment_confirmed': True}))
+        history_collection = _payment_history_source()
+        payments = list(history_collection.find({
+            'payment_confirmed': True,
+            'payment_method': {'$ne': 'manual_activation'},
+            'is_manual_activation': {'$ne': True}
+        }))
 
         # Create CSV content
-        csv_content = "Index Number,Email,Level,Amount,M-Pesa Receipt,Transaction Ref,Date\n"
+        csv_content = "Index Number,Email,Level,Amount,Status,M-Pesa Receipt,Transaction Ref,Date\n"
 
         for payment in payments:
             index_number = payment.get('index_number', '')
             email = payment.get('email', '')
             level = payment.get('level', '')
             amount = payment.get('payment_amount', 0)
+            payment_status = payment.get('payment_status') or ('confirmed' if payment.get('payment_confirmed') else 'unclassified')
             receipt = payment.get('mpesa_receipt', '')
             transaction_ref = payment.get('transaction_ref', '')
-            date = payment.get('created_at', datetime.now()).strftime('%Y-%m-%d %H:%M:%S')
+            created_at = payment.get('created_at', datetime.now())
+            date = created_at.strftime('%Y-%m-%d %H:%M:%S') if hasattr(created_at, 'strftime') else str(created_at)
 
-            csv_content += f'"{index_number}","{email}","{level}",{amount},"{receipt}","{transaction_ref}","{date}"\n'
+            csv_content += f'"{index_number}","{email}","{level}",{amount},"{payment_status}","{receipt}","{transaction_ref}","{date}"\n'
 
         # Create response with CSV file
         response = make_response(csv_content)
@@ -10557,7 +10952,7 @@ def after_request_handler(response):
         # form hooks, routes, scripts, or page-specific markup.
         try:
             html = response.get_data(as_text=True)
-            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-dashboard-cards-20261226">'
+            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-payment-statuses-20261226">'
             if '</head>' in html and '/static/css/admin.css' not in html:
                 response.set_data(html.replace('</head>', f'{admin_stylesheet}</head>', 1))
         except Exception:
@@ -11520,7 +11915,9 @@ def api_pending_issues_count():
 
     try:
         if database_connected and payment_issues_collection is not None:
-            count = payment_issues_collection.count_documents({'status': 'pending'})
+            count = payment_issues_collection.count_documents({
+                'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+            })
             return jsonify({'count': count})
         return jsonify({'count': 0})
     except Exception as e:
@@ -11545,14 +11942,16 @@ def api_recent_activity():
 
             for payment in recent_payments:
                 created_at = payment.get('created_at')
-                time_str = created_at.strftime('%H:%M') if created_at else 'Unknown'
+                time_str = created_at.strftime('%H:%M') if hasattr(created_at, 'strftime') else (str(created_at)[11:16] if created_at else 'Unknown')
+                confirmed = payment.get('payment_confirmed') is True
+                payment_state = 'confirmed' if confirmed else str(payment.get('payment_status') or 'unclassified').replace('_', ' ')
 
                 activities.append({
-                    'title': f"Payment: {payment.get('level', 'Unknown').upper()}",
+                    'title': f"Payment {payment_state}: {payment.get('level', 'Unknown').upper()}",
                     'description': f"{payment.get('email', 'Unknown email')} - {payment.get('payment_amount', 0)} KES",
                     'time': time_str,
                     'icon': 'money-bill-wave',
-                    'color': 'success'
+                    'color': 'success' if confirmed else ('danger' if payment.get('payment_status') in ['failed', 'cancelled', 'timeout'] else 'warning')
                 })
 
         # Get recent manual activations
@@ -11563,7 +11962,7 @@ def api_recent_activity():
 
             for activation in recent_activations:
                 activated_at = activation.get('activated_at')
-                time_str = activated_at.strftime('%H:%M') if activated_at else 'Unknown'
+                time_str = activated_at.strftime('%H:%M') if hasattr(activated_at, 'strftime') else (str(activated_at)[11:16] if activated_at else 'Unknown')
 
                 activities.append({
                     'title': "Manual Activation",
@@ -11575,20 +11974,23 @@ def api_recent_activity():
 
         # Get recent payment issues
         if database_connected and payment_issues_collection is not None:
-            recent_issues = list(payment_issues_collection.find({'status': 'pending'})
+            recent_issues = list(payment_issues_collection.find({
+                'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+            })
                                 .sort('created_at', -1)
                                 .limit(5))
 
             for issue in recent_issues:
                 created_at = issue.get('created_at')
-                time_str = created_at.strftime('%H:%M') if created_at else 'Unknown'
+                time_str = created_at.strftime('%H:%M') if hasattr(created_at, 'strftime') else (str(created_at)[11:16] if created_at else 'Unknown')
+                state = str(issue.get('verification_status') or 'pending').replace('_', ' ')
 
                 activities.append({
-                    'title': "Payment Issue Reported",
+                    'title': f"Payment issue: {state}",
                     'description': f"{issue.get('email', 'Unknown email')} - Receipt: {issue.get('mpesa_receipt', 'N/A')}",
                     'time': time_str,
                     'icon': 'exclamation-triangle',
-                    'color': 'danger'
+                    'color': 'warning'
                 })
 
         # Sort by time (most recent first) and limit to 10

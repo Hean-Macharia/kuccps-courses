@@ -91,52 +91,40 @@
         {% endif %}
         {% endwith %}
 
-        <!-- Statistics Dashboard -->
-        <div class="row mb-4">
-            <div class="col-xl-3 col-md-6">
-                <div class="card stat-card border-primary">
-                    <div class="card-body text-center">
-                        <i class="fas fa-money-bill-wave fa-2x text-primary mb-3"></i>
-                        <h3 class="text-primary">Ksh {{ "%.2f"|format(stats.total_revenue) if stats and stats.total_revenue else 0 }}</h3>
-                        <p class="text-muted">Total Revenue</p>
-                        <small class="text-muted">{{ stats.total_payments if stats and stats.total_payments else 0 }} payments total</small>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-xl-3 col-md-6">
-                <div class="card stat-card border-success">
-                    <div class="card-body text-center">
-                        <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
-                        <h3 class="text-success">{{ stats.confirmed_payments if stats and stats.confirmed_payments else 0 }}</h3>
-                        <p class="text-muted">Confirmed Payments</p>
-                        <small class="text-muted">Ksh {{ "%.2f"|format(stats.average_transaction) if stats and stats.average_transaction else 0 }} average</small>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-xl-3 col-md-6">
-                <div class="card stat-card border-warning">
-                    <div class="card-body text-center">
-                        <i class="fas fa-calendar-day fa-2x text-warning mb-3"></i>
-                        <h3 class="text-warning">{{ stats.today_payments if stats and stats.today_payments else 0 }}</h3>
-                        <p class="text-muted">Today's Payments</p>
-                        <small class="text-muted">Ksh {{ stats.today_revenue if stats and stats.today_revenue else 0 }} revenue</small>
-                    </div>
-                </div>
-            </div>
-            
-            <div class="col-xl-3 col-md-6">
-                <div class="card stat-card border-info">
-                    <div class="card-body text-center">
-                        <i class="fas fa-calendar-week fa-2x text-info mb-3"></i>
-                        <h3 class="text-info">{{ stats.weekly_payments if stats and stats.weekly_payments else 0 }}</h3>
-                        <p class="text-muted">Weekly Payments</p>
-                        <small class="text-muted">Ksh {{ stats.weekly_revenue if stats and stats.weekly_revenue else 0 }} revenue</small>
-                    </div>
-                </div>
-            </div>
+        <!-- Payment totals: old records without a callback outcome stay unclassified. -->
+        <div class="row g-3 mb-4 payment-summary-grid">
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Payment records</div><div class="payment-summary-value">{{ stats.total_payments|default(0) }}</div>
+                <div class="payment-summary-foot">Recorded amount: KES {{ "%.2f"|format(stats.total_recorded_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-success h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-check" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Successful payments</div><div class="payment-summary-value">{{ stats.confirmed_payments|default(0) }}</div>
+                <div class="payment-summary-foot">Received: KES {{ "%.2f"|format(stats.total_revenue|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-failed h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-circle-exclamation" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Failed / cancelled</div><div class="payment-summary-value">{{ stats.failed_payments|default(0) }}</div>
+                <div class="payment-summary-foot">KES {{ "%.2f"|format(stats.failed_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-pending h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Unresolved payments</div><div class="payment-summary-value">{{ (stats.pending_payments|default(0)) + (stats.needs_review_payments|default(0)) }}</div>
+                <div class="payment-summary-foot">{{ stats.pending_payments|default(0) }} waiting · {{ stats.needs_review_payments|default(0) }} need review · KES {{ "%.2f"|format((stats.pending_amount|default(0)) + (stats.needs_review_amount|default(0))) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-unknown h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Older unclassified</div><div class="payment-summary-value">{{ stats.unclassified_payments|default(0) }}</div>
+                <div class="payment-summary-foot">KES {{ "%.2f"|format(stats.unclassified_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-key" aria-hidden="true"></i></span>
+                <div class="payment-summary-label">Manual activations</div><div class="payment-summary-value">{{ stats.manual_activations|default(0) }}</div>
+                <div class="payment-summary-foot">No-charge access records</div>
+            </div></article></div>
         </div>
+        <p class="small text-muted mb-4">Successful and failed totals use saved M-Pesa callback outcomes. Older records without an outcome are unclassified, not failed. Each new STK checkout is tracked separately; overwritten attempts from before this history was added cannot be reconstructed.</p>
 
         <!-- Action Buttons -->
         <div class="row mb-4">
@@ -184,8 +172,11 @@
                         <label for="status" class="form-label">Payment Status</label>
                         <select class="form-select" id="status" name="status">
                             <option value="">All Payments</option>
-                            <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed Only</option>
-                            <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed Only</option>
+                            <option value="successful" {% if status_filter == 'successful' %}selected{% endif %}>Successful payments</option>
+                            <option value="failed" {% if status_filter == 'failed' %}selected{% endif %}>Failed or cancelled</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Awaiting callback / review</option>
+                            <option value="unclassified" {% if status_filter == 'unclassified' %}selected{% endif %}>Older unclassified</option>
+                            <option value="manual" {% if status_filter == 'manual' %}selected{% endif %}>Manual activations</option>
                         </select>
                     </div>
                     <div class="col-md-3 d-flex align-items-end">
@@ -239,11 +230,18 @@
                                     Ksh {{ payment.get('payment_amount', 0) }}
                                 </td>
                                 <td>
-                                    {% if payment.get('payment_confirmed') %}
-                                    <span class="badge bg-success">Confirmed</span>
+                                    {% if payment.get('payment_confirmed') and (payment.get('payment_method') == 'manual_activation' or payment.get('is_manual_activation') or (payment.get('transaction_ref') or '').startswith('MANUAL_')) %}
+                                    <span class="badge bg-secondary">Manual activation</span>
+                                    {% elif payment.get('payment_confirmed') %}
+                                    <span class="badge bg-success">Successful</span>
+                                    {% elif payment.get('payment_status') in ['failed', 'cancelled', 'timeout'] %}
+                                    <span class="badge bg-danger">{{ payment.get('payment_status')|replace('_', ' ')|title }}</span>
+                                    {% elif payment.get('payment_status') in ['pending', 'verification_error'] %}
+                                    <span class="badge bg-warning text-dark">{{ 'Awaiting callback' if payment.get('payment_status') == 'pending' else 'Callback needs review' }}</span>
                                     {% else %}
-                                    <span class="badge bg-danger">Failed</span>
+                                    <span class="badge bg-secondary">Unclassified</span>
                                     {% endif %}
+                                    {% if payment.get('payment_result_description') and not payment.get('payment_confirmed') %}<small class="d-block text-muted mt-1">{{ payment.get('payment_result_description')|truncate(100) }}</small>{% endif %}
                                 </td>
                                 <td>{{ payment.get('mpesa_receipt', 'N/A') }}</td>
                                 <td>

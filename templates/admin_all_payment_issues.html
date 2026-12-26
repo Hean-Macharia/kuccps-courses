@@ -24,6 +24,21 @@
     {% endfor %}
   </section>
 
+  <section class="card border-0 shadow-sm mb-4" aria-labelledby="verification-flow-heading">
+    <div class="card-body">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
+        <div><h2 id="verification-flow-heading" class="h5 mb-1">Safaricom verification activity</h2>
+          <p class="small text-muted mb-0">A queued request is sent to Daraja. “Accepted” means Safaricom accepted the query and a result callback is still expected.</p></div>
+        <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin_payment_issues') }}">Open unresolved queue</a>
+      </div>
+      <div class="row g-2 verification-summary-grid">
+        {% for key, label in [('queued','Queued'),('accepted','Accepted · awaiting result'),('verified','Verified'),('unavailable','Unavailable / timed out'),('not_found','Receipt not found'),('reference_mismatch','Account mismatch'),('email_sent','Emails sent'),('email_failed','Email delivery failed')] %}
+        <div class="col-6 col-md-3"><div class="verification-summary-item"><span>{{ label }}</span><strong>{{ verification_counts[key]|default(0) }}</strong></div></div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
   <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter payment issues">
     {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('deleted', 'Deleted')] %}
     <a class="btn btn-sm {{ 'btn-success' if current_status == key else 'btn-outline-secondary' }}" href="{{ url_for('admin_all_payment_issues', status=key) }}">{{ label }}</a>
@@ -52,18 +67,22 @@
                 {% elif status == 'rejected' %}<span class="badge text-bg-danger">Rejected</span>
                 {% elif status == 'deleted' %}<span class="badge text-bg-secondary">Deleted</span>
                 {% else %}<span class="badge text-bg-warning">Pending</span>{% endif %}
-                {% if issue.email_sent is defined %}<div class="small mt-1 {{ 'text-success' if issue.email_sent else 'text-muted' }}">Email {{ 'sent' if issue.email_sent else 'not sent' }}</div>{% endif %}
+                <div class="small mt-1 {{ 'text-success' if issue.email_sent else ('text-danger' if issue.email_sent is defined and status in ['approved', 'rejected'] else 'text-muted') }}">
+                  {% if issue.email_sent %}Student email sent{% elif issue.verification_status == 'admin_approved' %}Manual approval · email not tracked{% elif issue.email_sent is defined and issue.verification_status in ['verified', 'not_found', 'reference_mismatch'] %}Student email delivery failed{% else %}Email waits for a decision{% endif %}
+                </div>
               </td>
               <td>
                 <div class="fw-semibold">{{ (issue.verification_status|default('not checked'))|replace('_', ' ')|title }}</div>
+                {% if issue.verification_status == 'query_accepted' %}<div class="small text-success">Safaricom accepted the query; waiting for its result callback.</div>{% elif issue.verification_status == 'queued' %}<div class="small text-muted">Queued for a Daraja Transaction Status request.</div>{% elif issue.verification_status == 'unavailable' %}<div class="small text-warning-emphasis">The check could not complete. It was not treated as a rejection.</div>{% endif %}
                 {% if issue.verification_message or issue.verification_result_description or issue.rejection_reason %}<div class="small text-muted" style="max-width:24rem">{{ issue.rejection_reason|default(issue.verification_message|default(issue.verification_result_description)) }}</div>{% endif %}
                 {% if issue.verified_at %}<div class="small text-muted">Verified {{ issue.verified_at.strftime('%Y-%m-%d %H:%M') if issue.verified_at is not string else issue.verified_at[:16] }}</div>{% endif %}
               </td>
               <td class="text-nowrap">
                 {% if issue.screenshot_url %}<a class="btn btn-sm btn-outline-primary" href="{{ issue.screenshot_url }}" target="_blank" rel="noopener">View screenshot</a>{% else %}<span class="small text-muted">No screenshot</span>{% endif %}
                 {% if issue.retry_available %}
-                  <form class="mt-2" method="post" action="{{ url_for('admin_retry_payment_issue_verification', issue_id=issue._id) }}">
+                  <form class="mt-2 js-safaricom-retry" method="post" action="{{ url_for('admin_retry_payment_issue_verification', issue_id=issue._id) }}">
                     <button class="btn btn-sm btn-outline-success" type="submit">Check Safaricom again</button>
+                    <span class="small d-block mt-1" aria-live="polite"></span>
                   </form>
                 {% endif %}
                 {% if issue.notes %}<details class="mt-2"><summary class="small">Student note</summary><div class="small text-muted text-wrap">{{ issue.notes }}</div></details>{% endif %}
@@ -79,6 +98,29 @@
     </div>
   </div>
 </main>
+<script>
+document.querySelectorAll('.js-safaricom-retry').forEach((form) => {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('[aria-live]');
+    button.disabled = true;
+    button.textContent = 'Queueing…';
+    try {
+      const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' } });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || 'Could not queue verification.');
+      status.className = 'small d-block mt-1 text-success';
+      status.textContent = 'Queued. Refresh this page later to see Safaricom’s result and email status.';
+    } catch (error) {
+      status.className = 'small d-block mt-1 text-danger';
+      status.textContent = error.message || 'Verification could not be queued.';
+      button.disabled = false;
+      button.textContent = 'Check Safaricom again';
+    }
+  });
+});
+</script>
 <style>
 .admin-payment-issue-log .card{border-radius:16px}.admin-payment-issue-log th{white-space:nowrap;font-size:.8rem}.admin-payment-issue-log td{font-size:.9rem;min-width:120px}.admin-payment-issue-log td:nth-child(2){min-width:210px}.admin-payment-issue-log td:nth-child(6){min-width:230px}
 </style>
