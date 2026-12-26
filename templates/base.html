@@ -577,9 +577,9 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
         <div class="modal-body">
           <div class="alert-info-custom mb-3" role="note">
-            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>Submit your details and we'll resolve the issue within 24 hours.
+            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>We will check your receipt and Paybill reference. Do not pay again while we review it.
           </div>
-          <form id="paymentIssueForm">
+          <form id="paymentIssueModalForm">
             <div style="display:flex;flex-direction:column;gap:14px;">
               <div>
                 <label for="issue_email" class="form-label-custom"><i class="fas fa-envelope" aria-hidden="true"></i>Email Address *</label>
@@ -591,8 +591,19 @@ button,a,input,select,textarea{touch-action:manipulation}
                 <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Format: 12345678901/2024</small>
               </div>
               <div>
+                <label for="issue_account" class="form-label-custom"><i class="fas fa-barcode" aria-hidden="true"></i>Paybill Account / Reference *</label>
+                <input type="text" class="form-control form-control-custom" id="issue_account" name="account_number" required maxlength="24" placeholder="Reference shown in M-Pesa SMS">
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Usually your KCSE index number for this service.</small>
+              </div>
+              <div>
                 <label for="issue_receipt" class="form-label-custom"><i class="fas fa-receipt" aria-hidden="true"></i>M-Pesa Receipt *</label>
                 <input type="text" class="form-control form-control-custom" id="issue_receipt" name="mpesa_receipt" required placeholder="RJ89A5LBQ2" maxlength="10" pattern="[A-Z0-9]{10}">
+              </div>
+              <div>
+                <label for="issue_category" class="form-label-custom"><i class="fas fa-graduation-cap" aria-hidden="true"></i>Course Category *</label>
+                <select class="form-control form-control-custom" id="issue_category" name="category" required>
+                  <option value="">Select category</option><option value="degree">Degree</option><option value="diploma">Diploma</option><option value="certificate">Certificate</option><option value="kmtc">KMTC</option><option value="artisan">Artisan</option><option value="ttc">Teacher training (TTC)</option>
+                </select>
               </div>
               <div>
                 <label for="issue_screenshot" class="form-label-custom"><i class="fas fa-camera" aria-hidden="true"></i>M-Pesa Screenshot *</label>
@@ -718,7 +729,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/ui-motion.min.js?v=emerald-all-20261127"></script>
   {% if request.endpoint != 'chat' %}<script defer src="/static/js/writing.min.js?v=typewriter-sections-loop-20261127"></script>{% endif %}
 
-  <script defer src="/static/js/base-ui.min.js?v=emerald-all-20261127"></script>
+  <script defer src="/static/js/base-ui.min.js?v=payment-issue-safaricom-20261226"></script>
 
   {% block scripts %}{% endblock %}
   <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>

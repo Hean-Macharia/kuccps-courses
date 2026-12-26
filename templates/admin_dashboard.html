@@ -93,7 +93,7 @@
 <body>
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">
+            <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">
                 <i class="fas fa-graduation-cap me-2"></i>KUCCPS Admin Panel
             </a>
             <div class="navbar-nav ms-auto">
@@ -215,7 +215,7 @@
                             <a href="{{ url_for('admin_missing_courses') }}" class="btn btn-light btn-sm">
                                 <i class="fas fa-search me-1"></i>View Missing Courses
                             </a>
-                            <button class="btn btn-outline-light btn-sm ms-2" onclick="refreshMissingCoursesCount()">
+                            <button class="btn btn-outline-light btn-sm ms-2" onclick="refreshMissingCoursesCount(this)">
                                 <i class="fas fa-sync-alt me-1"></i>Refresh
                             </button>
                         </div>
@@ -440,12 +440,6 @@
                                 <div class="stat-label">Server Time</div>
                             </div>
                             <div class="stat-item">
-                                <div class="stat-number" id="activeSessions">
-                                    --
-                                </div>
-                                <div class="stat-label">Active Sessions</div>
-                            </div>
-                            <div class="stat-item">
                                 <div class="stat-number" id="apiStatus">
                                     <i class="fas fa-spinner fa-spin"></i>
                                 </div>
@@ -491,7 +485,7 @@
         // Fetch missing courses count
         async function fetchMissingCoursesCount() {
             try {
-                const response = await fetch('/api/missing-courses-count');
+                const response = await fetch('/api/missing-courses/count');
                 const data = await response.json();
                 const badge = document.getElementById('missingCoursesCount');
                 if (badge) {
@@ -516,10 +510,10 @@
             }
         }
 
-        function refreshMissingCoursesCount() {
+        function refreshMissingCoursesCount(btn) {
             fetchMissingCoursesCount();
             // Show temporary refresh notification
-            const btn = event.target;
+            if (!btn) return;
             const originalText = btn.innerHTML;
             btn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Refreshing...';
             setTimeout(() => {

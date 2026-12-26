@@ -13,6 +13,7 @@ from guide_routes import register_guides
 from flask import send_from_directory
 from requests.auth import HTTPBasicAuth
 import json
+import html as html_lib
 import re
 import google.genai as genai
 from google.genai import types
@@ -484,6 +485,9 @@ def migrate_screenshot_route(issue_id):
 @app.route('/debug-models')
 def debug_models():
     """List all available models and test them"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     try:
         client = genai.Client(api_key=GEMINI_API_KEY)
 
@@ -1380,7 +1384,9 @@ def get_user_paid_categories_strict(email, index_number):
         print(f"❌ Error getting paid categories: {str(e)}")
 
     return paid_categories
-def save_payment_issue(email, index_number, mpesa_receipt, screenshot_data=None):
+def save_payment_issue(email, index_number, mpesa_receipt, screenshot_data=None,
+                       account_number=None, category=None, notes=None,
+                       initial_status='verification_pending'):
     """Save payment issue - store screenshot in Cloudinary"""
     print(f"💾 Saving payment issue for {email}")
 
@@ -1404,16 +1410,21 @@ def save_payment_issue(email, index_number, mpesa_receipt, screenshot_data=None)
     issue_record = {
         'email': email,
         'index_number': index_number,
+        'account_number': account_number or index_number,
+        'category': category,
         'mpesa_receipt': mpesa_receipt,
         'screenshot_url': screenshot_url,
         'screenshot_public_id': screenshot_public_id,  # Store for deletion
         'screenshot_info': screenshot_info,  # Store metadata
-        'status': 'pending',
+        'status': initial_status,
+        'verification_status': 'queued',
+        'verification_provider': 'safaricom_daraja',
+        'verification_attempts': 0,
         'created_at': datetime.now(),
         'updated_at': datetime.now(),
         'processed_by': None,
         'processed_at': None,
-        'notes': None,
+        'notes': (notes or '').strip()[:1000] or None,
         'has_screenshot': bool(screenshot_url),
         'storage_type': 'cloudinary' if screenshot_url else None
     }
@@ -1495,7 +1506,9 @@ def get_pending_payment_issues():
         return []
 
     try:
-        issues = list(payment_issues_collection.find({'status': 'pending'}).sort('created_at', -1))
+        issues = list(payment_issues_collection.find({
+            'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+        }).sort('created_at', -1))
 
         # Convert ObjectId to string for JSON
         for issue in issues:
@@ -1513,7 +1526,10 @@ def approve_payment_issue(issue_id, admin_username):
 
     try:
         # Get the issue
-        issue = payment_issues_collection.find_one({'_id': issue_id, 'status': 'pending'})
+        issue = payment_issues_collection.find_one({
+            '_id': issue_id,
+            'status': {'$nin': ['approved', 'rejected', 'deleted']}
+        })
 
         if not issue:
             print(f"❌ Payment issue not found: {issue_id}")
@@ -1524,6 +1540,7 @@ def approve_payment_issue(issue_id, admin_username):
             {'_id': issue_id},
             {'$set': {
                 'status': 'approved',
+                'verification_status': 'admin_approved',
                 'processed_by': admin_username,
                 'processed_at': datetime.now(),
                 'updated_at': datetime.now()
@@ -1543,7 +1560,8 @@ def approve_payment_issue(issue_id, admin_username):
                     'email': email,
                     'index_number': index_number,
                     'mpesa_receipt': mpesa_receipt,
-                    'activation_type': 'payment_issue_approval',
+                    'activation_type': 'admin_manual',
+                    'is_legitimate_manual': True,
                     'activated_by': admin_username,
                     'activated_at': datetime.now(),
                     'is_active': True,
@@ -1551,6 +1569,8 @@ def approve_payment_issue(issue_id, admin_username):
                     'used_for_flow': None,
                     'used_at': None,
                     'issue_id': str(issue_id),
+                    'category': issue.get('category'),
+                    'account_number': issue.get('account_number', index_number),
                     'screenshot_url': issue.get('screenshot_url')  # Keep reference
                 }
 
@@ -1697,14 +1717,14 @@ def get_all_payment_issues(status=None):
         return []
 @app.route('/submit-payment-issue', methods=['POST'])
 def submit_payment_issue():
-    """Handle payment issue submission from users with automatic verification"""
+    """Record a payment issue and start provider-side verification when configured."""
     try:
-        # Log the request size for debugging
-        print(f"📦 Request content length: {request.content_length} bytes")
-
         email = request.form.get('email', '').strip().lower()
         index_number = request.form.get('index_number', '').strip()
+        account_number = request.form.get('account_number', '').strip().upper()
         mpesa_receipt = request.form.get('mpesa_receipt', '').strip().upper()
+        category = request.form.get('category', '').strip().lower()
+        notes = request.form.get('notes', '').strip()
         screenshot = request.form.get('screenshot', '')  # Legacy base64 clients
         image_file = request.files.get('screenshot')
         if image_file and image_file.filename:
@@ -1719,170 +1739,89 @@ def submit_payment_issue():
             return jsonify({'success': False, 'error': 'Please attach your payment screenshot.'}), 400
         if not CLOUDINARY_ENABLED:
             return jsonify({'success': False, 'error': 'Image uploads are temporarily unavailable. Please contact support or try again later.'}), 503
-
-        # Validate inputs
-        if not email or not index_number or not mpesa_receipt:
-            return jsonify({
-                'success': False,
-                'error': 'Please fill in all required fields'
-            })
-
-        # Validate email format
+        if not email or not index_number or not account_number or not mpesa_receipt or not category:
+            return jsonify({'success': False, 'error': 'Enter your email, KCSE index, Paybill account reference, receipt, and course category.'}), 400
         if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
-            return jsonify({
-                'success': False,
-                'error': 'Please enter a valid email address'
-            })
-
-        # Validate index number format
+            return jsonify({'success': False, 'error': 'Please enter a valid email address.'}), 400
         if not re.match(r'^\d{11}/\d{4}$', index_number):
-            return jsonify({
-                'success': False,
-                'error': 'Invalid index number format. Must be 11 digits, slash, 4 digits (e.g., 12345678901/2024)'
+            return jsonify({'success': False, 'error': 'Invalid KCSE index number. Use 11 digits, slash, and the 4-digit year.'}), 400
+        if not re.match(r'^[A-Z0-9]{10}$', mpesa_receipt):
+            return jsonify({'success': False, 'error': 'M-Pesa receipt must be 10 letters or numbers.'}), 400
+        if len(account_number) > 24 or not re.match(r'^[A-Z0-9/._-]+$', account_number):
+            return jsonify({'success': False, 'error': 'Enter the Paybill account/reference exactly as it appears in the M-Pesa message.'}), 400
+        if category not in {'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'}:
+            return jsonify({'success': False, 'error': 'Select a valid course category.'}), 400
+        if not database_connected or payment_issues_collection is None:
+            return jsonify({'success': False, 'error': 'Payment issue verification is temporarily unavailable. Please contact support and do not pay again.'}), 503
+
+        issue_id = save_payment_issue(
+            email, index_number, mpesa_receipt, screenshot,
+            account_number=account_number, category=category, notes=notes,
+            initial_status='verification_pending'
+        )
+        if not issue_id or not isinstance(issue_id, ObjectId):
+            return jsonify({'success': False, 'error': 'We could not securely save this report. Please try again or contact support.'}), 503
+
+        # A confirmed first-party callback is already authoritative. Require all
+        # supplied identity/reference fields to agree before using it.
+        local_payment = None
+        if user_payments_collection is not None:
+            local_payment = user_payments_collection.find_one({
+                'mpesa_receipt': mpesa_receipt,
+                'payment_confirmed': True,
+                'index_number': index_number,
+                'email': email,
+                'level': category
             })
-
-        # Validate M-Pesa receipt format
-        if len(mpesa_receipt) != 10 or not mpesa_receipt.isalnum():
-            return jsonify({
-                'success': False,
-                'error': 'Invalid M-Pesa receipt format. Must be 10 alphanumeric characters (e.g., RJ89A5LBQ2)'
-            })
-
-        # ============================================
-        # CHECK IF MPESA RECEIPT EXISTS IN DATABASE
-        # ============================================
-        payment_found = False
-        paid_courses_levels = []
-        paid_courses_data = {}
-
-        if database_connected and user_payments_collection is not None:
-            try:
-                # Find all payments with this receipt (across all levels)
-                payments = user_payments_collection.find({
-                    'mpesa_receipt': mpesa_receipt,
-                    'payment_confirmed': True
-                })
-
-                payments_list = list(payments)
-                if payments_list:
-                    payment_found = True
-                    print(f"✅ Found {len(payments_list)} payment(s) with receipt {mpesa_receipt}")
-
-                    for payment in payments_list:
-                        level = payment.get('level')
-                        if level:
-                            paid_courses_levels.append(level)
-
-                            # Check if courses exist for this level
-                            if user_courses_collection is not None:
-                                courses_data = user_courses_collection.find_one({
-                                    'email': email,
-                                    'index_number': index_number,
-                                    'level': level
-                                })
-
-                                if courses_data and courses_data.get('courses'):
-                                    paid_courses_data[level] = {
-                                        'courses': courses_data['courses'],
-                                        'count': len(courses_data['courses'])
-                                    }
-                                    print(f"📚 Found {len(courses_data['courses'])} {level} courses")
-                                else:
-                                    print(f"⚠️ No courses found for {level} level")
-                                    paid_courses_data[level] = {'courses': [], 'count': 0}
-                else:
-                    print(f"❌ No confirmed payment found with receipt {mpesa_receipt}")
-
-            except Exception as e:
-                print(f"❌ Error checking payment in database: {str(e)}")
-
-        # ============================================
-        # IF PAYMENT FOUND AND COURSES EXIST
-        # ============================================
-        if payment_found and paid_courses_data:
-            # Check if at least one level has courses
-            has_courses = any(data['count'] > 0 for data in paid_courses_data.values())
-
-            if has_courses:
-                print(f"✅ Payment and courses verified for receipt {mpesa_receipt}")
-
-                # Send email to user with instructions to access their courses
+        local_ref_matches = account_number.casefold() == index_number.casefold()
+        if local_payment and local_ref_matches:
+            courses_data = user_courses_collection.find_one({
+                'email': email, 'index_number': index_number, 'level': category
+            }) if user_courses_collection is not None else None
+            if courses_data and courses_data.get('courses'):
                 email_sent = send_payment_issue_resolution_email(
-                    email, index_number, mpesa_receipt, paid_courses_levels, paid_courses_data
+                    email, index_number, mpesa_receipt, [category],
+                    {category: {'courses': courses_data['courses'], 'count': len(courses_data['courses'])}}
                 )
-
-                # Delete any pending issues with this receipt (auto-resolve)
-                if database_connected and payment_issues_collection is not None:
-                    try:
-                        result = payment_issues_collection.delete_many({
-                            'mpesa_receipt': mpesa_receipt,
-                            'status': 'pending'
-                        })
-                        if result.deleted_count > 0:
-                            print(f"✅ Auto-resolved and deleted {result.deleted_count} pending issue(s) for receipt {mpesa_receipt}")
-                    except Exception as e:
-                        print(f"⚠️ Error deleting resolved issues: {e}")
-
-                # Prepare course access instructions
-                course_list_html = ""
-                for level, data in paid_courses_data.items():
-                    if data['count'] > 0:
-                        course_list_html += f"""
-                        <li><strong>{level.upper()}</strong>: {data['count']} courses found</li>
-                        """
-
+                payment_issues_collection.update_one(
+                    {'_id': issue_id, 'status': 'verification_pending'},
+                    {'$set': {
+                        'status': 'approved', 'verification_status': 'verified',
+                        'verification_source': 'confirmed_local_payment',
+                        'verified_at': datetime.now(), 'processed_at': datetime.now(),
+                        'email_sent': bool(email_sent), 'updated_at': datetime.now()
+                    }}
+                )
                 return jsonify({
-                    'success': True,
-                    'auto_resolved': True,
-                    'message': 'Your payment has been verified! Check your email for instructions to access your courses.',
-                    'courses_found': True,
-                    'levels': paid_courses_levels,
-                    'email_sent': email_sent,
-                    'redirect_url': url_for('verified_results_dashboard', index=index_number, receipt=mpesa_receipt)
-                })
-            else:
-                # Payment found but no courses - need admin review
-                print(f"⚠️ Payment found but no courses for receipt {mpesa_receipt}")
-                issue_id = save_payment_issue(email, index_number, mpesa_receipt, screenshot)
-                if not issue_id:
-                    return jsonify({
-                        'success': False,
-                        'error': 'We could not save your screenshot to secure image storage. Please try again or contact support.'
-                    }), 503
-
-                return jsonify({
-                    'success': True,
-                    'auto_resolved': False,
-                    'message': 'Your payment was found but courses were not generated. Our team will review and activate your account within 6 hours.',
-                    'issue_id': str(issue_id) if issue_id else None,
-                    'wait_time': 6
+                    'success': True, 'auto_resolved': True,
+                    'message': 'Your confirmed payment was found. Check your email for the no-charge steps to access your results.',
+                    'issue_id': str(issue_id), 'email_sent': bool(email_sent)
                 })
 
-        # ============================================
-        # NO PAYMENT FOUND - Save as pending issue
-        # ============================================
-        else:
-            print(f"⚠️ No payment found with receipt {mpesa_receipt}, saving as pending issue")
-            issue_id = save_payment_issue(email, index_number, mpesa_receipt, screenshot)
+            # Payment was already confirmed but the result set is missing.
+            verification = {
+                'ResultCode': 0,
+                'TransactionID': mpesa_receipt,
+                'BillRefNumber': account_number,
+                'TransactionStatus': 'Completed'
+            }
+            activate_verified_payment_issue(issue_id, verification, source='confirmed_local_payment')
+            return jsonify({
+                'success': True, 'auto_resolved': True,
+                'message': 'Your confirmed payment was found. We have restored access and emailed instructions to submit your grades again without paying again.',
+                'issue_id': str(issue_id)
+            })
 
-            if issue_id:
-                return jsonify({
-                    'success': True,
-                    'auto_resolved': False,
-                    'message': 'Your payment issue has been submitted successfully. Our team will review it within 6 hours.',
-                    'wait_time': 6,
-                    'issue_id': str(issue_id) if issue_id else None
-                })
-            else:
-                return jsonify({
-                    'success': False,
-                    'error': 'Failed to submit payment issue. Please try again later.'
-                })
+        threading.Thread(target=submit_safaricom_payment_issue_query, args=(issue_id,), daemon=True).start()
+        return jsonify({
+            'success': True,
+            'verification_pending': True,
+            'message': 'Your report is saved. We are checking the receipt and Paybill account reference with Safaricom. We will email you when verification is complete. Do not pay again.',
+            'issue_id': str(issue_id)
+        })
 
     except Exception as e:
-        print(f"❌ Error submitting payment issue: {str(e)}")
-        import traceback
-        traceback.print_exc()
+        logging.exception('Payment issue submission failed')
         return jsonify({
             'success': False,
             'error': 'An error occurred. Please try again later.'
@@ -1991,17 +1930,18 @@ def admin_payment_issues():
     pending_issues = []
     total_pending = 0
     total_pages = 1
-    stats = {'total': 0, 'pending': 0, 'approved': 0, 'deleted': 0}
+    stats = {'total': 0, 'pending': 0, 'approved': 0, 'rejected': 0, 'deleted': 0}
 
     # Check if database is connected and collection exists
     if database_connected and payment_issues_collection is not None:
         try:
             # Get total count
-            total_pending = payment_issues_collection.count_documents({'status': 'pending'})
+            pending_query = {'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}}
+            total_pending = payment_issues_collection.count_documents(pending_query)
 
             # Get paginated results
             cursor = payment_issues_collection.find(
-                {'status': 'pending'}
+                pending_query
             ).sort('created_at', -1).skip((page - 1) * per_page).limit(per_page)
 
             pending_issues = list(cursor)
@@ -2015,24 +1955,19 @@ def admin_payment_issues():
             stats['total'] = payment_issues_collection.count_documents({})
             stats['pending'] = total_pending
             stats['approved'] = payment_issues_collection.count_documents({'status': 'approved'})
+            stats['rejected'] = payment_issues_collection.count_documents({'status': 'rejected'})
             stats['deleted'] = payment_issues_collection.count_documents({'status': 'deleted'})
 
         except Exception as e:
             print(f"❌ Error loading payment issues: {str(e)}")
             flash(f"Error loading payment issues: {str(e)}", "error")
-            # Show sample data for debugging
-            pending_issues = get_sample_payment_issues()
-            stats = {'total': 1, 'pending': 1, 'approved': 0, 'deleted': 0}
-            total_pending = 1
+            pending_issues = []
+            total_pending = 0
     else:
-        # If database not connected, show sample data for testing
         print("⚠️ Database not connected or payment_issues_collection is None")
-        flash("Database connection issue. Using sample data for testing. Please check your MongoDB connection.", "warning")
-
-        # Sample data for testing when database is not available
-        pending_issues = get_sample_payment_issues()
-        stats = {'total': 1, 'pending': 1, 'approved': 0, 'deleted': 0}
-        total_pending = 1
+        flash("Payment issue records are unavailable because the database is not connected.", "error")
+        pending_issues = []
+        total_pending = 0
 
     # Calculate pagination
     if total_pending > 0:
@@ -2677,12 +2612,36 @@ def admin_all_payment_issues():
 
     if status == 'all':
         issues = get_all_payment_issues()
+    elif status == 'pending':
+        issues = list(payment_issues_collection.find({
+            'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+        }).sort('created_at', -1)) if database_connected and payment_issues_collection is not None else []
+        for issue in issues:
+            if isinstance(issue.get('_id'), ObjectId):
+                issue['_id'] = str(issue['_id'])
     else:
         issues = get_all_payment_issues(status)
 
+    counts = {'all': 0, 'pending': 0, 'approved': 0, 'rejected': 0, 'deleted': 0}
+    if database_connected and payment_issues_collection is not None:
+        counts['all'] = payment_issues_collection.count_documents({})
+        counts['pending'] = payment_issues_collection.count_documents({'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}})
+        for state in ('approved', 'rejected', 'deleted'):
+            counts[state] = payment_issues_collection.count_documents({'status': state})
+
+    for issue in issues:
+        requested_at = issue.get('verification_requested_at')
+        issue['retry_available'] = issue.get('status') == 'pending' or (
+            issue.get('status') == 'verification_pending' and (
+                not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
+                or requested_at < datetime.now() - timedelta(minutes=15)
+            )
+        )
+
     return render_template('admin_all_payment_issues.html',
                          issues=issues,
-                         current_status=status)
+                         current_status=status,
+                         counts=counts)
 
 # --- News Model ---
 # --- News Model ---
@@ -3762,6 +3721,9 @@ def get_qualifying_artisan_courses(user_grades, user_mean_grade):
 def debug_user_courses():
     """Debug endpoint to inspect stored courses for a user (email, index_number, level required as query args).
     Returns DB record and session record for comparison."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+
     email = request.args.get('email')
     index_number = request.args.get('index_number')
     level = request.args.get('level')
@@ -4890,6 +4852,345 @@ MPESA_CONSUMER_KEY = os.getenv('MPESA_CONSUMER_KEY')
 MPESA_CONSUMER_SECRET = os.getenv('MPESA_CONSUMER_SECRET')
 MPESA_PASSKEY = os.getenv('MPESA_PASSKEY')
 MPESA_SHORTCODE = os.getenv('MPESA_SHORTCODE')
+MPESA_TRANSACTION_STATUS_INITIATOR = os.getenv('MPESA_TRANSACTION_STATUS_INITIATOR')
+MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL = os.getenv('MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL')
+MPESA_TRANSACTION_STATUS_IDENTIFIER_TYPE = os.getenv('MPESA_TRANSACTION_STATUS_IDENTIFIER_TYPE', '4')
+MPESA_TRANSACTION_STATUS_RESULT_URL = os.getenv(
+    'MPESA_TRANSACTION_STATUS_RESULT_URL',
+    f'{SEO_CANONICAL_BASE}/mpesa/payment-issues/status-result'
+)
+MPESA_TRANSACTION_STATUS_TIMEOUT_URL = os.getenv(
+    'MPESA_TRANSACTION_STATUS_TIMEOUT_URL',
+    f'{SEO_CANONICAL_BASE}/mpesa/payment-issues/status-timeout'
+)
+
+
+def _payment_issue_verification_unavailable(issue_id, reason):
+    """Keep unverifiable reports pending; never treat API/config outages as fraud."""
+    if database_connected and payment_issues_collection is not None:
+        payment_issues_collection.update_one(
+            {'_id': issue_id, 'status': {'$nin': ['approved', 'rejected', 'deleted']}},
+            {'$set': {
+                'status': 'pending',
+                'verification_status': 'unavailable',
+                'verification_message': str(reason)[:400],
+                'updated_at': datetime.now()
+            }, '$inc': {'verification_attempts': 1}}
+        )
+
+
+def submit_safaricom_payment_issue_query(issue_id):
+    """Send a server-side Daraja Transaction Status query for a reported receipt."""
+    if not database_connected or payment_issues_collection is None:
+        return _payment_issue_verification_unavailable(issue_id, 'Payment issue database unavailable')
+    issue = payment_issues_collection.find_one({'_id': issue_id, 'status': 'verification_pending'})
+    if not issue:
+        return
+
+    required = (
+        MPESA_CONSUMER_KEY, MPESA_CONSUMER_SECRET, MPESA_SHORTCODE,
+        MPESA_TRANSACTION_STATUS_INITIATOR,
+        MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL
+    )
+    if not all(required):
+        logging.warning('Daraja transaction status is not fully configured; issue remains pending')
+        return _payment_issue_verification_unavailable(
+            issue_id, 'Safaricom Transaction Status credentials are not configured'
+        )
+
+    token = get_mpesa_access_token()
+    if not token:
+        return _payment_issue_verification_unavailable(issue_id, 'Could not authenticate with Safaricom Daraja')
+
+    payload = {
+        'Initiator': MPESA_TRANSACTION_STATUS_INITIATOR,
+        'SecurityCredential': MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL,
+        'CommandID': 'TransactionStatusQuery',
+        'TransactionID': issue.get('mpesa_receipt'),
+        'PartyA': str(MPESA_SHORTCODE),
+        'IdentifierType': str(MPESA_TRANSACTION_STATUS_IDENTIFIER_TYPE or '4'),
+        'ResultURL': MPESA_TRANSACTION_STATUS_RESULT_URL,
+        'QueueTimeOutURL': MPESA_TRANSACTION_STATUS_TIMEOUT_URL,
+        'Remarks': 'Verify reported payment receipt',
+        'Occasion': f"PI-{str(issue_id)[-20:]}"
+    }
+    try:
+        response = requests.post(
+            'https://api.safaricom.co.ke/mpesa/transactionstatus/v1/query',
+            json=payload,
+            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            timeout=20
+        )
+        response_data = response.json() if response.content else {}
+        if response.status_code != 200 or str(response_data.get('ResponseCode', '')) != '0':
+            description = response_data.get('ResponseDescription') or response_data.get('errorMessage') or f'Daraja request returned HTTP {response.status_code}'
+            return _payment_issue_verification_unavailable(issue_id, description)
+
+        payment_issues_collection.update_one(
+            {'_id': issue_id, 'status': 'verification_pending'},
+            {'$set': {
+                'verification_status': 'query_accepted',
+                'daraja_originator_id': response_data.get('OriginatorConversationID'),
+                'daraja_conversation_id': response_data.get('ConversationID'),
+                'daraja_response_code': str(response_data.get('ResponseCode')),
+                'daraja_response_description': str(response_data.get('ResponseDescription', 'Request accepted'))[:300],
+                'verification_requested_at': datetime.now(),
+                'updated_at': datetime.now()
+            }, '$inc': {'verification_attempts': 1}})
+    except requests.RequestException as exc:
+        logging.warning('Safaricom payment-issue query failed (%s)', type(exc).__name__)
+        _payment_issue_verification_unavailable(issue_id, 'Safaricom verification request could not be completed')
+    except (ValueError, TypeError) as exc:
+        logging.warning('Unexpected Daraja acknowledgement (%s)', type(exc).__name__)
+        _payment_issue_verification_unavailable(issue_id, 'Safaricom returned an unreadable verification response')
+
+
+def _daraja_result_values(result):
+    """Flatten Daraja ResultParameters without retaining customer phone data."""
+    values = {}
+    params = result.get('ResultParameters', {}) if isinstance(result, dict) else {}
+    params = params.get('ResultParameter', []) if isinstance(params, dict) else []
+    if isinstance(params, dict):
+        params = [params]
+    if isinstance(params, list):
+        for row in params:
+            if isinstance(row, dict) and row.get('Key'):
+                values[str(row['Key'])] = row.get('Value')
+    for key in ('TransactionID', 'TransID', 'ReceiptNo', 'BillRefNumber', 'TransactionAmount', 'Amount', 'TransactionStatus', 'BusinessShortCode'):
+        if result.get(key) is not None:
+            values.setdefault(key, result.get(key))
+    # Daraja Transaction Status commonly returns the C2B account reference in
+    # ReferenceData.ReferenceItem rather than ResultParameters.
+    reference_data = result.get('ReferenceData', {}) if isinstance(result, dict) else {}
+    reference_items = reference_data.get('ReferenceItem', []) if isinstance(reference_data, dict) else []
+    if isinstance(reference_items, dict):
+        reference_items = [reference_items]
+    if isinstance(reference_items, list):
+        for row in reference_items:
+            if isinstance(row, dict) and row.get('Key'):
+                values.setdefault(str(row['Key']), row.get('Value'))
+    if values.get('BillReferenceNumber') is not None:
+        values.setdefault('BillRefNumber', values.get('BillReferenceNumber'))
+    return values
+
+
+def send_payment_issue_activation_email(issue):
+    """Tell a verified student how to repeat the category check without another charge."""
+    category = issue.get('category') or 'degree'
+    safe_category = html_lib.escape(str(category))
+    safe_receipt = html_lib.escape(str(issue.get('mpesa_receipt') or ''))
+    route_by_category = {
+        'degree': '/degree', 'diploma': '/diploma', 'certificate': '/certificate',
+        'artisan': '/artisan', 'kmtc': '/kmtc', 'ttc': '/ttc'
+    }
+    path = route_by_category.get(category, '/degree')
+    html = f'''<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#102132;line-height:1.65">
+      <h2 style="color:#137e4e">Your M-Pesa payment is verified</h2>
+      <p>We matched receipt <strong>{safe_receipt}</strong> with the Paybill account/reference submitted for your {safe_category.upper()} check.</p>
+      <p>Your access is restored. Open <a href="https://www.studentsplacement.co.ke{path}">the {safe_category.upper()} checker</a>, enter your KCSE grades again, and continue. You will not be charged for this retry.</p>
+      <p>If the receipt and account reference were correct but you still cannot continue, reply to <a href="mailto:info@studentsplacement.co.ke">info@studentsplacement.co.ke</a>.</p>
+      <p style="font-size:13px;color:#586674">Courses Checker is independent eligibility guidance. A course match is not an official placement offer.</p>
+    </div>'''
+    return send_brevo_email(issue.get('email'), issue.get('email', '').split('@')[0],
+                            'M-Pesa payment verified — continue your course check', html)
+
+
+def send_payment_issue_rejection_email(issue, reason):
+    """Notify only after Daraja returned an explicit no-match or reference mismatch."""
+    safe_receipt = html_lib.escape(str(issue.get('mpesa_receipt') or ''))
+    safe_reason = html_lib.escape(str(reason or 'The payment details could not be matched.'))
+    safe_issue_id = html_lib.escape(str(issue.get('_id') or ''))
+    html = f'''<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#102132;line-height:1.65">
+      <h2 style="color:#9f2d2d">We could not match this payment</h2>
+      <p>Safaricom did not confirm receipt <strong>{safe_receipt}</strong> against the Paybill account/reference submitted.</p>
+      <p>Reason: {safe_reason}</p>
+      <p>Access has not been activated. Please check the receipt and account/reference exactly as shown in the M-Pesa message. If you believe they are correct, contact <a href="mailto:info@studentsplacement.co.ke">info@studentsplacement.co.ke</a> and include your issue reference {safe_issue_id}. Do not make another payment while asking us to review it.</p>
+    </div>'''
+    return send_brevo_email(issue.get('email'), issue.get('email', '').split('@')[0],
+                            'Payment issue update — reference not matched', html)
+
+
+def _create_payment_issue_activation(issue, activation_source):
+    """Create idempotent, category-aware free retry access after a confirmed match."""
+    if admin_activations_collection is None:
+        return False
+    issue_ref = str(issue.get('_id'))
+    existing = admin_activations_collection.find_one({'issue_id': issue_ref})
+    if existing:
+        return existing.get('is_legitimate_manual') is True or existing.get('activation_type') == 'admin_manual'
+    activation = {
+        'email': issue.get('email'), 'index_number': issue.get('index_number'),
+        'mpesa_receipt': issue.get('mpesa_receipt'), 'original_receipt': issue.get('mpesa_receipt'),
+        'account_number': issue.get('account_number'), 'category': issue.get('category'),
+        'activation_type': 'admin_manual', 'is_legitimate_manual': True,
+        'activated_by': activation_source, 'activated_at': datetime.now(),
+        'is_active': True, 'status': 'active', 'used_for_flow': None, 'used_at': None,
+        'issue_id': issue_ref, 'screenshot_url': issue.get('screenshot_url')
+    }
+    try:
+        admin_activations_collection.insert_one(activation)
+        return True
+    except Exception:
+        # A duplicate callback may race with the first callback's insert.
+        existing = admin_activations_collection.find_one({'issue_id': issue_ref})
+        return bool(existing and (existing.get('is_legitimate_manual') is True or existing.get('activation_type') == 'admin_manual'))
+
+
+def activate_verified_payment_issue(issue_id, provider_result, source='safaricom_daraja'):
+    """Activate the no-charge retry only when receipt and account reference agree."""
+    issue = payment_issues_collection.find_one({'_id': issue_id, 'status': 'verification_pending'}) if payment_issues_collection is not None else None
+    if not issue:
+        return False
+    if not _create_payment_issue_activation(issue, source):
+        _payment_issue_verification_unavailable(issue_id, 'Verified payment but activation storage is unavailable')
+        return False
+
+    payment_issues_collection.update_one(
+        {'_id': issue_id, 'status': 'verification_pending'},
+        {'$set': {
+            'status': 'approved', 'verification_status': 'verified',
+            'verification_source': source, 'payment_verified': True,
+            'verified_receipt': provider_result.get('TransactionID') or provider_result.get('TransID'),
+            'verified_account_number': provider_result.get('BillRefNumber'),
+            'verified_amount': provider_result.get('TransactionAmount') or provider_result.get('Amount'),
+            'verification_result_code': str(provider_result.get('ResultCode', '0')),
+            'verification_result_description': str(provider_result.get('ResultDesc', 'Payment confirmed'))[:300],
+            'verified_at': datetime.now(), 'processed_at': datetime.now(), 'updated_at': datetime.now()
+        }})
+    updated_issue = payment_issues_collection.find_one({'_id': issue_id}) or issue
+    email_sent = send_payment_issue_activation_email(updated_issue)
+    payment_issues_collection.update_one({'_id': issue_id}, {'$set': {'email_sent': bool(email_sent), 'updated_at': datetime.now()}})
+    return True
+
+
+def _process_safaricom_payment_issue_result(callback_data, timed_out=False):
+    """Match an asynchronous Daraja callback to its stored query before acting."""
+    result = callback_data.get('Result') if isinstance(callback_data, dict) else None
+    if not isinstance(result, dict):
+        result = callback_data if isinstance(callback_data, dict) else {}
+    originator_id = result.get('OriginatorConversationID')
+    if not originator_id or payment_issues_collection is None:
+        return
+    issue = payment_issues_collection.find_one({
+        'daraja_originator_id': str(originator_id),
+        'status': 'verification_pending'
+    })
+    if not issue:
+        return
+    callback_conversation = result.get('ConversationID')
+    expected_conversation = issue.get('daraja_conversation_id')
+    if not expected_conversation or not callback_conversation or str(callback_conversation) != str(expected_conversation):
+        logging.warning('Ignoring Daraja payment-issue callback with mismatched conversation ID')
+        return
+    if timed_out:
+        return _payment_issue_verification_unavailable(issue['_id'], 'Safaricom transaction status query timed out')
+
+    values = _daraja_result_values(result)
+    code = str(result.get('ResultCode', ''))
+    desc = str(result.get('ResultDesc', ''))
+    desc_lower = desc.casefold()
+    if code != '0':
+        if any(phrase in desc_lower for phrase in ('not found', 'does not exist', 'no transaction', 'invalid transaction')):
+            reason = desc or 'Safaricom returned no matching transaction.'
+            updated = payment_issues_collection.update_one(
+                {'_id': issue['_id'], 'status': 'verification_pending'},
+                {'$set': {'status': 'rejected', 'verification_status': 'not_found',
+                          'verification_result_code': code, 'verification_result_description': desc[:300],
+                          'rejection_reason': reason[:300], 'processed_at': datetime.now(), 'updated_at': datetime.now()}}
+            )
+            if updated.modified_count:
+                latest = payment_issues_collection.find_one({'_id': issue['_id']}) or issue
+                sent = send_payment_issue_rejection_email(latest, reason)
+                payment_issues_collection.update_one({'_id': issue['_id']}, {'$set': {'email_sent': bool(sent)}})
+        else:
+            _payment_issue_verification_unavailable(issue['_id'], desc or f'Safaricom returned result code {code}')
+        return
+
+    actual_receipt = values.get('TransactionID') or values.get('TransID') or values.get('ReceiptNo')
+    actual_account = values.get('BillRefNumber')
+    actual_status = str(values.get('TransactionStatus') or '').casefold()
+    if not actual_receipt or not actual_account:
+        return _payment_issue_verification_unavailable(issue['_id'], 'Safaricom response did not include receipt and Paybill reference fields')
+    if str(actual_receipt).strip().upper() != str(issue.get('mpesa_receipt', '')).strip().upper():
+        reason = 'The receipt returned by Safaricom does not match the receipt submitted.'
+    elif str(actual_account).strip().casefold() != str(issue.get('account_number', '')).strip().casefold():
+        reason = 'The Paybill account/reference returned by Safaricom does not match the submitted reference.'
+    elif str(actual_account).strip().casefold() != str(issue.get('index_number', '')).strip().casefold():
+        reason = 'The Paybill account/reference does not match the KCSE index number attached to this request.'
+    elif actual_status and actual_status not in {'completed', 'complete', 'success', 'successful'}:
+        reason = f'Safaricom returned transaction status: {values.get("TransactionStatus")}.'
+    elif values.get('BusinessShortCode') and str(values.get('BusinessShortCode')) != str(MPESA_SHORTCODE):
+        reason = 'The transaction was not received by this Paybill.'
+    else:
+        verified_result = dict(result)
+        verified_result.update(values)
+        verified_result['ResultCode'] = code
+        verified_result['ResultDesc'] = desc
+        return activate_verified_payment_issue(issue['_id'], verified_result, source='safaricom_daraja')
+
+    updated = payment_issues_collection.update_one(
+        {'_id': issue['_id'], 'status': 'verification_pending'},
+        {'$set': {'status': 'rejected', 'verification_status': 'reference_mismatch',
+                  'verification_result_code': code, 'verification_result_description': desc[:300],
+                  'rejection_reason': reason[:300], 'processed_at': datetime.now(), 'updated_at': datetime.now()}}
+    )
+    if updated.modified_count:
+        latest = payment_issues_collection.find_one({'_id': issue['_id']}) or issue
+        sent = send_payment_issue_rejection_email(latest, reason)
+        payment_issues_collection.update_one({'_id': issue['_id']}, {'$set': {'email_sent': bool(sent)}})
+
+
+@app.route('/mpesa/payment-issues/status-result', methods=['POST'])
+def mpesa_payment_issue_status_result():
+    callback_data = request.get_json(force=True, silent=True)
+    if not isinstance(callback_data, dict):
+        return {'ResultCode': 1, 'ResultDesc': 'Invalid callback'}, 400
+    threading.Thread(target=_process_safaricom_payment_issue_result, args=(callback_data,), daemon=True).start()
+    return {'ResultCode': 0, 'ResultDesc': 'Accepted'}, 200
+
+
+@app.route('/mpesa/payment-issues/status-timeout', methods=['POST'])
+def mpesa_payment_issue_status_timeout():
+    callback_data = request.get_json(force=True, silent=True)
+    if not isinstance(callback_data, dict):
+        return {'ResultCode': 1, 'ResultDesc': 'Invalid callback'}, 400
+    threading.Thread(target=_process_safaricom_payment_issue_result, args=(callback_data, True), daemon=True).start()
+    return {'ResultCode': 0, 'ResultDesc': 'Accepted'}, 200
+
+
+@app.route('/admin/payment-issues/verify-safaricom/<issue_id>', methods=['POST'])
+def admin_retry_payment_issue_verification(issue_id):
+    """Retry provider verification for an unresolved payment issue."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'error': 'Administrator login required.'}), 401
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'success': False, 'error': 'Invalid payment issue reference.'}), 400
+    if not database_connected or payment_issues_collection is None:
+        return jsonify({'success': False, 'error': 'Payment issue records are unavailable.'}), 503
+    issue = payment_issues_collection.find_one({'_id': obj_id})
+    if not issue:
+        return jsonify({'success': False, 'error': 'Payment issue not found.'}), 404
+    issue_status = issue.get('status')
+    if issue_status == 'verification_pending':
+        requested_at = issue.get('verification_requested_at')
+        is_stale = (not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
+                    or requested_at < datetime.now() - timedelta(minutes=15))
+        if not is_stale:
+            return jsonify({'success': False, 'error': 'Safaricom is still processing this check. Try again after 15 minutes.'}), 409
+    elif issue_status != 'pending':
+        return jsonify({'success': False, 'error': 'Only unresolved issues can be checked again.'}), 409
+    changed = payment_issues_collection.update_one(
+        {'_id': obj_id, 'status': issue_status},
+        {'$set': {'status': 'verification_pending', 'verification_status': 'queued',
+                  'updated_at': datetime.now(), 'verification_message': None},
+         '$unset': {'daraja_originator_id': '', 'daraja_conversation_id': ''}}
+    )
+    if not changed.modified_count:
+        return jsonify({'success': False, 'error': 'This issue is already being checked or has been resolved.'}), 409
+    threading.Thread(target=submit_safaricom_payment_issue_query, args=(obj_id,), daemon=True).start()
+    return jsonify({'success': True, 'message': 'Safaricom verification has been queued.'})
 
 # --- Payment Functions ---
 def get_mpesa_access_token():
@@ -5009,6 +5310,9 @@ def get_user_payment(email, index_number, level):
 @app.route('/debug/openrouter-key')
 def debug_openrouter_key():
     """Report configuration presence without exposing credentials or calling the provider."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     configured = bool(os.getenv('OPENROUTER_API_KEY'))
     return jsonify({
         'key_exists': configured,
@@ -5423,6 +5727,9 @@ def has_user_paid_for_category(email, index_number, category):
 @app.route('/clear-session')
 def clear_session():
     """Clear session data - useful for testing and preventing session issues"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     session.clear()
     flash("Session cleared successfully", "info")
     return redirect(url_for('index'))
@@ -6132,7 +6439,12 @@ def enter_details(flow):
             if database_connected and admin_activations_collection is not None:
                 try:
                     activation_record = admin_activations_collection.find_one({
-                        '$or': [{'email': email}, {'index_number': index_number}],
+                        '$and': [
+                            {'$or': [{'email': email}, {'index_number': index_number}]},
+                            # Payment-issue recovery grants a retry for the reported
+                            # category only. Older manual activations have no category.
+                            {'$or': [{'category': flow}, {'category': {'$exists': False}}, {'category': None}, {'category': ''}]}
+                        ],
                         'is_active': True,
                         'status': 'active'
                     })
@@ -6218,6 +6530,9 @@ def enter_details(flow):
 @app.route('/debug/session')
 def debug_session():
     """Debug route to check session status"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     session_info = {
         'all_keys': list(session.keys()),
         'artisan_specific': {
@@ -6819,6 +7134,9 @@ def chat():
 @app.route('/debug-gemini-key')
 def debug_gemini_key():
     """Debug Gemini API key and connection (updated for new API)"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     try:
         if not GEMINI_API_KEY:
             return jsonify({'error': 'API key not configured'}), 500
@@ -9404,6 +9722,35 @@ def admin_export_payments():
 def admin_view_payments():
     """Legacy redirect to new payment management"""
     return redirect(url_for('admin_payment_management'))
+
+
+@app.route('/admin/view-users')
+def admin_view_users():
+    """Keep the legacy admin users link pointed at the current user screen."""
+    if not session.get('admin_logged_in'):
+        flash("Please login as administrator", "error")
+        return redirect(url_for('admin_login'))
+    return redirect(url_for('admin_users'))
+
+
+@app.route('/admin/financial-reports')
+def admin_financial_reports():
+    """Redirect the retired financial report URL to the current payment analytics."""
+    if not session.get('admin_logged_in'):
+        flash("Please login as administrator", "error")
+        return redirect(url_for('admin_login'))
+    return redirect(url_for('admin_payment_management'))
+
+
+@app.route('/admin/system-monitoring')
+def admin_system_monitoring():
+    """Redirect the retired monitoring URL to the current system health screen."""
+    if not session.get('admin_logged_in'):
+        flash("Please login as administrator", "error")
+        return redirect(url_for('admin_login'))
+    return redirect(url_for('admin_system_health'))
+
+
 @app.route("/health")
 def health():
     return "OK", 200
@@ -9447,6 +9794,9 @@ def admin_system_health():
 # --- Debug and Testing Routes ---
 @app.route('/debug/database')
 def debug_database():
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     status = {
         'database_connected': database_connected,
         'collections_initialized': {
@@ -9476,6 +9826,9 @@ def debug_database():
 @app.route('/debug/basket-status')
 def debug_basket_status():
     """Debug route to check basket status"""
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     status = {
         'session_keys': list(session.keys()),
         'session_basket': session.get('course_basket', []),
@@ -9504,6 +9857,9 @@ def contact():
 
 @app.route('/temp-bypass/<flow>')
 def temp_bypass(flow):
+    if not session.get('admin_logged_in'):
+        return jsonify({'error': 'Unauthorized'}), 401
+
     session[f'paid_{flow}'] = True
     session['email'] = 'test@example.com'
     session['index_number'] = '123456/2024'
@@ -10004,7 +10360,7 @@ def admin_ai_stats():
             'gemini_cache_size': len(gemini_response_cache),
             'search_cache_size': len(search_cache),
             'gemini_reset_date': str(gemini_calls_today_reset),
-            'openrouter_enabled': True,
+            'openrouter_enabled': bool(os.getenv('OPENROUTER_API_KEY')),
         }
 
         # Get sample cached responses
@@ -10067,6 +10423,13 @@ def admin_clear_ai_cache():
         cache_size = len(gemini_response_cache)
         gemini_response_cache.clear()
         gemini_cache_timestamps.clear()
+
+        if request.is_json:
+            return jsonify({
+                'success': True,
+                'message': f'AI cache cleared. Removed {cache_size} entries.',
+                'removed': cache_size
+            })
 
         flash(f"✅ AI cache cleared successfully. Removed {cache_size} entries.", "success")
         return redirect(url_for('admin_ai_stats'))
@@ -10187,6 +10550,20 @@ from io import BytesIO
 def after_request_handler(response):
     """Apply safe cache policy and gzip compression to text responses."""
     is_static = request.path.startswith('/static/')
+    if (request.path == '/admin' or request.path.startswith('/admin/')) and \
+            response.content_type and response.content_type.startswith('text/html'):
+        # Admin pages include both standalone Bootstrap templates and pages
+        # extending base.html. Attach one shared theme without changing their
+        # form hooks, routes, scripts, or page-specific markup.
+        try:
+            html = response.get_data(as_text=True)
+            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-theme-20261226">'
+            if '</head>' in html and '/static/css/admin.css' not in html:
+                response.set_data(html.replace('</head>', f'{admin_stylesheet}</head>', 1))
+        except Exception:
+            # A non-bufferable response should retain its existing behavior.
+            pass
+
     if is_static:
         response.headers['Cache-Control'] = 'public, max-age=31536000, immutable'
     elif request.path.startswith('/sitemap') or request.path == '/robots.txt':

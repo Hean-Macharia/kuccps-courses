@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Manual Activations | Courses Checker Admin{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-success fw-bold small mb-1">Administration</p>
+      <h1 class="h2 mb-1">Manual activations</h1>
+      <p class="text-muted mb-0">Review existing access grants and whether they have been used.</p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_manual_activation') }}">Create activation</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="card-header d-flex flex-wrap align-items-center justify-content-between gap-2">
+      <h2 class="h5">Activation records</h2>
+      <label class="visually-hidden" for="activation-search">Search activations</label>
+      <input class="form-control" id="activation-search" type="search" placeholder="Search email, index, or receipt" style="max-width: 24rem">
+    </div>
+    <div class="card-body p-0">
+      {% if activations %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0" id="activation-table">
+          <thead><tr><th>Email</th><th>KCSE index</th><th>M-Pesa receipt</th><th>Type</th><th>Status</th><th>Activated</th><th>Used for</th><th>Used at</th></tr></thead>
+          <tbody>
+          {% for activation in activations %}
+            <tr>
+              <td>{{ activation.email|default('—') }}</td>
+              <td>{{ activation.index_number|default('—') }}</td>
+              <td><code>{{ activation.mpesa_receipt|default('—') }}</code></td>
+              <td>{{ activation.activation_type|default('manual')|replace('_', ' ')|title }}</td>
+              <td>{% if activation.is_active %}<span class="badge text-bg-success">Active</span>{% elif activation.status == 'used' %}<span class="badge text-bg-secondary">Used</span>{% else %}<span class="badge text-bg-warning">{{ activation.status|default('Inactive')|title }}</span>{% endif %}</td>
+              <td class="text-nowrap">{% if activation.activated_at is string %}{{ activation.activated_at[:16] }}{% elif activation.activated_at %}{{ activation.activated_at.strftime('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>
+              <td>{{ activation.used_for_flow|default('Not used')|replace('_', ' ')|title }}</td>
+              <td class="text-nowrap">{% if activation.used_at is string %}{{ activation.used_at[:16] }}{% elif activation.used_at %}{{ activation.used_at.strftime('%Y-%m-%d %H:%M') }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <div id="activation-empty-search" class="p-4 text-center text-muted d-none">No matching activations.</div>
+      {% else %}
+      <div class="p-5 text-center"><h2 class="h5">No activation records</h2><p class="text-muted mb-0">No manual access grants are currently recorded.</p></div>
+      {% endif %}
+    </div>
+  </section>
+</main>
+{% if activations %}
+<script>
+document.getElementById('activation-search').addEventListener('input', function () {
+  const query = this.value.trim().toLocaleLowerCase();
+  let visible = 0;
+  document.querySelectorAll('#activation-table tbody tr').forEach(row => {
+    const matches = row.textContent.toLocaleLowerCase().includes(query);
+    row.hidden = !matches;
+    if (matches) visible++;
+  });
+  document.getElementById('activation-empty-search').classList.toggle('d-none', visible !== 0);
+});
+</script>
+{% endif %}
+{% endblock %}

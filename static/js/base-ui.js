@@ -283,13 +283,15 @@
 
     /* Payment Issue Form */
     function initPaymentIssueForm() {
-      const form = $('#paymentIssueForm');
+      const form = $('#paymentIssueModalForm');
       if (!form) return;
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
         const email      = $('#issue_email').value.trim();
         const indexNum   = $('#issue_index').value.trim();
+        const accountNum = $('#issue_account').value.trim().toUpperCase();
         const receipt    = $('#issue_receipt').value.trim().toUpperCase();
+        const category   = $('#issue_category').value;
         const screenshot = $('#issue_screenshot').files[0];
         const errDiv     = $('#issueError');
         const sucDiv     = $('#issueSuccess');
@@ -298,21 +300,23 @@
         sucDiv.style.display = 'none';
         if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { showIssueError('Please enter a valid email address.'); return; }
         if (!/^\d{11}\/\d{4}$/.test(indexNum)) { showIssueError('Invalid index number. Use format: 12345678901/2024'); return; }
+        if (!accountNum || !/^[A-Z0-9/._-]{1,24}$/.test(accountNum)) { showIssueError('Enter the Paybill account/reference shown in your M-Pesa message.'); return; }
         if (!/^[A-Z0-9]{10}$/.test(receipt)) { showIssueError('Invalid M-Pesa receipt. Must be 10 characters.'); return; }
+        if (!category) { showIssueError('Choose the course category you were paying for.'); return; }
         if (!screenshot) { showIssueError('Please upload a screenshot of your M-Pesa message.'); return; }
         if (screenshot.size > 5 * 1024 * 1024) { showIssueError('Image too large. Max 5MB.'); return; }
         const fd = new FormData();
-        fd.append('email', email); fd.append('index_number', indexNum); fd.append('mpesa_receipt', receipt); fd.append('screenshot', screenshot);
+        fd.append('email', email); fd.append('index_number', indexNum); fd.append('account_number', accountNum); fd.append('mpesa_receipt', receipt); fd.append('category', category); fd.append('screenshot', screenshot);
         const orig = btn.innerHTML;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting…'; btn.disabled = true;
         try {
           const res  = await fetch('/submit-payment-issue', { method: 'POST', body: fd });
           const data = await res.json();
           if (data.success) {
-            sucDiv.innerHTML = '<i class="fas fa-check-circle me-2"></i>' + (data.message || 'Issue submitted! We will respond within 24 hours.');
+            sucDiv.textContent = data.message || 'Issue submitted. We will email you after the payment check.';
             sucDiv.style.display = 'block';
             form.reset();
-            showToast('Issue submitted! We will respond within 24 hours.', 'success');
+            showToast('Issue submitted. We will email you after verification.', 'success');
             setTimeout(() => { const m = bootstrap.Modal.getInstance($('#paymentIssueModal')); if (m) m.hide(); }, 3000);
           } else {
             showIssueError(data.error || 'Failed to submit. Please try again.');

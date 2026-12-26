@@ -3,13 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI Stats - Admin</title>
+  <title>AI Usage and Cache | Courses Checker Admin</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
-<link rel="stylesheet" href="/static/css/tokens.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/critical.css?v=emerald-all-20261127"><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></head>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css', v='emerald-all-20261127') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/critical.css', v='emerald-all-20261127') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/midnight.min.css', v='emerald-section-motion-20261127') }}">
+</head>
 <body>
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
   <div class="container">
-    <a class="navbar-brand" href="#">KUCCPS Admin</a>
+    <a class="navbar-brand" href="{{ url_for('admin_dashboard') }}">Courses Checker Admin</a>
     <div class="navbar-nav ms-auto">
       <a class="nav-link" href="{{ url_for('admin_dashboard') }}">Dashboard</a>
       <a class="nav-link" href="{{ url_for('admin_logout') }}">Logout</a>
@@ -17,36 +20,75 @@
   </div>
 </nav>
 
-<div class="container mt-4">
-  <h3>AI Usage & Cache</h3>
-  <div class="card mb-3">
-    <div class="card-body">
-      <p><strong>Date:</strong> {{ stats.date }}</p>
-      <p><strong>Calls today:</strong> {{ stats.calls_today }}</p>
-      <p><strong>Max daily:</strong> {{ stats.max_daily }}</p>
-      <p><strong>Cache size:</strong> {{ stats.cache_size }}</p>
-      <p><strong>API key configured:</strong> {{ 'Yes' if stats.api_key_configured else 'No' }}</p>
-      <p><strong>API key preview:</strong> {{ stats.api_key_preview }}</p>
-
-      <div class="mt-3">
-        <button id="clear-ai-cache" class="btn btn-danger">Clear AI Cache</button>
-        <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary ms-2">Back to Dashboard</a>
-      </div>
-
-      <div id="result" class="mt-3"></div>
+<main class="container py-4">
+  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase fw-bold small mb-1">Administration</p>
+      <h1 class="h2 mb-1">AI usage and cache</h1>
+      <p class="mb-0">Review the current in-memory AI usage and cached response totals.</p>
     </div>
-  </div>
-</div>
+    <a href="{{ url_for('admin_cached_answers') }}" class="btn btn-outline-success">View cached answers</a>
+  </header>
+
+  <section class="row g-3 mb-4" aria-label="AI usage totals">
+    <div class="col-6 col-lg-3"><article class="card h-100"><div class="card-body"><div class="small text-muted">Gemini calls today</div><div class="fs-3 fw-bold">{{ ai_stats.gemini_calls_today|default(0) }}</div></div></article></div>
+    <div class="col-6 col-lg-3"><article class="card h-100"><div class="card-body"><div class="small text-muted">Daily limit</div><div class="fs-3 fw-bold">{{ ai_stats.gemini_daily_limit|default(0) }}</div></div></article></div>
+    <div class="col-6 col-lg-3"><article class="card h-100"><div class="card-body"><div class="small text-muted">Calls remaining</div><div class="fs-3 fw-bold">{{ ai_stats.gemini_remaining|default(0) }}</div></div></article></div>
+    <div class="col-6 col-lg-3"><article class="card h-100"><div class="card-body"><div class="small text-muted">Cached responses</div><div class="fs-3 fw-bold">{{ ai_stats.gemini_cache_size|default(0) }}</div></div></article></div>
+  </section>
+
+  <section class="card mb-4">
+    <div class="card-header"><h2 class="h5">Provider and cache status</h2></div>
+    <div class="card-body">
+      <dl class="row mb-3">
+        <dt class="col-sm-5">Gemini cache</dt><dd class="col-sm-7">{{ ai_stats.gemini_cache_size|default(0) }} responses</dd>
+        <dt class="col-sm-5">Search cache</dt><dd class="col-sm-7">{{ ai_stats.search_cache_size|default(0) }} entries</dd>
+        <dt class="col-sm-5">OpenRouter configured</dt><dd class="col-sm-7">{{ 'Yes' if ai_stats.openrouter_enabled else 'No' }}</dd>
+        <dt class="col-sm-5">Usage counter reset</dt><dd class="col-sm-7">{{ ai_stats.gemini_reset_date|default('Not available') }}</dd>
+      </dl>
+      <button id="clear-ai-cache" type="button" class="btn btn-danger">Clear AI response cache</button>
+      <span id="clear-ai-cache-result" class="ms-2" role="status" aria-live="polite"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2 class="h5">Recent cached response samples</h2></div>
+    <div class="card-body p-0">
+      {% if cached_samples %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+          <thead><tr><th>Cache key</th><th>Cached at</th><th>Response preview</th></tr></thead>
+          <tbody>{% for sample in cached_samples %}
+            <tr><td><code>{{ sample.hash }}</code></td><td class="text-nowrap">{{ sample.timestamp }}</td><td>{{ sample.preview }}</td></tr>
+          {% endfor %}</tbody>
+        </table>
+      </div>
+      {% else %}<p class="p-4 mb-0">No cached response samples are available.</p>{% endif %}
+    </div>
+  </section>
+</main>
 
 <script>
-document.getElementById('clear-ai-cache').addEventListener('click', async function(){
-  if(!confirm('Clear AI response cache?')) return;
-  try{
-    const res = await fetch('/admin/clear-ai-cache', { method: 'POST', headers: { 'Content-Type': 'application/json' } });
-    const data = await res.json();
-    document.getElementById('result').innerText = data.message || JSON.stringify(data);
-  }catch(e){
-    document.getElementById('result').innerText = 'Error clearing cache';
+document.getElementById('clear-ai-cache').addEventListener('click', async function () {
+  if (!window.confirm('Clear all in-memory AI responses?')) return;
+  const button = this;
+  const status = document.getElementById('clear-ai-cache-result');
+  button.disabled = true;
+  status.textContent = 'Clearing…';
+  try {
+    const response = await fetch('{{ url_for("admin_clear_ai_cache") }}', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({})
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error || 'Could not clear the cache.');
+    status.textContent = data.message || 'AI cache cleared.';
+    window.setTimeout(() => window.location.reload(), 700);
+  } catch (error) {
+    status.textContent = error.message || 'Could not clear the cache.';
+  } finally {
+    button.disabled = false;
   }
 });
 </script>

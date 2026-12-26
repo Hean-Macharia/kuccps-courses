@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Payment Evidence | Courses Checker Admin{% endblock %}
+{% block content %}
+<main class="container py-4">
+  <header class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-uppercase text-success fw-bold small mb-1">Administration</p>
+      <h1 class="h2 mb-1">Payment screenshot</h1>
+      <p class="text-muted mb-0">Evidence submitted with the payment issue report.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin_payment_issues') }}">Back to payment issues</a>
+  </header>
+  <section class="card">
+    <div class="card-body">
+      <dl class="row">
+        <dt class="col-sm-3">Student email</dt><dd class="col-sm-9">{{ issue.email|default('—') }}</dd>
+        <dt class="col-sm-3">KCSE index</dt><dd class="col-sm-9">{{ issue.index_number|default('—') }}</dd>
+        <dt class="col-sm-3">M-Pesa receipt</dt><dd class="col-sm-9"><code>{{ issue.mpesa_receipt|default('—') }}</code></dd>
+      </dl>
+      <a href="{{ screenshot_url|e }}" target="_blank" rel="noopener noreferrer" aria-label="Open original payment screenshot in a new tab">
+        <img src="{{ screenshot_url|e }}" class="img-fluid rounded border" alt="Payment evidence screenshot submitted by the student" loading="eager" decoding="async">
+      </a>
+    </div>
+  </section>
+</main>
+{% endblock %}
