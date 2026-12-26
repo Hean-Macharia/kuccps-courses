@@ -95,7 +95,7 @@
                 </div>
                 <div class="col-md-4 text-end">
                     <button type="button" class="btn btn-gradient-warning btn-lg" onclick="batchVerifyPayments()" id="batchVerifyBtn">
-                        <i class="fas fa-search-dollar me-2"></i>Verify All Payments
+                        <i class="fas fa-database me-2"></i>Match Saved Payments
                     </button>
                 </div>
             </div>
@@ -158,8 +158,9 @@
                                     <th>Index Number</th>
                                     <th>M-Pesa Receipt</th>
                                     <th>Payment Status</th>
+                                    <th>Safaricom check</th>
                                     <th>Screenshot</th>
-                                    <th>Verify Payment</th>
+                                    <th>Local payment match</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -205,6 +206,11 @@
                                         {% endif %}
                                     </td>
                                     <td>
+                                        {% set verification = issue.verification_status|default('not checked') %}
+                                        <span class="badge {{ 'bg-success' if verification == 'verified' else ('bg-warning text-dark' if verification in ['queued', 'query_accepted'] else ('bg-danger' if verification in ['not_found', 'reference_mismatch'] else 'bg-secondary')) }}">{{ verification|replace('_', ' ')|title }}</span>
+                                        {% if verification == 'query_accepted' %}<small class="d-block text-muted mt-1">Safaricom accepted query; callback pending</small>{% elif verification == 'queued' %}<small class="d-block text-muted mt-1">Waiting for Daraja request</small>{% elif verification == 'unavailable' %}<small class="d-block text-muted mt-1">Not verified; check configuration or retry</small>{% endif %}
+                                    </td>
+                                    <td>
                                         {% if issue.screenshot_url %}
                                             <button class="btn btn-sm btn-info" onclick="viewScreenshot('{{ issue._id }}')">
                                                 <i class="fas fa-image me-1"></i>View
@@ -224,7 +230,7 @@
                                     </td>
                                     <td>
                                         <button class="btn btn-sm btn-info" onclick="verifyPaymentOnly('{{ issue._id }}')" id="verify-btn-{{ issue._id }}">
-                                            <i class="fas fa-search-dollar me-1"></i>Verify Payment
+                                            <i class="fas fa-database me-1"></i>Check saved record
                                         </button>
                                         <div id="verify-status-{{ issue._id }}" class="small mt-1"></div>
                                     </td>
@@ -311,7 +317,7 @@
                     <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
                         <span class="visually-hidden">Loading...</span>
                     </div>
-                    <p id="progressMessage">Checking payment records in database...</p>
+                <p id="progressMessage">Matching reports against payment records saved in this app...</p>
                     <div class="progress mt-3">
                         <div id="progressBar" class="progress-bar progress-bar-striped progress-bar-animated" style="width: 0%"></div>
                     </div>
@@ -660,7 +666,7 @@ function verifyPaymentOnly(issueId) {
     
     verifyBtn.disabled = true;
     verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Verifying...';
-    statusDiv.innerHTML = '<span class="text-info">Checking payment in database...</span>';
+    statusDiv.innerHTML = '<span class="text-info">Checking payment records saved in this app...</span>';
     
     fetch('/admin/verify-payment-only/' + issueId, {
         method: 'POST',
@@ -689,20 +695,20 @@ function verifyPaymentOnly(issueId) {
             } else {
                 statusDiv.innerHTML = '<span class="text-warning">⚠️ ' + data.message + '</span>';
                 verifyBtn.disabled = false;
-                verifyBtn.innerHTML = '<i class="fas fa-search-dollar me-1"></i>Verify Payment';
+                verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
                 showNotification(data.message, 'warning');
             }
         } else {
             statusDiv.innerHTML = '<span class="text-danger">✗ ' + data.error + '</span>';
             verifyBtn.disabled = false;
-            verifyBtn.innerHTML = '<i class="fas fa-search-dollar me-1"></i>Verify Payment';
+            verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
             showNotification(data.error, 'error');
         }
     })
     .catch(error => {
         statusDiv.innerHTML = '<span class="text-danger">✗ Error: ' + error + '</span>';
         verifyBtn.disabled = false;
-        verifyBtn.innerHTML = '<i class="fas fa-search-dollar me-1"></i>Verify Payment';
+        verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
         showNotification('Error: ' + error, 'error');
     });
 }
@@ -732,7 +738,7 @@ function processIssue(issueId, action) {
 }
 
 function batchVerifyPayments() {
-    if (!confirm('⚠️ WARNING: This will check ALL pending payment issues against the database.\n\n' +
+    if (!confirm('This checks all pending reports against payment records already saved in Courses Checker. It does not query Safaricom. Continue?\n\n' +
                  'Issues with valid confirmed payments will be marked as verified.\n\n' +
                  'This only checks for payment existence, NOT courses.\n\n' +
                  'Do you want to continue?')) {

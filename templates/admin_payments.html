@@ -37,65 +37,33 @@
         {% endif %}
         {% endwith %}
 
-        <!-- Statistics Cards -->
-        <div class="row mb-4">
-            <div class="col-md-3">
-                <div class="card text-white bg-primary">
-                    <div class="card-body">
-                        <h6>Total Payments</h6>
-                        <h3>{{ statistics.total_payments }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card text-white bg-success">
-                    <div class="card-body">
-                        <h6>Total Amount</h6>
-                        <h3>Ksh {{ statistics.total_amount }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card text-white bg-info">
-                    <div class="card-body">
-                        <h6>First Categories</h6>
-                        <h3>{{ statistics.first_category_count }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="card text-white bg-warning">
-                    <div class="card-body">
-                        <h6>Additional Categories</h6>
-                        <h3>{{ statistics.additional_category_count }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mt-3">
-                <div class="card text-white bg-secondary">
-                    <div class="card-body">
-                        <h6>Confirmed Payments</h6>
-                        <h3>{{ statistics.confirmed_payments }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mt-3">
-                <div class="card text-white bg-danger">
-                    <div class="card-body">
-                        <h6>Failed Payments</h6>
-                        <h3>{{ statistics.failed_payments }}</h3>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-3 mt-3">
-                <div class="card text-white bg-dark">
-                    <div class="card-body">
-                        <h6>Manual Activations</h6>
-                        <h3>{{ statistics.manual_activations }}</h3>
-                    </div>
-                </div>
-            </div>
-        </div>
+        <section class="row g-3 mb-4 payment-summary-grid" aria-label="Payment totals">
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-receipt" aria-hidden="true"></i></span><div class="payment-summary-label">Payment records</div>
+                <div class="payment-summary-value">{{ statistics.total_payments|default(0) }}</div><div class="payment-summary-foot">Recorded: KES {{ "%.2f"|format(statistics.total_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-success h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-check" aria-hidden="true"></i></span><div class="payment-summary-label">Successful payments</div>
+                <div class="payment-summary-value">{{ statistics.confirmed_payments|default(0) }}</div><div class="payment-summary-foot">Received: KES {{ "%.2f"|format(statistics.total_revenue|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-failed h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-circle-exclamation" aria-hidden="true"></i></span><div class="payment-summary-label">Failed / cancelled</div>
+                <div class="payment-summary-value">{{ statistics.failed_payments|default(0) }}</div><div class="payment-summary-foot">KES {{ "%.2f"|format(statistics.failed_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-pending h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-hourglass-half" aria-hidden="true"></i></span><div class="payment-summary-label">Unresolved payments</div>
+                <div class="payment-summary-value">{{ (statistics.pending_payments|default(0)) + (statistics.needs_review_payments|default(0)) }}</div><div class="payment-summary-foot">{{ statistics.pending_payments|default(0) }} waiting · {{ statistics.needs_review_payments|default(0) }} review · KES {{ "%.2f"|format((statistics.pending_amount|default(0)) + (statistics.needs_review_amount|default(0))) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card payment-summary-unknown h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-circle-question" aria-hidden="true"></i></span><div class="payment-summary-label">Older unclassified</div>
+                <div class="payment-summary-value">{{ statistics.unclassified_payments|default(0) }}</div><div class="payment-summary-foot">KES {{ "%.2f"|format(statistics.unclassified_amount|default(0)) }}</div>
+            </div></article></div>
+            <div class="col-6 col-xl-2"><article class="card payment-summary-card h-100"><div class="card-body">
+                <span class="payment-summary-icon"><i class="fas fa-key" aria-hidden="true"></i></span><div class="payment-summary-label">Manual activations</div>
+                <div class="payment-summary-value">{{ statistics.manual_activations|default(0) }}</div><div class="payment-summary-foot">No-charge records</div>
+            </div></article></div>
+        </section>
+        <p class="small text-muted mb-4">Failed totals count explicit Safaricom failure/cancellation callbacks. Each new STK checkout is tracked separately. Older history can only be imported from the latest saved record per student and category; overwritten past attempts are not recoverable.</p>
 
         <!-- Payments Table -->
         <div class="card">
@@ -112,7 +80,7 @@
                                 <th>Index Number</th>
                                 <th>Level</th>
                                 <th>Amount</th>
-                                <th>Status</th>
+                                <th>Status / M-Pesa outcome</th>
                                 <th>M-Pesa Receipt</th>
                                 <th>Date</th>
                             </tr>
@@ -125,11 +93,18 @@
                                 <td>{{ payment.level }}</td>
                                 <td>Ksh {{ payment.payment_amount }}</td>
                                 <td>
-                                    {% if payment.payment_confirmed %}
-                                    <span class="badge bg-success">Confirmed</span>
+                                    {% if payment.is_manual_activation %}
+                                    <span class="badge bg-secondary">Manual activation</span>
+                                    {% elif payment.payment_confirmed %}
+                                    <span class="badge bg-success">Successful</span>
+                                    {% elif payment.payment_status in ['failed', 'cancelled', 'timeout'] %}
+                                    <span class="badge bg-danger">{{ payment.payment_status|replace('_', ' ')|title }}</span>
+                                    {% elif payment.payment_status in ['pending', 'verification_error'] %}
+                                    <span class="badge bg-warning text-dark">{{ 'Awaiting callback' if payment.payment_status == 'pending' else 'Callback needs review' }}</span>
                                     {% else %}
-                                    <span class="badge bg-danger">Failed</span>
+                                    <span class="badge bg-secondary">Unclassified</span>
                                     {% endif %}
+                                    {% if payment.payment_result_description and not payment.payment_confirmed %}<small class="d-block text-muted mt-1">{{ payment.payment_result_description|truncate(100) }}</small>{% endif %}
                                 </td>
                                 <td>{{ payment.mpesa_receipt }}</td>
                                 <td>
