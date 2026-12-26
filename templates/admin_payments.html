@@ -83,6 +83,7 @@
                                 <th>Status / M-Pesa outcome</th>
                                 <th>M-Pesa Receipt</th>
                                 <th>Date</th>
+                                <th>Record</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -114,6 +115,7 @@
                                     N/A
                                     {% endif %}
                                 </td>
+                                <td>{% if payment.transaction_ref and payment.transaction_ref != 'N/A' and not payment.is_manual_activation %}<a class="btn btn-sm btn-outline-success" href="{{ url_for('admin_payment_transaction_detail', transaction_ref=payment.transaction_ref) }}">Details</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
                             </tr>
                             {% endfor %}
                         </tbody>

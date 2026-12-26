@@ -29,7 +29,11 @@
       <div class="d-flex flex-wrap align-items-start justify-content-between gap-2 mb-3">
         <div><h2 id="verification-flow-heading" class="h5 mb-1">Safaricom verification activity</h2>
           <p class="small text-muted mb-0">A queued request is sent to Daraja. “Accepted” means Safaricom accepted the query and a result callback is still expected.</p></div>
-        <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin_payment_issues') }}">Open unresolved queue</a>
+        <div class="d-flex flex-wrap gap-2">
+          <a class="btn btn-sm btn-outline-success" href="{{ url_for('admin_payment_issues') }}">Open unresolved queue</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{{ url_for('admin_all_payment_issues', status='accepted') }}">Waiting callbacks · {{ verification_counts.accepted|default(0) }}</a>
+          <a class="btn btn-sm btn-outline-danger" href="{{ url_for('admin_all_payment_issues', status='email_failed') }}">Email failures · {{ verification_counts.email_failed|default(0) }}</a>
+        </div>
       </div>
       <div class="row g-2 verification-summary-grid">
         {% for key, label in [('queued','Queued'),('accepted','Accepted · awaiting result'),('verified','Verified'),('unavailable','Unavailable / timed out'),('not_found','Receipt not found'),('reference_mismatch','Account mismatch'),('email_sent','Emails sent'),('email_failed','Email delivery failed')] %}
@@ -40,7 +44,7 @@
   </section>
 
   <nav class="d-flex flex-wrap gap-2 mb-3" aria-label="Filter payment issues">
-    {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('deleted', 'Deleted')] %}
+    {% for key, label in [('all', 'All'), ('pending', 'Pending'), ('accepted', 'Waiting Safaricom'), ('email_failed', 'Email failed'), ('approved', 'Approved'), ('rejected', 'Rejected'), ('deleted', 'Deleted')] %}
     <a class="btn btn-sm {{ 'btn-success' if current_status == key else 'btn-outline-secondary' }}" href="{{ url_for('admin_all_payment_issues', status=key) }}">{{ label }}</a>
     {% endfor %}
   </nav>
