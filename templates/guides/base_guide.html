@@ -19,6 +19,9 @@
     <span class="education-label">Student guide</span>
     <h1>{{ guide.title }}</h1><p>{{ guide.summary }}</p>
   </header>
+  <aside class="education-notice" aria-label="2027 planning note">
+    <strong>Planning for 2027?</strong> Courses Checker compares your grades with available programme records. Application dates, course availability and cut-offs depend on the active cycle; confirm them in current official notices. A match is guidance, not a placement offer.
+  </aside>
   <div class="education-reading">
     <article class="education-article">
       {% for heading, paragraph in guide.sections %}

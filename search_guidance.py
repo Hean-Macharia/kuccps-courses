@@ -4,8 +4,8 @@ Search terms are topics from student queries, not claimed search volumes.
 Programme decisions always come from the existing assessment engine.
 """
 
-KUCCPS = ('KUCCPS placement guidance', 'https://kuccps.net/placem')
-FAQ = ('KUCCPS frequently asked questions', 'https://ouk.kuccps.net/frequently-asked-questions')
+KUCCPS = ('KUCCPS placement guidance', 'https://kuccps.ac.ke/Placem')
+FAQ = ('KUCCPS frequently asked questions', 'https://kuccps.ac.ke/frequently-asked-questions')
 PORTAL = ('KUCCPS student portal', 'https://students.kuccps.ac.ke/')
 KMTC = ('KMTC academic programmes', 'https://kmtc.ac.ke/study/academic-programmes')
 HEF = ('Higher Education Financing', 'https://www.hef.co.ke/')
