@@ -11,6 +11,7 @@
 .education-label { display:inline-block; border-radius:999px; padding:6px 12px; background:#dcefe3; color:var(--edu-dark); font-weight:700; font-size:.78rem; letter-spacing:.035em; }
 .education-hero h1 { font-size:clamp(1.85rem, 4.3vw, 3.35rem); line-height:1.12; letter-spacing:-.045em; margin:14px 0 10px; color:var(--edu-ink); }
 .education-hero p { max-width:68ch; font-size:clamp(1rem, 1.8vw, 1.15rem); color:var(--edu-muted); line-height:1.65; margin:0; }
+.education-notice { margin:18px 0 0; border:1px solid #b9dec8; border-left:4px solid var(--edu-green); border-radius:14px; background:var(--edu-soft); padding:14px 17px; color:var(--edu-ink); line-height:1.6; }
 .education-reading { display:grid; grid-template-columns:minmax(0, 1fr) minmax(200px, 270px); gap:clamp(20px, 4vw, 44px); margin-top:32px; align-items:start; }
 .education-article { min-width:0; font-size:1rem; line-height:1.75; color:var(--edu-muted); }
 .education-article section { margin-bottom:24px; }

@@ -3540,24 +3540,24 @@ def format_search_results(results, query):
 def get_current_course_requirements(course_name):
     """Get up-to-date requirements for specific courses"""
     queries = {
-        "nursing": "KMTC nursing requirements 2026 admission",
-        "engineering": "KUCCPS engineering cut off points 2026",
-        "medicine": "Bachelor of Medicine and Surgery requirements Kenya 2026",
-        "education": "Primary Teacher Education requirements 2026",
-        "ict": "Diploma ICT requirements KUCCPS 2026"
+        "nursing": "KMTC nursing requirements latest 2027 intake Kenya official",
+        "engineering": "KUCCPS engineering cut off points latest published 2027 Kenya",
+        "medicine": "Bachelor of Medicine and Surgery requirements Kenya latest 2027",
+        "education": "Primary Teacher Education requirements Kenya latest 2027",
+        "ict": "Diploma ICT requirements KUCCPS latest 2027 Kenya"
     }
 
     # Find matching query
-    search_query = queries.get(course_name.lower(), f"{course_name} KUCCPS requirements 2026")
+    search_query = queries.get(course_name.lower(), f"{course_name} KUCCPS requirements latest 2027 Kenya")
     return search_kuccps_info(search_query)
 
 def get_current_deadlines():
     """Get current KUCCPS application deadlines"""
-    return search_kuccps_info("KUCCPS application deadline 2026")
+    return search_kuccps_info("KUCCPS official 2027 application dates deadline current placement cycle")
 
 def get_cut_off_points(course, university):
     """Get current cut-off points for specific courses"""
-    query = f"{course} {university} cut off points 2026"
+    query = f"{course} {university} KUCCPS latest published cut off points 2027"
     return search_kuccps_info(query)
 # --- Course Qualification Functions ---
 def _query_degree_cluster(args):
@@ -3849,16 +3849,16 @@ def generate_comprehensive_sitemap():
 
     # Add guide pages
     guide_pages = [
-        {'path': '/guides/how-to-check-kuccps-courses-2026', 'priority': '0.8', 'freq': 'monthly'},
+        {'path': '/guides/how-to-check-kuccps-courses-2027', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/guides/kuccps-cluster-points-explained', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/guides/kcse-grades-university-admission', 'priority': '0.8', 'freq': 'monthly'},
-        {'path': '/guides/diploma-courses-kenya-2026', 'priority': '0.8', 'freq': 'monthly'},
+        {'path': '/guides/diploma-courses-kenya', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/guides/certificate-courses-requirements', 'priority': '0.8', 'freq': 'monthly'},
-        {'path': '/guides/kmtc-courses-admission-2026', 'priority': '0.8', 'freq': 'monthly'},
-        {'path': '/guides/artisan-courses-2026', 'priority': '0.8', 'freq': 'monthly'},
+        {'path': '/guides/kmtc-courses-admission', 'priority': '0.8', 'freq': 'monthly'},
+        {'path': '/guides/artisan-courses-kenya', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/guides/ttc-teacher-training-courses', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/guides/kuccps-application-process', 'priority': '0.8', 'freq': 'monthly'},
-        {'path': '/guides/scholarships-opportunities-2026', 'priority': '0.8', 'freq': 'monthly'},
+        {'path': '/guides/scholarships-opportunities', 'priority': '0.8', 'freq': 'monthly'},
     ]
 
     xml_parts = ['<?xml version="1.0" encoding="UTF-8"?>']
@@ -3932,9 +3932,9 @@ def sitemap_guides():
     base_url = 'https://www.studentsplacement.co.ke'
     guides = [
         {'path': '/guides', 'priority': '0.9'},
-        {'path': '/guides/how-to-check-kuccps-courses-2026', 'priority': '0.85'},
-        {'path': '/guides/cluster-points-explained', 'priority': '0.85'},
-        {'path': '/guides/kcse-admission-requirements', 'priority': '0.85'},
+        {'path': '/guides/how-to-check-kuccps-courses-2027', 'priority': '0.85'},
+        {'path': '/guides/kuccps-cluster-points-explained', 'priority': '0.85'},
+        {'path': '/guides/kcse-grades-university-admission', 'priority': '0.85'},
         {'path': '/guides/diploma-courses-kenya', 'priority': '0.85'},
         {'path': '/guides/certificate-courses-requirements', 'priority': '0.85'},
         {'path': '/guides/kmtc-courses-admission', 'priority': '0.85'},
@@ -4071,8 +4071,8 @@ def all_guides():
     """Show all guides page"""
     canonical = get_canonical_url('all_guides')
     return render_template('guides/guides_index.html',
-                         title='KUCCPS Guides | Course Selection Resources',
-                         meta_description='Comprehensive guides for KUCCPS course selection, cluster points, admission requirements, and career planning.',
+                         title='KUCCPS Course Guides for 2027 | KCSE Requirements and Planning',
+                         meta_description='Plan for 2027 with guides to KCSE course requirements, cluster points, degree, diploma, KMTC, TVET and teacher-training options.',
                          canonical_url=canonical)
 
 @app.route('/install-app')
@@ -4096,14 +4096,18 @@ def legacy_guide_kcse_requirements():
 def legacy_guide_scholarships():
     return redirect(url_for('kuccps_guides.scholarships'), code=301)
 
-@app.route('/guides/how-to-check-kuccps-courses-2026')
+@app.route('/guides/how-to-check-kuccps-courses-2027')
 def guide_kuccps_check():
-    """Guide: How to check KUCCPS courses 2026"""
+    """Guide: How to check KUCCPS courses for 2027 planning."""
     canonical = get_canonical_url('guide_kuccps_check')
     return render_template('guides/kuccps_check.html',
-                         title='How to Check KUCCPS Courses 2026 | Step-by-Step Guide',
-                         meta_description='Learn how to check KUCCPS courses for 2026 intake. Step-by-step guide to finding degree, diploma, and certificate programs matching your KCSE grades.',
+                         title='How to Check KUCCPS Courses for 2027 | Step-by-Step Guide',
+                         meta_description='Plan for 2027 by comparing KCSE grades with available degree, diploma and certificate course records in Kenya.',
                          canonical_url=canonical)
+
+@app.route('/guides/how-to-check-kuccps-courses-2026')
+def legacy_guide_kuccps_check_2026():
+    return redirect(url_for('guide_kuccps_check'), code=301)
 
 @app.route('/guides/kuccps-cluster-points-explained')
 def guide_cluster_points():
@@ -4124,13 +4128,8 @@ def guide_kcse_admission():
                          canonical_url=canonical)
 
 @app.route('/guides/diploma-courses-kenya-2026')
-def guide_diploma_courses():
-    """Guide: Diploma courses in Kenya 2026"""
-    canonical = get_canonical_url('guide_diploma_courses')
-    return render_template('guides/diploma_courses.html',
-                         title='Diploma Courses in Kenya 2026 | KUCCPS Programs',
-                         meta_description='Explore diploma courses available through KUCCPS in Kenya. Find technical and professional diploma programs matching your KCSE grades.',
-                         canonical_url=canonical)
+def legacy_guide_diploma_courses_2026():
+    return redirect(url_for('kuccps_guides.diploma_courses'), code=301)
 
 @app.route('/guides/certificate-courses-requirements')
 def guide_certificate_courses():
@@ -4142,22 +4141,12 @@ def guide_certificate_courses():
                          canonical_url=canonical)
 
 @app.route('/guides/kmtc-courses-admission-2026')
-def guide_kmtc_courses():
-    """Guide: KMTC courses admission 2026"""
-    canonical = get_canonical_url('guide_kmtc_courses')
-    return render_template('guides/kmtc_courses.html',
-                         title='KMTC Courses & Admission 2026 | Kenya Medical Training College',
-                         meta_description='Learn about KMTC courses, admission requirements, and how to apply. Find healthcare programs matching your KCSE grades.',
-                         canonical_url=canonical)
+def legacy_guide_kmtc_courses_2026():
+    return redirect(url_for('kuccps_guides.kmtc_courses'), code=301)
 
 @app.route('/guides/artisan-courses-2026')
-def guide_artisan_courses():
-    """Guide: Artisan courses 2026"""
-    canonical = get_canonical_url('guide_artisan_courses')
-    return render_template('guides/artisan_courses.html',
-                         title='Artisan Courses 2026 | Vocational Training in Kenya',
-                         meta_description='Explore artisan courses and vocational training programs in Kenya. Find trade courses matching your KCSE grades.',
-                         canonical_url=canonical)
+def legacy_guide_artisan_courses_2026():
+    return redirect(url_for('kuccps_guides.artisan_courses'), code=301)
 
 @app.route('/guides/ttc-teacher-training-courses')
 def guide_ttc_courses():
@@ -4173,18 +4162,13 @@ def guide_kuccps_application():
     """Guide: KUCCPS application process"""
     canonical = get_canonical_url('guide_kuccps_application')
     return render_template('guides/kuccps_application.html',
-                         title='KUCCPS Application Process 2026 | Step-by-Step Guide',
-                         meta_description='Learn the KUCCPS application process step by step. How to apply for university and college placement through KUCCPS.',
+                         title='KUCCPS Application Process for 2027 | Student Guide',
+                         meta_description='Prepare course choices for 2027 and verify the active KUCCPS cycle, application dates, fees and instructions in official notices.',
                          canonical_url=canonical)
 
 @app.route('/guides/scholarships-opportunities-2026')
-def guide_scholarships():
-    """Guide: Scholarships opportunities 2026"""
-    canonical = get_canonical_url('guide_scholarships')
-    return render_template('guides/scholarships.html',
-                         title='Scholarships & Opportunities 2026 | Kenya Students',
-                         meta_description='Discover scholarships and financial aid opportunities for Kenyan students. Find funding for university, college, and vocational training.',
-                         canonical_url=canonical)
+def legacy_guide_scholarships_2026():
+    return redirect(url_for('kuccps_guides.scholarships'), code=301)
 @app.context_processor
 def inject_global_vars():
     """Inject global variables into all templates"""
@@ -5655,8 +5639,8 @@ def clear_user_basket(index_number):
 def index():
     canonical = get_canonical_url('index')
     return render_template('index.html',
-                         title='KUCCPS Course Checker: Match KCSE Grades to Courses | Courses Checker',
-                         meta_description='Explore Kenyan degree, diploma, KMTC and other programme options using your KCSE grades. Independent eligibility guidance; KUCCPS handles official placement.',
+                         title='KUCCPS Courses 2027 | Check Courses by KCSE Grades',
+                         meta_description='Explore degree, diploma, KMTC, certificate, artisan and TTC options for 2027 planning. Compare KCSE grades with available records; verify intake notices.',
                          canonical_url=canonical)
 
 # ============================================
@@ -5706,8 +5690,8 @@ def degree():
     canonical = get_canonical_url('degree')
     unique_content = get_unique_content_for_flow('degree')
     return render_template('degree.html',
-                         title='KUCCPS Degree Courses | University Programs in Kenya',
-                         meta_description='Check Kenyan university degree options using your KCSE grades and cluster points. Compare published entry requirements with Courses Checker.',
+                         title='KUCCPS Degree Courses 2027 | KCSE Eligibility Checker',
+                         meta_description='Explore Kenyan degree options for 2027 planning. Compare KCSE grades and cluster points with available programme records; verify current cut-offs and dates.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5717,8 +5701,8 @@ def diploma():
     canonical = get_canonical_url('diploma')
     unique_content = get_unique_content_for_flow('diploma')
     return render_template('diploma.html',
-                         title='KUCCPS Diploma Courses | Technical Programs in Kenya',
-                         meta_description='Explore diploma courses in Kenya and compare your KCSE mean and subject grades with published programme entry requirements.',
+                         title='KUCCPS Diploma Courses 2027 | Kenya Entry Guide',
+                         meta_description='Explore Kenyan diploma courses for 2027 planning. Compare KCSE mean and subject grades with programme records; verify current intake details.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5728,8 +5712,8 @@ def kmtc():
     canonical = get_canonical_url('kmtc')
     unique_content = get_unique_content_for_flow('kmtc')
     return render_template('kmtc.html',
-                         title='KMTC Courses | Kenya Medical Training College Programs',
-                         meta_description='Explore KMTC health training courses and compare your KCSE grades with published programme entry requirements.',
+                         title='KMTC Courses 2027 | KCSE Requirements and Options',
+                         meta_description='Explore KMTC health courses for 2027 planning. Compare KCSE grades with available programme records and verify current campus, intake and application details.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 
@@ -5739,8 +5723,8 @@ def certificate():
     canonical = get_canonical_url('certificate')
     unique_content = get_unique_content_for_flow('certificate')
     return render_template('certificate.html',
-                         title='KUCCPS Certificate Courses | Vocational Programs in Kenya',
-                         meta_description='Check certificate course options in Kenya using your KCSE grades and compare the published subject requirements.',
+                         title='Certificate Courses in Kenya 2027 | KCSE Checker',
+                         meta_description='Explore certificate courses for 2027 planning. Compare KCSE grades with available vocational programme records and verify current entry requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 @app.route('/artisan')
@@ -5749,8 +5733,8 @@ def artisan():
     canonical = get_canonical_url('artisan')
     unique_content = get_unique_content_for_flow('artisan')
     return render_template('artisan.html',
-                         title='KUCCPS Artisan Courses | Skills Training in Kenya',
-                         meta_description='Explore artisan courses in Kenya and check how your KCSE grades compare with practical trade programme requirements.',
+                         title='Artisan Courses in Kenya 2027 | KCSE Checker',
+                         meta_description='Explore artisan and trade courses for 2027 planning. Compare KCSE grades with available vocational programme records and check current intake details.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 @app.route('/results')
@@ -5844,8 +5828,8 @@ def ttc():
     canonical = get_canonical_url('ttc')
     unique_content = get_unique_content_for_flow('ttc')
     return render_template('ttc.html',
-                         title='TTC Courses | Teacher Training Colleges in Kenya',
-                         meta_description='Explore teacher training college courses in Kenya and compare your KCSE grades with published entry requirements.',
+                         title='TTC Courses in Kenya 2027 | Teacher Training Guide',
+                         meta_description='Explore teacher training courses for 2027 planning. Compare KCSE grades with available programme records and verify current subject and intake requirements.',
                          canonical_url=canonical,
                          unique_content=unique_content)
 

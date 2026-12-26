@@ -1,12 +1,12 @@
 {% extends "base.html" %}
 {% set canonical_override = get_canonical_url('all_guides') %}
-{% set meta_description = 'Practical Kenyan student guides to KCSE requirements, KUCCPS course selection, cluster points and funding.' %}
-{% block title %}KCSE and KUCCPS Student Guides | Courses Checker{% endblock %}
+{% set meta_description = 'Plan for 2027 with Kenyan student guides to KCSE requirements, KUCCPS course selection, cluster points and funding.' %}
+{% block title %}KUCCPS Course Guides for 2027 | Courses Checker{% endblock %}
 {% block links %}<link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">{% endblock %}
 {% block content %}
 <div class="education-page">
   <nav class="education-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span>/</span><span aria-current="page">Guides</span></nav>
-  <header class="education-hero"><span class="education-label">Student resources</span><h1>KCSE and KUCCPS guides</h1><p>Practical guidance for comparing programmes, understanding requirements and planning your next step.</p></header>
+  <header class="education-hero"><span class="education-label">Student resources</span><h1>KCSE and KUCCPS guides for 2027 planning</h1><p>Compare programme requirements, understand cluster points and prepare for your next step. Check current official notices for cycle dates and application instructions.</p></header>
   <section class="education-section"><h2 class="education-section-title">Explore the guides</h2>
     <div class="education-grid">{% for key, guide in educational_guides.items() %}
       <a class="education-card" href="{{ get_canonical_url(guide.route) }}"><h3>{{ guide.title }}</h3><p>{{ guide.summary }}</p><span class="education-link">Read guide →</span></a>

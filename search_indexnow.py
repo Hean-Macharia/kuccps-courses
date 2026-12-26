@@ -6,8 +6,8 @@ CANONICAL_HOST = 'www.studentsplacement.co.ke'
 PUBLIC_PATHS = frozenset({
     '/', '/degree', '/diploma', '/certificate', '/artisan', '/kmtc', '/ttc',
     '/about', '/contact', '/user-guide', '/install-app', '/news', '/chat', '/guides',
-    '/guides/how-to-check-kuccps-courses-2026', '/guides/cluster-points-explained',
-    '/guides/kcse-admission-requirements', '/guides/diploma-courses-kenya',
+    '/guides/how-to-check-kuccps-courses-2027', '/guides/kuccps-cluster-points-explained',
+    '/guides/kcse-grades-university-admission', '/guides/diploma-courses-kenya',
     '/guides/certificate-courses-requirements', '/guides/kmtc-courses-admission',
     '/guides/artisan-courses-kenya', '/guides/ttc-teacher-training-courses',
     '/guides/kuccps-application-process', '/guides/scholarships-opportunities',

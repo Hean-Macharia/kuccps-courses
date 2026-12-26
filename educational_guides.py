@@ -4,8 +4,8 @@ SUPPORT_EMAIL = 'info@studentsplacement.co.ke'
 
 GUIDES = {
     'kuccps_check': {
-        'title': 'How to check KUCCPS courses using KCSE grades',
-        'summary': 'Learn how to check KUCCPS courses using KCSE grades, compare programme requirements and prepare a shortlist before applying.',
+        'title': 'How to Check KUCCPS Courses for 2027 with KCSE Grades',
+        'summary': 'Plan for 2027 by checking KUCCPS course options with KCSE grades, comparing programme requirements and preparing a shortlist.',
         'route': 'guide_kuccps_check',
         'sections': [
             ('Start with your results', 'Have your KCSE mean grade and individual subject grades ready. For a degree assessment, use the weighted information requested by the checker. Keep your index number and email available if you decide to unlock results.'),
@@ -16,8 +16,8 @@ GUIDES = {
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'cluster_points': {
-        'title': 'KUCCPS cluster points and cut-off points explained',
-        'summary': 'Understand KUCCPS weighted cluster points, programme cut-offs and how to compare your score with a degree requirement.',
+        'title': 'KUCCPS Cluster Points for 2027: Cut-Offs Explained',
+        'summary': 'Understand weighted cluster points and past course cut-offs for 2027 planning; a previous cut-off does not guarantee placement.',
         'route': 'guide_cluster_points',
         'sections': [
             ('Weighted cluster points', 'KUCCPS describes weighted cluster points as performance in the four subjects required for a degree programme, relative to candidates in the examination year. Different programmes can use different subject combinations. Use the figures computed by KUCCPS for your own results.'),
@@ -28,8 +28,8 @@ GUIDES = {
         'sources': [('KUCCPS frequently asked questions', 'https://www.kuccps.net/frequently-asked-questions')],
     },
     'kcse_admission': {
-        'title': 'KCSE grades and university admission requirements',
-        'summary': 'Compare KCSE mean grades and subject requirements for university, diploma and certificate programmes in Kenya.',
+        'title': 'KCSE Grade Requirements for 2027 University and College Courses',
+        'summary': 'Compare KCSE mean grades and subject requirements for 2027 course planning across Kenyan university and college pathways.',
         'route': 'guide_kcse_admission',
         'sections': [
             ('Mean grade and subject grades', 'For direct KCSE entry to degree programmes, C+ is the usual minimum mean grade. Individual programmes may require particular subjects at higher grades. Other entry routes can have different requirements.'),
@@ -37,11 +37,11 @@ GUIDES = {
             ('Meeting requirements and placement', 'Meeting minimum requirements allows consideration where the relevant cycle permits it. Placement is competitive and depends on available places and other applicants. Explore other pathways if a programme does not match your grades.'),
         ],
         'links': [('Open Degree checker', '/degree'), ('Explore diploma courses', '/diploma')],
-        'sources': [('KUCCPS placement guidance', 'https://www.kuccps.net/degree-application-20252026-placement-cycle')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem')],
     },
     'diploma_courses': {
-        'title': 'Diploma courses in Kenya',
-        'summary': 'Explore diploma courses in Kenya, compare KCSE subject requirements and check programme details before choosing an institution.',
+        'title': 'Diploma Courses in Kenya for 2027: KCSE Requirements',
+        'summary': 'Explore diploma courses for 2027 planning, compare KCSE subject requirements and check programme details before choosing a college.',
         'route': 'guide_diploma_courses',
         'sections': [
             ('Check the programme', 'Diploma requirements vary by field and institution. Find the exact programme code and check its minimum mean grade and subject grades in the current listing. Do not assume all diplomas use the same requirements.'),
@@ -52,8 +52,8 @@ GUIDES = {
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'certificate_courses': {
-        'title': 'Certificate courses and entry requirements in Kenya',
-        'summary': 'Explore certificate courses in Kenya and learn how to check KCSE entry grades, subject requirements and awarding bodies.',
+        'title': 'Certificate Courses in Kenya for 2027: Entry Requirements',
+        'summary': 'Explore certificate courses for 2027 planning and learn how to compare KCSE grades, subject requirements and awarding bodies.',
         'route': 'guide_certificate_courses',
         'sections': [
             ('Read the requirements', 'Check the minimum mean grade and any subject conditions for the exact certificate programme. Requirements and available courses can differ between institutions and intakes.'),
@@ -64,8 +64,8 @@ GUIDES = {
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'artisan_courses': {
-        'title': 'Artisan courses and vocational training in Kenya',
-        'summary': 'Compare artisan courses and vocational training in Kenya, including entry conditions, practical assessment and progression.',
+        'title': 'Artisan Courses in Kenya for 2027: Vocational Training',
+        'summary': 'Compare artisan and vocational options for 2027 planning, including entry conditions, practical assessment and progression.',
         'route': 'guide_artisan_courses',
         'sections': [
             ('Find the right training', 'Artisan programmes focus on practical skills. Check the exact trade, institution, campus and published entry requirements. Similar course names may lead to different qualifications.'),
@@ -76,8 +76,8 @@ GUIDES = {
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'kmtc_courses': {
-        'title': 'KMTC courses and admission requirements',
-        'summary': 'Explore KMTC courses in Kenya and learn how to verify programme-specific entry grades, campuses and application instructions.',
+        'title': 'KMTC Courses for 2027: KCSE Requirements and Admission',
+        'summary': 'Explore KMTC courses for 2027 planning and verify programme-specific KCSE grades, campuses and current application instructions.',
         'route': 'guide_kmtc_courses',
         'sections': [
             ('Programme-specific requirements', 'KMTC offers programmes at different levels with different entry conditions. Read the current course advertisement for the required mean grade and relevant subjects. Do not transfer requirements from one health programme to another.'),
@@ -88,8 +88,8 @@ GUIDES = {
         'sources': [('KMTC academic programmes', 'https://kmtc.ac.ke/study/academic-programmes')],
     },
     'ttc_courses': {
-        'title': 'Teacher training college programmes in Kenya',
-        'summary': 'Compare teacher training college programmes in Kenya and check KCSE subject grades, admission conditions and teaching pathways.',
+        'title': 'TTC Courses for 2027: Teacher Training in Kenya',
+        'summary': 'Compare teacher training college courses for 2027 planning and check KCSE subject grades and programme-specific conditions.',
         'route': 'guide_ttc_courses',
         'sections': [
             ('Identify the programme', 'Teacher-education pathways can prepare students for different teaching roles. Check the exact qualification, institution and subject requirements in the current programme listing.'),
@@ -100,20 +100,20 @@ GUIDES = {
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'kuccps_application': {
-        'title': 'Understanding the KUCCPS application process',
-        'summary': 'Understand the KUCCPS application process, prepare course choices and check official instructions for the active placement cycle.',
+        'title': 'KUCCPS Application Process for 2027: Student Planning Guide',
+        'summary': 'Prepare course choices for 2027 and check the official KUCCPS notice for the active cycle, dates, fees and application instructions.',
         'route': 'guide_kuccps_application',
         'sections': [
             ('Check the active cycle', 'Read the current KUCCPS notice for eligible examination years, opening and closing dates, fees and instructions. These can change between cycles.'),
             ('Prepare your choices', 'Compare programme codes, institutions, subject requirements and any relevant weighted points. Keep your details private and use the application channel specified in the current notice.'),
             ('Keep your confirmation', 'Save the confirmation and follow the official instructions for checking placement. Courses Checker helps you explore eligibility and cannot submit choices or confirm placement.'),
         ],
-        'links': [('How to check courses', '/guides/how-to-check-kuccps-courses-2026'), ('Browse all guides', '/guides')],
+        'links': [('How to check courses', '/guides/how-to-check-kuccps-courses-2027'), ('Browse all guides', '/guides')],
         'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
     },
     'scholarships': {
-        'title': 'Scholarships and student funding in Kenya',
-        'summary': 'Learn how Kenyan students can verify scholarship and HELB loan opportunities, eligibility and current application instructions.',
+        'title': 'Scholarships and Student Funding in Kenya for 2027',
+        'summary': 'Explore funding options for 2027 study planning and verify scholarship, HELB and Higher Education Financing eligibility with providers.',
         'route': 'guide_scholarships',
         'sections': [
             ('Scholarships and loans', 'A scholarship and a student loan are different forms of support. Funding depends on the provider’s conditions and assessment. Courses Checker does not award funding or guarantee a loan.'),
