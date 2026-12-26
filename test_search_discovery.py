@@ -115,6 +115,18 @@ class SearchDiscoveryTests(unittest.TestCase):
                 self.assertEqual(len(page.descriptions), 1)
                 self.assertTrue(80 <= len(page.descriptions[0]) <= 160)
 
+    def test_legacy_guide_urls_redirect_to_current_pages(self):
+        destinations = {
+            '/guides/cluster-points': '/guides/cluster-points-explained',
+            '/guides/kcse-requirements': '/guides/kcse-admission-requirements',
+            '/guides/scholarships': '/guides/scholarships-opportunities',
+        }
+        for old_path, current_path in destinations.items():
+            with self.subTest(path=old_path):
+                response = self.client.get(old_path, follow_redirects=False)
+                self.assertEqual(response.status_code, 301)
+                self.assertEqual(response.headers.get('Location'), current_path)
+
     def test_published_news_has_clean_search_metadata(self):
         import app
         from unittest.mock import Mock
