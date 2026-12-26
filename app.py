@@ -10557,7 +10557,7 @@ def after_request_handler(response):
         # form hooks, routes, scripts, or page-specific markup.
         try:
             html = response.get_data(as_text=True)
-            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-theme-20261226">'
+            admin_stylesheet = '<link rel="stylesheet" href="/static/css/admin.css?v=admin-dashboard-cards-20261226">'
             if '</head>' in html and '/static/css/admin.css' not in html:
                 response.set_data(html.replace('</head>', f'{admin_stylesheet}</head>', 1))
         except Exception:
