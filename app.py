@@ -1985,6 +1985,15 @@ def admin_payment_issues():
     total_pending = 0
     total_pages = 1
     stats = {'total': 0, 'pending': 0, 'approved': 0, 'rejected': 0, 'deleted': 0}
+    safaricom_config = {
+        'MPESA_CONSUMER_KEY': bool(MPESA_CONSUMER_KEY),
+        'MPESA_CONSUMER_SECRET': bool(MPESA_CONSUMER_SECRET),
+        'MPESA_SHORTCODE': bool(MPESA_SHORTCODE),
+        'MPESA_TRANSACTION_STATUS_INITIATOR': bool(MPESA_TRANSACTION_STATUS_INITIATOR),
+        'MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL': bool(MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL),
+        'MPESA_TRANSACTION_STATUS_RESULT_URL': bool(MPESA_TRANSACTION_STATUS_RESULT_URL),
+        'MPESA_TRANSACTION_STATUS_TIMEOUT_URL': bool(MPESA_TRANSACTION_STATUS_TIMEOUT_URL)
+    }
 
     # Check if database is connected and collection exists
     if database_connected and payment_issues_collection is not None:
@@ -2004,6 +2013,13 @@ def admin_payment_issues():
             for issue in pending_issues:
                 if '_id' in issue and isinstance(issue['_id'], ObjectId):
                     issue['_id'] = str(issue['_id'])
+                requested_at = issue.get('verification_requested_at')
+                issue['retry_available'] = issue.get('status') in {'pending', 'verification_unavailable'} or (
+                    issue.get('status') == 'verification_pending' and (
+                        not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
+                        or requested_at < datetime.now() - timedelta(minutes=15)
+                    )
+                )
 
             # Calculate statistics
             stats['total'] = payment_issues_collection.count_documents({})
@@ -2032,6 +2048,7 @@ def admin_payment_issues():
     return render_template('admin_payment_issues.html',
                          issues=pending_issues,
                          stats=stats,
+                         safaricom_config=safaricom_config,
                          page=page,
                          per_page=per_page,
                          total_pages=total_pages,
@@ -5285,7 +5302,7 @@ def admin_retry_payment_issue_verification(issue_id):
                     or requested_at < datetime.now() - timedelta(minutes=15))
         if not is_stale:
             return jsonify({'success': False, 'error': 'Safaricom is still processing this check. Try again after 15 minutes.'}), 409
-    elif issue_status != 'pending':
+    elif issue_status not in {'pending', 'verification_unavailable'}:
         return jsonify({'success': False, 'error': 'Only unresolved issues can be checked again.'}), 409
     changed = payment_issues_collection.update_one(
         {'_id': obj_id, 'status': issue_status},
