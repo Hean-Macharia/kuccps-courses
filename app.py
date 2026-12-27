@@ -5284,10 +5284,14 @@ def submit_safaricom_pull_query(issue_id):
         'OffSetValue': '0'
     }
     try:
-        response = requests.get(
+        # Safaricom's portal text says GET, but Safaricom's own mpesa-api-go
+        # SDK sends Pull query as POST with this JSON body. GET-with-body was
+        # being echoed by production instead of returning query results.
+        response = requests.post(
             'https://api.safaricom.co.ke/pulltransactions/v1/query',
             json=payload,
-            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json',
+                     'Accept': 'application/json', 'cache-control': 'no-cache'},
             timeout=25
         )
         response_data = response.json() if response.content else {}
