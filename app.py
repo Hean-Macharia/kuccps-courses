@@ -5079,7 +5079,7 @@ def _daraja_result_values(result):
         for row in params:
             if isinstance(row, dict) and row.get('Key'):
                 values[str(row['Key'])] = row.get('Value')
-    for key in ('TransactionID', 'TransID', 'ReceiptNo', 'BillRefNumber', 'TransactionAmount', 'Amount', 'TransactionStatus', 'BusinessShortCode'):
+    for key in ('TransactionID', 'TransactionReceipt', 'TransID', 'ReceiptNo', 'BillRefNumber', 'BillReferenceNumber', 'AccountReference', 'BillReference', 'TransactionAmount', 'Amount', 'TransactionStatus', 'BusinessShortCode'):
         if result.get(key) is not None:
             values.setdefault(key, result.get(key))
     # Daraja Transaction Status commonly returns the C2B account reference in
@@ -5092,8 +5092,9 @@ def _daraja_result_values(result):
         for row in reference_items:
             if isinstance(row, dict) and row.get('Key'):
                 values.setdefault(str(row['Key']), row.get('Value'))
-    if values.get('BillReferenceNumber') is not None:
-        values.setdefault('BillRefNumber', values.get('BillReferenceNumber'))
+    for account_key in ('BillReferenceNumber', 'AccountReference', 'BillReference'):
+        if values.get(account_key) is not None:
+            values.setdefault('BillRefNumber', values.get(account_key))
     return values
 
 
@@ -5229,11 +5230,20 @@ def _process_safaricom_payment_issue_result(callback_data, timed_out=False):
             _payment_issue_verification_unavailable(issue['_id'], desc or f'Safaricom returned result code {code}')
         return
 
-    actual_receipt = values.get('TransactionID') or values.get('TransID') or values.get('ReceiptNo')
-    actual_account = values.get('BillRefNumber')
+    actual_receipt = (values.get('TransactionID') or values.get('TransactionReceipt')
+                      or values.get('TransID') or values.get('ReceiptNo'))
+    actual_account = (values.get('BillRefNumber') or values.get('BillReferenceNumber')
+                      or values.get('AccountReference') or values.get('BillReference'))
     actual_status = str(values.get('TransactionStatus') or '').casefold()
-    if not actual_receipt or not actual_account:
-        return _payment_issue_verification_unavailable(issue['_id'], 'Safaricom response did not include receipt and Paybill reference fields')
+    missing_fields = []
+    if not actual_receipt:
+        missing_fields.append('M-Pesa receipt')
+    if not actual_account:
+        missing_fields.append('Paybill account/reference')
+    if missing_fields:
+        return _payment_issue_verification_unavailable(
+            issue['_id'], 'Safaricom response did not include the ' + ' and '.join(missing_fields)
+        )
     if str(actual_receipt).strip().upper() != str(issue.get('mpesa_receipt', '')).strip().upper():
         reason = 'The receipt returned by Safaricom does not match the receipt submitted.'
     elif str(actual_account).strip().casefold() != str(issue.get('account_number', '')).strip().casefold():
