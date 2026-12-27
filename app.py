@@ -5400,12 +5400,17 @@ def admin_register_payment_issue_pull():
             timeout=25
         )
         data = response.json() if response.content else {}
-        response_code = str(data.get('ResponseCode') or data.get('ResponseStatus') or '') if isinstance(data, dict) else ''
+        response_code = str(_pull_response_value(
+            data, 'ResponseCode', 'ResponseStatus', 'Response Status') or '')
         if response.ok and response_code in {'0', '1000', '1001'}:
             flash('Safaricom Pull Transactions registration accepted. The admin queue will now check unresolved reports automatically.', 'success')
         else:
-            detail = (data.get('ResponseDescription') or data.get('ResponseMessage') or
-                      data.get('errorMessage') or f'HTTP {response.status_code}') if isinstance(data, dict) else f'HTTP {response.status_code}'
+            detail = (_pull_response_value(
+                data, 'ResponseDescription', 'Response Description', 'ResponseMessage',
+                'Response Message', 'errorMessage') if isinstance(data, dict) else None)
+            if not detail:
+                keys = ', '.join(str(key)[:40] for key in data.keys()) if isinstance(data, dict) else 'empty or non-JSON body'
+                detail = f'HTTP {response.status_code}; no recognized Safaricom result code or description (response fields: {keys or "none"})'
             logging.warning('Pull Transactions registration was not accepted (HTTP %s, code %s)', response.status_code, response_code)
             flash(f'Safaricom did not accept Pull Transactions registration: {str(detail)[:220]}', 'error')
     except (requests.RequestException, ValueError, TypeError) as exc:
