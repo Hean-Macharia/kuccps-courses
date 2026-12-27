@@ -577,7 +577,7 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
         <div class="modal-body">
           <div class="alert-info-custom mb-3" role="note">
-            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>We will check your receipt and Paybill reference. Do not pay again while we review it.
+            <i class="fas fa-info-circle text-orange me-2" aria-hidden="true"></i>Enter the receipt and KCSE index/year exactly as shown in your M-Pesa message. We check both against Paybill 4185095. Do not pay again while we review it.
           </div>
           <form id="paymentIssueModalForm">
             <div style="display:flex;flex-direction:column;gap:14px;">
@@ -588,12 +588,7 @@ button,a,input,select,textarea{touch-action:manipulation}
               <div>
                 <label for="issue_index" class="form-label-custom"><i class="fas fa-id-card" aria-hidden="true"></i>KCSE Index Number *</label>
                 <input type="text" class="form-control form-control-custom" id="issue_index" name="index_number" required placeholder="12345678901/2024" pattern="\d{11}/\d{4}">
-                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Format: 12345678901/2024</small>
-              </div>
-              <div>
-                <label for="issue_account" class="form-label-custom"><i class="fas fa-barcode" aria-hidden="true"></i>Paybill Account / Reference *</label>
-                <input type="text" class="form-control form-control-custom" id="issue_account" name="account_number" required maxlength="24" placeholder="Reference shown in M-Pesa SMS">
-                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Usually your KCSE index number for this service.</small>
+                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Use the full index/year exactly as it appears after “account” in your M-Pesa SMS.</small>
               </div>
               <div>
                 <label for="issue_receipt" class="form-label-custom"><i class="fas fa-receipt" aria-hidden="true"></i>M-Pesa Receipt *</label>
@@ -604,11 +599,6 @@ button,a,input,select,textarea{touch-action:manipulation}
                 <select class="form-control form-control-custom" id="issue_category" name="category" required>
                   <option value="">Select category</option><option value="degree">Degree</option><option value="diploma">Diploma</option><option value="certificate">Certificate</option><option value="kmtc">KMTC</option><option value="artisan">Artisan</option><option value="ttc">Teacher training (TTC)</option>
                 </select>
-              </div>
-              <div>
-                <label for="issue_screenshot" class="form-label-custom"><i class="fas fa-camera" aria-hidden="true"></i>M-Pesa Screenshot *</label>
-                <input type="file" class="form-control form-control-custom" id="issue_screenshot" accept="image/jpeg,image/png,image/webp" required>
-                <small style="font-size:0.72rem;color:var(--text-3);margin-top:4px;display:block;">Upload JPEG, PNG, or WebP, max 5MB</small>
               </div>
             </div>
             <div id="issueError" class="alert-danger-custom mt-3" role="alert" style="display:none;"></div>
@@ -729,7 +719,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/ui-motion.min.js?v=emerald-all-20261127"></script>
   {% if request.endpoint != 'chat' %}<script defer src="/static/js/writing.min.js?v=typewriter-sections-loop-20261127"></script>{% endif %}
 
-  <script defer src="/static/js/base-ui.min.js?v=payment-issue-safaricom-20261226"></script>
+  <script defer src="/static/js/base-ui.min.js?v=payment-issue-pull-20261228"></script>
 
   {% block scripts %}{% endblock %}
   <script defer src="{{ url_for('static', filename='js/student-experience.js', v='20261225-1') }}"></script>
