@@ -77,6 +77,26 @@
         </div>
     </div>
     
+    <section class="card mb-4 border-0 shadow-sm" aria-labelledby="daraja-config-heading">
+        <div class="card-header bg-white border-0">
+            <h2 id="daraja-config-heading" class="h5 mb-1"><i class="fas fa-shield-halved me-2 text-success"></i>Safaricom Transaction Status readiness</h2>
+            <p class="small text-muted mb-0">These checks show whether the server has each setting. Secret values are never displayed. The STK Passkey is not used for transaction status lookups.</p>
+        </div>
+        <div class="card-body pt-2">
+            <div class="row g-2">
+                {% for name, ready in safaricom_config.items() %}
+                <div class="col-12 col-md-6 col-xl-4">
+                    <div class="d-flex align-items-start justify-content-between gap-2 p-2 border rounded-3 h-100">
+                        <code class="small text-break">{{ name }}</code>
+                        {% if ready %}<span class="badge text-bg-success flex-shrink-0">Set</span>{% else %}<span class="badge text-bg-danger flex-shrink-0">Missing</span>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            <p class="small text-muted mt-2 mb-0">Callback URLs are shown as configured by the app; this checklist does not prove Render or Safaricom can reach them. Identifier type defaults to 4 for a Paybill shortcode.</p>
+        </div>
+    </section>
+
     <!-- Batch Actions Bar -->
     <div class="card mb-4 border-0 shadow-sm">
         <div class="card-header bg-white border-0">
@@ -90,7 +110,7 @@
                     <p class="mb-2"><strong>Local payment reconciliation</strong></p>
                     <p class="text-muted small mb-0">
                         <i class="fas fa-info-circle me-1"></i>
-                        This checks existing confirmed payment records. Use “Check Safaricom again” in the issue log for an unresolved report that needs a Daraja Transaction Status query.
+                        This checks only confirmed payment records already saved in Courses Checker. It never checks Safaricom. Use the separate Safaricom retry control on a row to submit a Daraja Transaction Status query.
                     </p>
                 </div>
                 <div class="col-md-4 text-end">
@@ -208,7 +228,18 @@
                                     <td>
                                         {% set verification = issue.verification_status|default('not checked') %}
                                         <span class="badge {{ 'bg-success' if verification == 'verified' else ('bg-warning text-dark' if verification in ['queued', 'query_accepted'] else ('bg-danger' if verification in ['not_found', 'reference_mismatch'] else 'bg-secondary')) }}">{{ verification|replace('_', ' ')|title }}</span>
-                                        {% if verification == 'query_accepted' %}<small class="d-block text-muted mt-1">Safaricom accepted query; callback pending</small>{% elif verification == 'queued' %}<small class="d-block text-muted mt-1">Waiting for Daraja request</small>{% elif verification == 'unavailable' %}<small class="d-block text-muted mt-1">Not verified; check configuration or retry</small>{% endif %}
+                                        {% if verification == 'query_accepted' %}<small class="d-block text-muted mt-1">Safaricom accepted query; callback pending</small>{% elif verification == 'queued' %}<small class="d-block text-muted mt-1">Waiting for Daraja request</small>{% elif verification == 'unavailable' %}<small class="d-block text-muted mt-1">Safaricom did not return a result. See the reason below and retry after fixing configuration.</small>{% endif %}
+                                        {% if issue.verification_message or issue.verification_result_description or issue.daraja_response_description %}
+                                            <small class="d-block text-muted mt-1">{{ issue.verification_message|default(issue.verification_result_description|default(issue.daraja_response_description))|truncate(180) }}</small>
+                                        {% endif %}
+                                        {% if issue.retry_available %}
+                                            <form class="mt-2 js-safaricom-retry" method="post" action="{{ url_for('admin_retry_payment_issue_verification', issue_id=issue._id) }}">
+                                                <button class="btn btn-sm btn-outline-success" type="submit"><i class="fas fa-cloud-arrow-up me-1" aria-hidden="true"></i>Check Safaricom now</button>
+                                                <span class="small d-block mt-1" aria-live="polite"></span>
+                                            </form>
+                                        {% elif verification == 'query_accepted' %}
+                                            <small class="d-block text-muted mt-1">If the result callback does not arrive, retry is enabled after 15 minutes.</small>
+                                        {% endif %}
                                     </td>
                                     <td>
                                         {% if issue.screenshot_url %}
@@ -230,7 +261,7 @@
                                     </td>
                                     <td>
                                         <button class="btn btn-sm btn-info" onclick="verifyPaymentOnly('{{ issue._id }}')" id="verify-btn-{{ issue._id }}">
-                                            <i class="fas fa-database me-1"></i>Check saved record
+                                            <i class="fas fa-database me-1"></i>Check app records
                                         </button>
                                         <div id="verify-status-{{ issue._id }}" class="small mt-1"></div>
                                     </td>
@@ -666,7 +697,7 @@ function verifyPaymentOnly(issueId) {
     
     verifyBtn.disabled = true;
     verifyBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>Verifying...';
-    statusDiv.innerHTML = '<span class="text-info">Checking payment records saved in this app...</span>';
+    statusDiv.innerHTML = '<span class="text-info">Searching only payment records saved in this app...</span>';
     
     fetch('/admin/verify-payment-only/' + issueId, {
         method: 'POST',
@@ -695,23 +726,48 @@ function verifyPaymentOnly(issueId) {
             } else {
                 statusDiv.innerHTML = '<span class="text-warning">⚠️ ' + data.message + '</span>';
                 verifyBtn.disabled = false;
-                verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
+                verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check app records';
                 showNotification(data.message, 'warning');
             }
         } else {
             statusDiv.innerHTML = '<span class="text-danger">✗ ' + data.error + '</span>';
             verifyBtn.disabled = false;
-            verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
+            verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check app records';
             showNotification(data.error, 'error');
         }
     })
     .catch(error => {
         statusDiv.innerHTML = '<span class="text-danger">✗ Error: ' + error + '</span>';
         verifyBtn.disabled = false;
-        verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check saved record';
+        verifyBtn.innerHTML = '<i class="fas fa-database me-1"></i>Check app records';
         showNotification('Error: ' + error, 'error');
     });
 }
+
+document.querySelectorAll('.js-safaricom-retry').forEach((form) => {
+    form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const status = form.querySelector('[aria-live]');
+        button.disabled = true;
+        button.textContent = 'Submitting Daraja check…';
+        status.className = 'small d-block mt-1 text-info';
+        status.textContent = 'Sending a real Safaricom Transaction Status request.';
+        try {
+            const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' } });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.error || 'Safaricom check could not be queued.');
+            status.className = 'small d-block mt-1 text-success';
+            status.textContent = 'Request queued. Refreshing to show the Daraja response…';
+            setTimeout(() => location.reload(), 1600);
+        } catch (error) {
+            status.className = 'small d-block mt-1 text-danger';
+            status.textContent = error.message || 'Safaricom check failed.';
+            button.disabled = false;
+            button.innerHTML = '<i class="fas fa-cloud-arrow-up me-1" aria-hidden="true"></i>Check Safaricom now';
+        }
+    });
+});
 
 function processIssue(issueId, action) {
     const actionText = action === 'approve' ? 'approve' : 'delete';
