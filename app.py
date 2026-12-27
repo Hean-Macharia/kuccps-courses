@@ -1,6 +1,6 @@
 import os
 import base64
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from flask_caching import Cache
 from flask import Flask, render_template, request, redirect, url_for, flash, session, jsonify, make_response, Response, abort
 from pymongo import MongoClient, UpdateOne
@@ -2757,9 +2757,9 @@ def admin_all_payment_issues():
 
     for issue in issues:
         requested_at = issue.get('verification_requested_at')
-        issue['retry_available'] = issue.get('status') == 'pending' or (
+        issue['retry_available'] = issue.get('status') in {'pending', 'verification_unavailable'} or (
             issue.get('status') == 'verification_pending' and (
-                not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
+                not isinstance(requested_at, datetime)
                 or requested_at < datetime.now() - timedelta(minutes=15)
             )
         )
@@ -5275,7 +5275,11 @@ def submit_safaricom_pull_query(issue_id):
     if not token:
         return _payment_issue_verification_unavailable(issue_id, 'Could not authenticate with Safaricom Daraja for Pull Transactions.')
 
-    end_time = datetime.utcnow()
+    # Daraja's Pull API accepts zone-less timestamps. Send Nairobi wall-clock
+    # time (EAT), which is also the time shown on M-Pesa confirmation messages.
+    # Render commonly runs on UTC; datetime.utcnow() can therefore end the
+    # requested window three hours before a just-completed Kenyan payment.
+    end_time = datetime.now(timezone(timedelta(hours=3), name='EAT'))
     start_time = end_time - timedelta(hours=47, minutes=55)
     payload = {
         'ShortCode': str(MPESA_SHORTCODE),
@@ -5658,7 +5662,10 @@ def admin_retry_payment_issue_verification(issue_id):
     issue_status = issue.get('status')
     if issue_status == 'verification_pending':
         requested_at = issue.get('verification_requested_at')
-        is_stale = (not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
+        # Pull Transactions is asynchronous but does not use the transaction
+        # status API's OriginatorConversationID. Use the enqueue timestamp to
+        # avoid allowing immediate duplicate requests while Safaricom responds.
+        is_stale = (not isinstance(requested_at, datetime)
                     or requested_at < datetime.now() - timedelta(minutes=15))
         if not is_stale:
             return jsonify({'success': False, 'error': 'Safaricom is still processing this check. Try again after 15 minutes.'}), 409
