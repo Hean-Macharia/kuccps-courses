@@ -230,7 +230,7 @@
                                         <span class="badge {{ 'bg-success' if verification == 'verified' else ('bg-warning text-dark' if verification in ['queued', 'query_accepted'] else ('bg-danger' if verification in ['not_found', 'reference_mismatch'] else 'bg-secondary')) }}">{{ verification|replace('_', ' ')|title }}</span>
                                         {% if verification == 'query_accepted' %}<small class="d-block text-muted mt-1">Safaricom accepted query; callback pending</small>{% elif verification == 'queued' %}<small class="d-block text-muted mt-1">Waiting for Daraja request</small>{% elif verification == 'unavailable' %}<small class="d-block text-muted mt-1">Safaricom did not return a result. See the reason below and retry after fixing configuration.</small>{% endif %}
                                         {% if issue.verification_message or issue.verification_result_description or issue.daraja_response_description %}
-                                            <small class="d-block text-muted mt-1">{{ issue.verification_message|default(issue.verification_result_description|default(issue.daraja_response_description))|truncate(180) }}</small>
+                                            <small class="d-block text-muted mt-1">{{ (issue.verification_message or issue.verification_result_description or issue.daraja_response_description or '')|truncate(180) }}</small>
                                         {% endif %}
                                         {% if issue.retry_available %}
                                             <form class="mt-2 js-safaricom-retry" method="post" action="{{ url_for('admin_retry_payment_issue_verification', issue_id=issue._id) }}">
