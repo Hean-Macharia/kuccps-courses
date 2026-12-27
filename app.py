@@ -5298,8 +5298,17 @@ def submit_safaricom_pull_query(issue_id):
         records = _pull_records_from_response(response_data)
         response_code = str(_pull_response_value(
             response_data, 'ResponseCode', 'ResponseStatus', 'Response Status') or '')
+        response_ref = _pull_response_value(
+            response_data, 'ResponseRefID', 'Response Ref ID', 'ResponseReference', 'ResponseID')
+        response_message = _pull_response_value(
+            response_data, 'ResponseMessage', 'Response Message', 'ResponseDescription',
+            'Response Description', 'errorMessage')
+        top_level_keys = ','.join(str(key)[:40] for key in response_data.keys()) if isinstance(response_data, dict) else type(response_data).__name__
+        logging.info('Safaricom Pull query HTTP %s code=%s ref_present=%s records=%s fields=%s message=%s',
+                     response.status_code, response_code or 'none', bool(response_ref), len(records),
+                     top_level_keys, str(response_message or '')[:180])
         if response_code not in {'', '0', '1000', '1001'}:
-            description = response_data.get('ResponseMessage') or response_data.get('ResponseDescription') or 'Safaricom Pull Transactions returned an error.'
+            description = response_message or 'Safaricom Pull Transactions returned an error.'
             return _payment_issue_verification_unavailable(issue_id, str(description))
         if records:
             _process_safaricom_pull_records(response_data, issue_id=issue_id)
@@ -5323,8 +5332,6 @@ def submit_safaricom_pull_query(issue_id):
                  '$inc': {'verification_attempts': 1}}
             )
             return
-        response_ref = _pull_response_value(
-            response_data, 'ResponseRefID', 'Response Ref ID', 'ResponseReference', 'ResponseID')
         # Pull query acknowledgements can be successful while the transaction
         # rows are delivered separately to the registered callback. Keep the
         # issue in the callback-wait state instead of labelling that response
@@ -5344,7 +5351,8 @@ def submit_safaricom_pull_query(issue_id):
             else:
                 payment_issues_collection.update_many(query_filter, update)
             return
-        reason = 'Safaricom Pull Transactions response contained no transaction rows or request reference.'
+        reason = (str(response_message)[:300] if response_message else
+                  f'Safaricom HTTP {response.status_code} JSON response had no transaction rows, recognized status code, or request reference (fields: {top_level_keys or "none"}).')
         if issue_id is not None:
             _payment_issue_verification_unavailable(issue_id, reason)
         else:
