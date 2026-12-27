@@ -5399,7 +5399,12 @@ def admin_register_payment_issue_pull():
             headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
             timeout=25
         )
-        data = response.json() if response.content else {}
+        try:
+            data = response.json() if response.content else {}
+        except ValueError:
+            logging.warning('Pull registration returned non-JSON content (HTTP %s)', response.status_code)
+            flash(f'Safaricom returned HTTP {response.status_code} but its registration response was not JSON. Check the Daraja production endpoint/app access.', 'error')
+            return redirect(url_for('admin_payment_issues'))
         response_code = str(_pull_response_value(
             data, 'ResponseCode', 'ResponseStatus', 'Response Status') or '')
         if response.ok and response_code in {'0', '1000', '1001'}:
@@ -5413,9 +5418,15 @@ def admin_register_payment_issue_pull():
                 detail = f'HTTP {response.status_code}; no recognized Safaricom result code or description (response fields: {keys or "none"})'
             logging.warning('Pull Transactions registration was not accepted (HTTP %s, code %s)', response.status_code, response_code)
             flash(f'Safaricom did not accept Pull Transactions registration: {str(detail)[:220]}', 'error')
-    except (requests.RequestException, ValueError, TypeError) as exc:
-        logging.warning('Pull Transactions registration request failed (%s)', type(exc).__name__)
-        flash('Could not reach Safaricom to register Pull Transactions. Try again later.', 'error')
+    except requests.Timeout:
+        logging.warning('Pull Transactions registration timed out')
+        flash('Safaricom registration timed out before returning a response. Check Render outbound connectivity and retry.', 'error')
+    except requests.RequestException as exc:
+        logging.warning('Pull Transactions registration transport failed (%s)', type(exc).__name__)
+        flash(f'Could not complete the Safaricom registration request ({type(exc).__name__}). Check the Render logs for the connection detail, then retry.', 'error')
+    except (ValueError, TypeError) as exc:
+        logging.warning('Pull Transactions registration response handling failed (%s)', type(exc).__name__)
+        flash('Safaricom returned a response the app could not read. Check the Render logs, then retry.', 'error')
     return redirect(url_for('admin_payment_issues'))
 
 
