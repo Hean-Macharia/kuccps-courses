@@ -5179,6 +5179,16 @@ def _pull_records_from_response(payload):
     return records
 
 
+def _pull_response_value(payload, *names):
+    """Read a Pull response field despite spaces/casing differences in JSON."""
+    wanted = {re.sub(r'[^a-z0-9]', '', name.casefold()) for name in names}
+    if isinstance(payload, dict):
+        for key, value in payload.items():
+            if re.sub(r'[^a-z0-9]', '', str(key).casefold()) in wanted and value not in (None, ''):
+                return value
+    return None
+
+
 def _mark_pull_mismatch(issue, reason):
     """Reject only when Safaricom returned this exact receipt with a wrong reference."""
     updated = payment_issues_collection.update_one(
@@ -5286,8 +5296,8 @@ def submit_safaricom_pull_query(issue_id):
                            or response_data.get('errorMessage') or f'Pull Transactions returned HTTP {response.status_code}')
             return _payment_issue_verification_unavailable(issue_id, str(description))
         records = _pull_records_from_response(response_data)
-        response_code = str(response_data.get('ResponseCode') or response_data.get('ResponseStatus') or
-                            response_data.get('Response Status') or '') if isinstance(response_data, dict) else ''
+        response_code = str(_pull_response_value(
+            response_data, 'ResponseCode', 'ResponseStatus', 'Response Status') or '')
         if response_code not in {'', '0', '1000', '1001'}:
             description = response_data.get('ResponseMessage') or response_data.get('ResponseDescription') or 'Safaricom Pull Transactions returned an error.'
             return _payment_issue_verification_unavailable(issue_id, str(description))
@@ -5313,15 +5323,22 @@ def submit_safaricom_pull_query(issue_id):
                  '$inc': {'verification_attempts': 1}}
             )
             return
-        response_ref = response_data.get('ResponseRefID') if isinstance(response_data, dict) else None
-        if response_ref:
+        response_ref = _pull_response_value(
+            response_data, 'ResponseRefID', 'Response Ref ID', 'ResponseReference', 'ResponseID')
+        # Pull query acknowledgements can be successful while the transaction
+        # rows are delivered separately to the registered callback. Keep the
+        # issue in the callback-wait state instead of labelling that response
+        # as an unavailable verification.
+        if response_ref or response_code in {'0', '1000'}:
             query_filter = ({'_id': issue_id, 'status': 'verification_pending'} if issue_id is not None
                             else {'status': 'verification_pending'})
             update = {
-                '$set': {'verification_status': 'query_accepted', 'pull_response_ref_id': str(response_ref),
+                '$set': {'verification_status': 'query_accepted',
                          'verification_message': 'Safaricom accepted the Pull Transactions request; waiting for its callback.',
                          'verification_requested_at': datetime.now(), 'updated_at': datetime.now()},
                 '$inc': {'verification_attempts': 1}}
+            if response_ref:
+                update['$set']['pull_response_ref_id'] = str(response_ref)[:160]
             if issue_id is not None:
                 payment_issues_collection.update_one(query_filter, update)
             else:
