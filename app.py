@@ -5396,14 +5396,20 @@ def admin_register_payment_issue_pull():
             json={'ShortCode': str(MPESA_SHORTCODE), 'RequestType': 'Pull',
                   'NominatedNumber': MPESA_PULL_NOMINATED_NUMBER,
                   'CallBackURL': MPESA_PULL_CALLBACK_URL},
-            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json',
+                     'Accept': 'application/json'},
             timeout=25
         )
         try:
             data = response.json() if response.content else {}
         except ValueError:
-            logging.warning('Pull registration returned non-JSON content (HTTP %s)', response.status_code)
-            flash(f'Safaricom returned HTTP {response.status_code} but its registration response was not JSON. Check the Daraja production endpoint/app access.', 'error')
+            request_id = (response.headers.get('x-request-id') or response.headers.get('x-correlation-id') or
+                          response.headers.get('x-amzn-requestid') or response.headers.get('x-amz-cf-id'))
+            body_excerpt = re.sub(r'\s+', ' ', response.text or '')[:240]
+            logging.warning('Pull registration returned non-JSON content (HTTP %s, request_id=%s, body=%s)',
+                            response.status_code, request_id or 'none', body_excerpt or 'empty')
+            support_ref = f' Safaricom request ID: {request_id}.' if request_id else ''
+            flash(f'Safaricom returned HTTP {response.status_code} with a non-JSON response.{support_ref} The request reached Safaricom, but it could not complete registration.', 'error')
             return redirect(url_for('admin_payment_issues'))
         response_code = str(_pull_response_value(
             data, 'ResponseCode', 'ResponseStatus', 'Response Status') or '')
