@@ -27,7 +27,7 @@
                     {% endwith %}
 
                     <div id="paymentIssueFeedback" class="alert alert-info d-none" role="status" aria-live="polite"></div>
-                    <form id="paymentIssueReportForm" method="POST" action="{{ url_for('submit_payment_issue') }}" enctype="multipart/form-data">
+                    <form id="paymentIssueReportForm" method="POST" action="{{ url_for('submit_payment_issue') }}">
                         <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
 
                         <!-- Email -->
@@ -47,16 +47,7 @@
                             </label>
                             <input type="text" class="form-control" id="index_number" name="index_number"
                                    placeholder="12345678901/2024" required>
-                            <div class="form-text">Format: 11 digits / 4-digit year (e.g., 12345678901/2024)</div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label for="account_number" class="form-label fw-bold">
-                                <i class="fas fa-barcode me-1 text-muted"></i>Paybill Account / Reference
-                            </label>
-                            <input type="text" class="form-control text-uppercase" id="account_number" name="account_number"
-                                   placeholder="As shown in the M-Pesa message" maxlength="24" required>
-                            <div class="form-text">Enter the account/reference shown in the confirmation SMS. For this checker it is usually your KCSE index number.</div>
+                            <div class="form-text">Enter the full index/year exactly as it appears after “account” in your M-Pesa SMS (e.g., 12345678901/2024).</div>
                         </div>
 
                         <!-- M-PESA Receipt -->
@@ -86,35 +77,13 @@
                             <div class="form-text">Which course category were you trying to access?</div>
                         </div>
 
-                        <!-- Screenshot Upload -->
-                        <div class="mb-3">
-                            <label for="screenshot" class="form-label fw-bold">
-                                <i class="fas fa-camera me-1 text-muted"></i>M-PESA Message Screenshot
-                            </label>
-                            <input type="file" class="form-control" id="screenshot" name="screenshot"
-                                   accept="image/jpeg,image/png,image/webp" required>
-                            <div class="form-text">
-                                <i class="fas fa-info-circle me-1"></i>
-                                Please upload a screenshot of your M-PESA confirmation message (max 5MB)
-                            </div>
-                        </div>
-
-                        <!-- Additional Notes -->
-                        <div class="mb-3">
-                            <label for="notes" class="form-label fw-bold">
-                                <i class="fas fa-comment me-1 text-muted"></i>Additional Notes (Optional)
-                            </label>
-                            <textarea class="form-control" id="notes" name="notes" rows="3"
-                                      placeholder="Describe any issues you encountered..."></textarea>
-                        </div>
-
                         <hr>
 
                         <div class="alert alert-info small">
                             <i class="fas fa-info-circle me-2"></i>
                             <strong>What happens next?</strong>
                             <ul class="mb-0 mt-2">
-                                <li>We check the receipt and account reference against the M-Pesa Paybill record.</li>
+                                <li>We check the 10-character receipt and your KCSE index/year against Paybill 4185095.</li>
                                 <li>If confirmed, we restore access for the selected category and email you instructions to submit grades again at no extra charge.</li>
                                 <li>If verification is unavailable, the issue remains pending for support review. Do not pay again.</li>
                             </ul>
@@ -190,19 +159,14 @@
             e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
         });
     }
-    const accountInput = document.getElementById('account_number');
-    if (accountInput) accountInput.addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9/._-]/g, ''); });
-
     // Form validation
     const form = document.getElementById('paymentIssueReportForm');
     if (form) {
         form.addEventListener('submit', function(e) {
             const email = document.getElementById('email').value;
             const indexNumber = document.getElementById('index_number').value;
-            const accountNumber = document.getElementById('account_number').value.trim();
             const receipt = document.getElementById('mpesa_receipt').value;
             const category = document.getElementById('category').value;
-            const screenshot = document.getElementById('screenshot').files[0];
 
             // Validate email
             const emailPattern = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
@@ -220,12 +184,6 @@
                 return false;
             }
 
-            if (!/^[A-Z0-9/._-]{1,24}$/i.test(accountNumber)) {
-                e.preventDefault();
-                alert('Please enter the Paybill account/reference shown in the M-Pesa message.');
-                return false;
-            }
-
             // Validate receipt
             if (!/^[A-Z0-9]{10}$/.test(receipt)) {
                 e.preventDefault();
@@ -237,28 +195,6 @@
             if (!category) {
                 e.preventDefault();
                 alert('Please select a course category');
-                return false;
-            }
-
-            // Validate screenshot
-            if (!screenshot) {
-                e.preventDefault();
-                alert('Please upload a screenshot of your M-PESA message');
-                return false;
-            }
-
-            // Check file size (max 5MB)
-            if (screenshot.size > 5 * 1024 * 1024) {
-                e.preventDefault();
-                alert('Screenshot file size must be less than 5MB');
-                return false;
-            }
-
-            // Check file type
-            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
-            if (!allowedTypes.includes(screenshot.type)) {
-                e.preventDefault();
-                alert('Please upload a valid image file (JPEG, PNG, or HEIC)');
                 return false;
             }
 

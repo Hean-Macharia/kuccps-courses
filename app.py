@@ -20,6 +20,7 @@ from google.genai import types
 import random
 import time
 import hashlib
+import hmac
 import logging
 import threading
 import gzip
@@ -1771,46 +1772,34 @@ def get_all_payment_issues(status=None):
         return []
 @app.route('/submit-payment-issue', methods=['POST'])
 def submit_payment_issue():
-    """Record a payment issue and start provider-side verification when configured."""
+    """Save the minimum payment details and start Safaricom Paybill verification."""
     try:
         email = request.form.get('email', '').strip().lower()
         index_number = request.form.get('index_number', '').strip()
-        account_number = request.form.get('account_number', '').strip().upper()
+        submitted_account = request.form.get('account_number', '').strip().upper()
+        # The Paybill account in the confirmation SMS is the KCSE index/year.
+        # Derive it from the required index field so students do not enter it twice.
+        account_number = index_number.upper()
         mpesa_receipt = request.form.get('mpesa_receipt', '').strip().upper()
         category = request.form.get('category', '').strip().lower()
-        notes = request.form.get('notes', '').strip()
-        screenshot = request.form.get('screenshot', '')  # Legacy base64 clients
-        image_file = request.files.get('screenshot')
-        if image_file and image_file.filename:
-            allowed_image_types = {'image/jpeg', 'image/png', 'image/webp'}
-            if image_file.mimetype not in allowed_image_types:
-                return jsonify({'success': False, 'error': 'Upload a JPEG, PNG, or WebP image.'}), 400
-            image_bytes = image_file.stream.read(5 * 1024 * 1024 + 1)
-            if len(image_bytes) > 5 * 1024 * 1024:
-                return jsonify({'success': False, 'error': 'Image too large. Maximum size is 5 MB.'}), 413
-            screenshot = f"data:{image_file.mimetype};base64," + base64.b64encode(image_bytes).decode('ascii')
-        if not screenshot:
-            return jsonify({'success': False, 'error': 'Please attach your payment screenshot.'}), 400
-        if not CLOUDINARY_ENABLED:
-            return jsonify({'success': False, 'error': 'Image uploads are temporarily unavailable. Please contact support or try again later.'}), 503
-        if not email or not index_number or not account_number or not mpesa_receipt or not category:
-            return jsonify({'success': False, 'error': 'Enter your email, KCSE index, Paybill account reference, receipt, and course category.'}), 400
+        if not email or not index_number or not mpesa_receipt or not category:
+            return jsonify({'success': False, 'error': 'Enter your email, KCSE index/year, M-Pesa receipt, and course category.'}), 400
         if not re.match(r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$', email):
             return jsonify({'success': False, 'error': 'Please enter a valid email address.'}), 400
         if not re.match(r'^\d{11}/\d{4}$', index_number):
             return jsonify({'success': False, 'error': 'Invalid KCSE index number. Use 11 digits, slash, and the 4-digit year.'}), 400
         if not re.match(r'^[A-Z0-9]{10}$', mpesa_receipt):
             return jsonify({'success': False, 'error': 'M-Pesa receipt must be 10 letters or numbers.'}), 400
-        if len(account_number) > 24 or not re.match(r'^[A-Z0-9/._-]+$', account_number):
-            return jsonify({'success': False, 'error': 'Enter the Paybill account/reference exactly as it appears in the M-Pesa message.'}), 400
+        if submitted_account and submitted_account.casefold() != account_number.casefold():
+            return jsonify({'success': False, 'error': 'The Paybill account/reference must match your KCSE index number and year.'}), 400
         if category not in {'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'}:
             return jsonify({'success': False, 'error': 'Select a valid course category.'}), 400
         if not database_connected or payment_issues_collection is None:
             return jsonify({'success': False, 'error': 'Payment issue verification is temporarily unavailable. Please contact support and do not pay again.'}), 503
 
         issue_id = save_payment_issue(
-            email, index_number, mpesa_receipt, screenshot,
-            account_number=account_number, category=category, notes=notes,
+            email, index_number, mpesa_receipt,
+            account_number=account_number, category=category,
             initial_status='verification_pending'
         )
         if not issue_id or not isinstance(issue_id, ObjectId):
@@ -1866,11 +1855,16 @@ def submit_payment_issue():
                 'issue_id': str(issue_id)
             })
 
-        threading.Thread(target=submit_safaricom_payment_issue_query, args=(issue_id,), daemon=True).start()
+        payment_issues_collection.update_one(
+            {'_id': issue_id, 'status': 'verification_pending'},
+            {'$set': {'verification_requested_at': datetime.now(),
+                      'verification_status': 'queued', 'updated_at': datetime.now()}}
+        )
+        threading.Thread(target=submit_safaricom_pull_query, args=(issue_id,), daemon=True).start()
         return jsonify({
             'success': True,
             'verification_pending': True,
-            'message': 'Your report is saved. We are checking the receipt and Paybill account reference with Safaricom. We will email you when verification is complete. Do not pay again.',
+            'message': 'Your report is saved. We are checking the receipt and KCSE index/year against Safaricom Paybill records. We will email you when verification is complete. Do not pay again.',
             'issue_id': str(issue_id)
         })
 
@@ -1989,10 +1983,7 @@ def admin_payment_issues():
         'MPESA_CONSUMER_KEY': bool(MPESA_CONSUMER_KEY),
         'MPESA_CONSUMER_SECRET': bool(MPESA_CONSUMER_SECRET),
         'MPESA_SHORTCODE': bool(MPESA_SHORTCODE),
-        'MPESA_TRANSACTION_STATUS_INITIATOR': bool(MPESA_TRANSACTION_STATUS_INITIATOR),
-        'MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL': bool(MPESA_TRANSACTION_STATUS_SECURITY_CREDENTIAL),
-        'MPESA_TRANSACTION_STATUS_RESULT_URL': bool(MPESA_TRANSACTION_STATUS_RESULT_URL),
-        'MPESA_TRANSACTION_STATUS_TIMEOUT_URL': bool(MPESA_TRANSACTION_STATUS_TIMEOUT_URL)
+        'MPESA_PULL_NOMINATED_NUMBER': bool(MPESA_PULL_NOMINATED_NUMBER)
     }
 
     # Check if database is connected and collection exists
@@ -2009,16 +2000,50 @@ def admin_payment_issues():
 
             pending_issues = list(cursor)
 
+            # Opening the queue automatically starts a bounded provider check
+            # for unresolved rows on this page. A retry is rate-limited by
+            # the verification state/time so refreshes cannot spam Safaricom.
+            now = datetime.now()
+            auto_check_queued = False
+            for issue in pending_issues:
+                issue_id = issue.get('_id')
+                requested_at = issue.get('verification_requested_at')
+                last_check_at = requested_at or issue.get('updated_at') or issue.get('created_at')
+                check_cooldown_elapsed = (not isinstance(last_check_at, datetime) or
+                                          last_check_at < now - timedelta(minutes=10))
+                stale_or_unstarted = (issue.get('status') in {'pending', 'verification_unavailable'} and
+                                      (issue.get('verification_attempts', 0) == 0 or check_cooldown_elapsed))
+                stale_inflight = (issue.get('status') == 'verification_pending' and
+                                  (not isinstance(requested_at, datetime) or
+                                   requested_at < now - timedelta(minutes=15)))
+                if stale_or_unstarted or stale_inflight:
+                    try:
+                        queued = payment_issues_collection.update_one(
+                            {'_id': issue_id, 'status': issue.get('status')},
+                            {'$set': {'status': 'verification_pending', 'verification_status': 'queued',
+                                      'verification_message': 'Checking Safaricom Pull Transactions…',
+                                      'verification_requested_at': now, 'updated_at': now}}
+                        )
+                        if queued.modified_count:
+                            auto_check_queued = True
+                            issue['status'] = 'verification_pending'
+                            issue['verification_status'] = 'queued'
+                            issue['verification_message'] = 'Checking Safaricom Pull Transactions…'
+                            issue['verification_requested_at'] = now
+                    except Exception:
+                        logging.exception('Could not queue Safaricom check for payment issue')
+            if auto_check_queued:
+                threading.Thread(target=submit_safaricom_pull_query,
+                                 args=(None,), daemon=True).start()
+
             # Convert ObjectId to string for JSON
             for issue in pending_issues:
                 if '_id' in issue and isinstance(issue['_id'], ObjectId):
                     issue['_id'] = str(issue['_id'])
                 requested_at = issue.get('verification_requested_at')
                 issue['retry_available'] = issue.get('status') in {'pending', 'verification_unavailable'} or (
-                    issue.get('status') == 'verification_pending' and (
-                        not issue.get('daraja_originator_id') or not isinstance(requested_at, datetime)
-                        or requested_at < datetime.now() - timedelta(minutes=15)
-                    )
+                    issue.get('status') == 'verification_pending' and
+                    (not isinstance(requested_at, datetime) or requested_at < datetime.now() - timedelta(minutes=15))
                 )
 
             # Calculate statistics
@@ -4986,20 +5011,32 @@ MPESA_TRANSACTION_STATUS_TIMEOUT_URL = os.getenv(
     'MPESA_TRANSACTION_STATUS_TIMEOUT_URL',
     f'{SEO_CANONICAL_BASE}/mpesa/payment-issues/status-timeout'
 )
+MPESA_PULL_NOMINATED_NUMBER = os.getenv('MPESA_PULL_NOMINATED_NUMBER', '').strip()
+MPESA_PULL_CALLBACK_TOKEN = hashlib.sha256(
+    f'{app.secret_key}:safaricom-pull-callback'.encode('utf-8')
+).hexdigest()
+MPESA_PULL_CALLBACK_URL = (
+    f'{SEO_CANONICAL_BASE}/mpesa/payment-issues/pull-callback'
+    f'?token={MPESA_PULL_CALLBACK_TOKEN}'
+)
 
 
 def _payment_issue_verification_unavailable(issue_id, reason):
     """Keep unverifiable reports pending; never treat API/config outages as fraud."""
     if database_connected and payment_issues_collection is not None:
-        payment_issues_collection.update_one(
-            {'_id': issue_id, 'status': {'$nin': ['approved', 'rejected', 'deleted']}},
-            {'$set': {
+        query = ({'_id': issue_id, 'status': {'$nin': ['approved', 'rejected', 'deleted']}}
+                 if issue_id is not None else
+                 {'status': 'verification_pending'})
+        update = {'$set': {
                 'status': 'pending',
                 'verification_status': 'unavailable',
                 'verification_message': str(reason)[:400],
                 'updated_at': datetime.now()
             }, '$inc': {'verification_attempts': 1}}
-        )
+        if issue_id is not None:
+            payment_issues_collection.update_one(query, update)
+        else:
+            payment_issues_collection.update_many(query, update)
 
 
 def submit_safaricom_payment_issue_query(issue_id):
@@ -5096,6 +5133,268 @@ def _daraja_result_values(result):
         if values.get(account_key) is not None:
             values.setdefault('BillRefNumber', values.get(account_key))
     return values
+
+
+def _pull_record_from_dict(value):
+    """Normalize one Safaricom Pull Transactions row without retaining MSISDN."""
+    if not isinstance(value, dict):
+        return None
+    fields = {str(key).casefold(): item for key, item in value.items()}
+    receipt = (fields.get('transactionid') or fields.get('transid') or
+               fields.get('receiptno') or fields.get('transactionreceipt'))
+    if not receipt:
+        return None
+    return {
+        'TransactionID': str(receipt).strip().upper(),
+        'BillRefNumber': (fields.get('billreference') or fields.get('billrefnumber') or
+                          fields.get('billreferencenumber') or fields.get('accountreference')),
+        'TransactionAmount': fields.get('amount') or fields.get('transactionamount'),
+        'TransactionStatus': fields.get('transactionstatus') or 'Completed',
+        'OrganizationName': fields.get('organizationname')
+    }
+
+
+def _pull_records_from_response(payload):
+    """Find transaction rows in the supported synchronous/callback payload shapes."""
+    records = []
+    seen = set()
+
+    def walk(node):
+        if isinstance(node, dict):
+            row = _pull_record_from_dict(node)
+            if row:
+                key = (row['TransactionID'], str(row.get('BillRefNumber') or ''),
+                       str(row.get('TransactionAmount') or ''))
+                if key not in seen:
+                    seen.add(key)
+                    records.append(row)
+            for child in node.values():
+                if isinstance(child, (dict, list)):
+                    walk(child)
+        elif isinstance(node, list):
+            for child in node:
+                walk(child)
+
+    walk(payload)
+    return records
+
+
+def _mark_pull_mismatch(issue, reason):
+    """Reject only when Safaricom returned this exact receipt with a wrong reference."""
+    updated = payment_issues_collection.update_one(
+        {'_id': issue['_id'], 'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}},
+        {'$set': {'status': 'rejected', 'verification_status': 'reference_mismatch',
+                  'rejection_reason': str(reason)[:300], 'verification_result_description': str(reason)[:300],
+                  'verification_source': 'safaricom_pull', 'processed_at': datetime.now(), 'updated_at': datetime.now()}}
+    )
+    if updated.modified_count:
+        latest = payment_issues_collection.find_one({'_id': issue['_id']}) or issue
+        sent = send_payment_issue_rejection_email(latest, reason)
+        payment_issues_collection.update_one({'_id': issue['_id']}, {'$set': {'email_sent': bool(sent)}})
+
+
+def _process_safaricom_pull_records(payload, issue_id=None):
+    """Match Paybill Pull records against submitted receipt and KCSE index/year."""
+    if not database_connected or payment_issues_collection is None:
+        return
+    records = _pull_records_from_response(payload)
+    target = None
+    if issue_id is not None:
+        target = payment_issues_collection.find_one({'_id': issue_id})
+        if not target:
+            return
+    matched_target_receipt = False
+    for record in records:
+        query = {
+            'mpesa_receipt': record['TransactionID'],
+            'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+        }
+        if target:
+            if record['TransactionID'] != str(target.get('mpesa_receipt') or '').strip().upper():
+                continue
+            query['_id'] = target['_id']
+        issue = payment_issues_collection.find_one(query)
+        if not issue:
+            continue
+        matched_target_receipt = True
+        actual_account = str(record.get('BillRefNumber') or '').strip()
+        expected_account = str(issue.get('account_number') or issue.get('index_number') or '').strip()
+        index_number = str(issue.get('index_number') or '').strip()
+        if not actual_account:
+            _payment_issue_verification_unavailable(issue['_id'],
+                'Safaricom Pull record did not include the Paybill account/reference')
+            continue
+        if (actual_account.casefold() != expected_account.casefold() or
+                actual_account.casefold() != index_number.casefold()):
+            _mark_pull_mismatch(issue,
+                'Safaricom found this receipt, but its Paybill account/reference does not match the submitted KCSE index/year.')
+            continue
+        provider_result = {
+            'ResultCode': '0', 'ResultDesc': 'Payment matched in Safaricom Paybill Pull Transactions.',
+            'TransactionID': record['TransactionID'], 'BillRefNumber': actual_account,
+            'TransactionAmount': record.get('TransactionAmount'),
+            'TransactionStatus': record.get('TransactionStatus') or 'Completed'
+        }
+        activate_verified_payment_issue(issue['_id'], provider_result, source='safaricom_pull')
+
+    if target and not matched_target_receipt:
+        status_code = ''
+        if isinstance(payload, dict):
+            status_code = str(payload.get('ResponseCode') or payload.get('ResponseStatus') or '')
+        # No result in the supported Pull window is not proof the payment was
+        # absent. Keep it pending so older/late-reported payments can be reviewed.
+        message = ('No matching receipt was returned in Safaricom’s available Pull Transactions window.'
+                   if status_code in {'1000', '1001', '0'} else
+                   'Safaricom Pull Transactions did not return a matching receipt.')
+        _payment_issue_verification_unavailable(target['_id'], message)
+
+
+def submit_safaricom_pull_query(issue_id):
+    """Fetch recent Paybill C2B records, then match receipt and account reference."""
+    if not database_connected or payment_issues_collection is None:
+        return _payment_issue_verification_unavailable(issue_id, 'Payment issue database unavailable')
+    if issue_id is not None:
+        issue = payment_issues_collection.find_one({'_id': issue_id, 'status': 'verification_pending'})
+        if not issue:
+            return
+    elif not payment_issues_collection.count_documents({'status': 'verification_pending'}):
+        return
+    if not MPESA_CONSUMER_KEY or not MPESA_CONSUMER_SECRET or not MPESA_SHORTCODE:
+        return _payment_issue_verification_unavailable(issue_id, 'Safaricom Pull Transactions requires the Paybill shortcode and Daraja consumer credentials.')
+    token = get_mpesa_access_token()
+    if not token:
+        return _payment_issue_verification_unavailable(issue_id, 'Could not authenticate with Safaricom Daraja for Pull Transactions.')
+
+    end_time = datetime.utcnow()
+    start_time = end_time - timedelta(hours=47, minutes=55)
+    payload = {
+        'ShortCode': str(MPESA_SHORTCODE),
+        'StartDate': start_time.strftime('%Y-%m-%d %H:%M:%S'),
+        'EndDate': end_time.strftime('%Y-%m-%d %H:%M:%S'),
+        'OffSetValue': '0'
+    }
+    try:
+        response = requests.get(
+            'https://api.safaricom.co.ke/pulltransactions/v1/query',
+            json=payload,
+            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            timeout=25
+        )
+        response_data = response.json() if response.content else {}
+        if response.status_code != 200:
+            description = (response_data.get('ResponseMessage') or response_data.get('ResponseDescription')
+                           or response_data.get('errorMessage') or f'Pull Transactions returned HTTP {response.status_code}')
+            return _payment_issue_verification_unavailable(issue_id, str(description))
+        records = _pull_records_from_response(response_data)
+        response_code = str(response_data.get('ResponseCode') or response_data.get('ResponseStatus') or
+                            response_data.get('Response Status') or '') if isinstance(response_data, dict) else ''
+        if response_code not in {'', '0', '1000', '1001'}:
+            description = response_data.get('ResponseMessage') or response_data.get('ResponseDescription') or 'Safaricom Pull Transactions returned an error.'
+            return _payment_issue_verification_unavailable(issue_id, str(description))
+        if records:
+            _process_safaricom_pull_records(response_data, issue_id=issue_id)
+            if issue_id is None:
+                payment_issues_collection.update_many(
+                    {'status': 'verification_pending', 'verification_status': 'queued'},
+                    {'$set': {'status': 'pending', 'verification_status': 'unavailable',
+                              'verification_message': 'Safaricom did not return the submitted receipt in the available Pull Transactions records.',
+                              'updated_at': datetime.now()},
+                     '$inc': {'verification_attempts': 1}}
+                )
+            return
+        if response_code == '1001':
+            reason = 'No transactions were returned for the recent Pull Transactions window. Check older payments in the M-PESA portal.'
+            if issue_id is not None:
+                return _payment_issue_verification_unavailable(issue_id, reason)
+            payment_issues_collection.update_many(
+                {'status': 'verification_pending'},
+                {'$set': {'status': 'pending', 'verification_status': 'unavailable',
+                          'verification_message': reason, 'updated_at': datetime.now()},
+                 '$inc': {'verification_attempts': 1}}
+            )
+            return
+        response_ref = response_data.get('ResponseRefID') if isinstance(response_data, dict) else None
+        if response_ref:
+            query_filter = ({'_id': issue_id, 'status': 'verification_pending'} if issue_id is not None
+                            else {'status': 'verification_pending'})
+            update = {
+                '$set': {'verification_status': 'query_accepted', 'pull_response_ref_id': str(response_ref),
+                         'verification_message': 'Safaricom accepted the Pull Transactions request; waiting for its callback.',
+                         'verification_requested_at': datetime.now(), 'updated_at': datetime.now()},
+                '$inc': {'verification_attempts': 1}}
+            if issue_id is not None:
+                payment_issues_collection.update_one(query_filter, update)
+            else:
+                payment_issues_collection.update_many(query_filter, update)
+            return
+        reason = 'Safaricom Pull Transactions response contained no transaction rows or request reference.'
+        if issue_id is not None:
+            _payment_issue_verification_unavailable(issue_id, reason)
+        else:
+            payment_issues_collection.update_many(
+                {'status': 'verification_pending'},
+                {'$set': {'status': 'pending', 'verification_status': 'unavailable',
+                          'verification_message': reason, 'updated_at': datetime.now()},
+                 '$inc': {'verification_attempts': 1}}
+            )
+    except requests.RequestException as exc:
+        logging.warning('Safaricom Pull Transactions request failed (%s)', type(exc).__name__)
+        _payment_issue_verification_unavailable(issue_id, 'Safaricom Pull Transactions request could not be completed.')
+    except (ValueError, TypeError, AttributeError) as exc:
+        logging.warning('Unexpected Safaricom Pull Transactions response (%s)', type(exc).__name__)
+        _payment_issue_verification_unavailable(issue_id, 'Safaricom returned an unreadable Pull Transactions response.')
+
+
+@app.route('/mpesa/payment-issues/pull-callback', methods=['POST'])
+def mpesa_payment_issue_pull_callback():
+    """Accept Safaricom's Pull Transactions response and process it off-request."""
+    supplied = str(request.args.get('token') or '')
+    if not supplied or not hmac.compare_digest(supplied, MPESA_PULL_CALLBACK_TOKEN):
+        return {'ResultCode': 1, 'ResultDesc': 'Unauthorized'}, 403
+    callback_data = request.get_json(force=True, silent=True)
+    if not isinstance(callback_data, dict):
+        return {'ResultCode': 1, 'ResultDesc': 'Invalid callback'}, 400
+    threading.Thread(target=_process_safaricom_pull_records,
+                     args=(callback_data,), daemon=True).start()
+    return {'ResultCode': 0, 'ResultDesc': 'Accepted'}, 200
+
+
+@app.route('/admin/payment-issues/register-pull', methods=['POST'])
+def admin_register_payment_issue_pull():
+    """Register the live Paybill once for Safaricom Pull Transactions callbacks."""
+    if not session.get('admin_logged_in'):
+        flash('Please login as administrator.', 'error')
+        return redirect(url_for('admin_login'))
+    if not (MPESA_CONSUMER_KEY and MPESA_CONSUMER_SECRET and MPESA_SHORTCODE and
+            MPESA_PULL_NOMINATED_NUMBER):
+        flash('Set the Daraja consumer credentials, Paybill shortcode, and organization nominated number in Render first.', 'error')
+        return redirect(url_for('admin_payment_issues'))
+    token = get_mpesa_access_token()
+    if not token:
+        flash('Daraja authentication failed. Check the production consumer credentials.', 'error')
+        return redirect(url_for('admin_payment_issues'))
+    try:
+        response = requests.post(
+            'https://api.safaricom.co.ke/pulltransactions/v1/register',
+            json={'ShortCode': str(MPESA_SHORTCODE), 'RequestType': 'Pull',
+                  'NominatedNumber': MPESA_PULL_NOMINATED_NUMBER,
+                  'CallBackURL': MPESA_PULL_CALLBACK_URL},
+            headers={'Authorization': f'Bearer {token}', 'Content-Type': 'application/json'},
+            timeout=25
+        )
+        data = response.json() if response.content else {}
+        response_code = str(data.get('ResponseCode') or data.get('ResponseStatus') or '') if isinstance(data, dict) else ''
+        if response.ok and response_code in {'0', '1000', '1001'}:
+            flash('Safaricom Pull Transactions registration accepted. The admin queue will now check unresolved reports automatically.', 'success')
+        else:
+            detail = (data.get('ResponseDescription') or data.get('ResponseMessage') or
+                      data.get('errorMessage') or f'HTTP {response.status_code}') if isinstance(data, dict) else f'HTTP {response.status_code}'
+            logging.warning('Pull Transactions registration was not accepted (HTTP %s, code %s)', response.status_code, response_code)
+            flash(f'Safaricom did not accept Pull Transactions registration: {str(detail)[:220]}', 'error')
+    except (requests.RequestException, ValueError, TypeError) as exc:
+        logging.warning('Pull Transactions registration request failed (%s)', type(exc).__name__)
+        flash('Could not reach Safaricom to register Pull Transactions. Try again later.', 'error')
+    return redirect(url_for('admin_payment_issues'))
 
 
 def send_payment_issue_activation_email(issue):
@@ -5322,8 +5621,8 @@ def admin_retry_payment_issue_verification(issue_id):
     )
     if not changed.modified_count:
         return jsonify({'success': False, 'error': 'This issue is already being checked or has been resolved.'}), 409
-    threading.Thread(target=submit_safaricom_payment_issue_query, args=(obj_id,), daemon=True).start()
-    return jsonify({'success': True, 'message': 'Safaricom verification has been queued.'})
+    threading.Thread(target=submit_safaricom_pull_query, args=(obj_id,), daemon=True).start()
+    return jsonify({'success': True, 'message': 'Safaricom Pull Transactions verification has been queued.'})
 
 # --- Payment Functions ---
 def get_mpesa_access_token():
