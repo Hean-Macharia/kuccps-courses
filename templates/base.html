@@ -58,7 +58,6 @@
       window.ccLoadAnalytics=loadAnalytics;
       window.addEventListener('pointerdown',loadAnalytics,{once:true,passive:true});
       window.addEventListener('keydown',loadAnalytics,{once:true});
-      window.addEventListener('load',()=>window.setTimeout(loadAnalytics,4000),{once:true});
     })();
     (function(){
       const canonical=document.querySelector('link[rel="canonical"]');
@@ -724,7 +723,6 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/offline-storage.js"></script>
   {% endif %}
   <script defer src="/static/js/pwa.js?v=emerald-all-20261127"></script>
-  <script defer src="/static/js/ui-motion.min.js?v=emerald-all-20261127"></script>
   {% if request.endpoint == 'index' %}<script defer src="/static/js/writing.min.js?v=stable-headings-cycle-only-20261228"></script>{% endif %}
 
   <script defer src="/static/js/base-ui.min.js?v=reduce-unused-motion-20261228"></script>
