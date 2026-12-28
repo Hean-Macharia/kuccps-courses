@@ -26,6 +26,7 @@ import threading
 import gzip
 import math
 import bcrypt
+import secrets
 from io import BytesIO
 from queue import Queue
 from cloudinary_config import init_cloudinary, upload_screenshot, delete_screenshot, get_screenshot_url
@@ -37,7 +38,12 @@ from email_service import send_courses_report, send_manual_activation_email, que
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = os.getenv('FLASK_SECRET_KEY', 'default_secret_key_not_for_production')
+_is_production_runtime = (os.getenv('FLASK_ENV', '').lower() == 'production'
+                          or bool(os.getenv('RENDER')) or bool(os.getenv('FLY_APP_NAME')))
+_configured_flask_secret = os.getenv('FLASK_SECRET_KEY', '').strip()
+if _is_production_runtime and (not _configured_flask_secret or _configured_flask_secret == 'default_secret_key_not_for_production'):
+    raise RuntimeError('FLASK_SECRET_KEY must be configured in production before the app can start.')
+app.secret_key = _configured_flask_secret or secrets.token_urlsafe(48)
 
 # Set SERVER_NAME for proper URL generation
 # This is critical for url_for() to work correctly with _external=True
@@ -56,7 +62,7 @@ app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024  # 10MB max upload size
 app.config.update(
     SESSION_TYPE='filesystem',
     PERMANENT_SESSION_LIFETIME=timedelta(minutes=30),
-    SESSION_COOKIE_SECURE=False,  # Set to True in production with HTTPS
+    SESSION_COOKIE_SECURE=_is_production_runtime,
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
     SESSION_REFRESH_EACH_REQUEST=True,
@@ -107,6 +113,70 @@ else:
     }
     print("⚠️ Redis not available, using in-memory cache (not recommended for production)")
 cache = Cache(app, config=cache_config)
+
+# Browser-originated state changes require a session-bound token. Safaricom
+# callbacks use their own provider authentication and are intentionally outside
+# this browser CSRF check.
+_request_limit_lock = threading.Lock()
+_request_limit_windows = {}
+_request_limit_redis = None
+if REDIS_URL and REDIS_AVAILABLE:
+    try:
+        _request_limit_redis = redis.from_url(REDIS_URL, socket_connect_timeout=1, socket_timeout=1)
+        _request_limit_redis.ping()
+    except Exception:
+        _request_limit_redis = None
+
+@app.context_processor
+def inject_csrf_token():
+    token = session.get('_csrf_token')
+    if not token:
+        token = secrets.token_urlsafe(32)
+        session['_csrf_token'] = token
+    return {'csrf_token': lambda: session.get('_csrf_token', '')}
+
+@app.before_request
+def protect_browser_mutations_and_limit_abuse():
+    if request.method == 'POST' and (request.path.startswith('/admin') or request.path == '/submit-payment-issue'):
+        expected = session.get('_csrf_token', '')
+        supplied = request.form.get('csrf_token', '') or request.headers.get('X-CSRF-Token', '')
+        if not expected or not supplied or not hmac.compare_digest(str(expected), str(supplied)):
+            if request.is_json or request.headers.get('X-Requested-With') == 'XMLHttpRequest':
+                return jsonify({'success': False, 'error': 'Your form expired. Refresh the page and try again.'}), 400
+            return 'Your form expired. Refresh the page and try again.', 400
+
+    limits = {
+        '/admin/auth': (10, 900),
+        '/submit-payment-issue': (8, 900),
+    }
+    rule = limits.get(request.path) if request.method == 'POST' else None
+    if rule:
+        max_requests, window_seconds = rule
+        client_ip = request.access_route[0] if request.access_route else (request.remote_addr or 'unknown')
+        client_key = hashlib.sha256(client_ip.encode('utf-8')).hexdigest()[:20]
+        bucket = int(time.time() // window_seconds)
+        key = (request.path, client_key, bucket)
+        now = time.time()
+        count = None
+        if _request_limit_redis is not None:
+            try:
+                redis_key = f'cc-rate:{request.path}:{client_key}:{bucket}'
+                count = _request_limit_redis.incr(redis_key)
+                if count == 1:
+                    _request_limit_redis.expire(redis_key, window_seconds)
+            except Exception:
+                count = None
+        if count is None:
+            with _request_limit_lock:
+                for old_key, (_, expires_at) in list(_request_limit_windows.items()):
+                    if expires_at <= now:
+                        _request_limit_windows.pop(old_key, None)
+                count, expires_at = _request_limit_windows.get(key, (0, (bucket + 1) * window_seconds))
+                count += 1
+                _request_limit_windows[key] = (count, expires_at)
+        if count > max_requests:
+            return jsonify({'success': False, 'error': 'Too many attempts. Please wait and try again.'}), 429
+
 from course_information import register_course_information
 register_course_information(app, cache)
 # ============================================
@@ -4800,6 +4870,8 @@ def send_results_email_background(email, index_number, flow, qualifying_courses,
         from pdf_generator import generate_courses_pdf
         from email_service import send_courses_report
 
+        _record_results_email_delivery(email, index_number, flow, mpesa_receipt, 'sending', increment=True)
+
         print(f"📧 Sending email to {email} ({flow}, {len(qualifying_courses)} courses)")
 
         courses_by_level = {flow: qualifying_courses}
@@ -4830,14 +4902,43 @@ def send_results_email_background(email, index_number, flow, qualifying_courses,
 
         if success:
             print(f"✅ Email sent to {email} ({flow})")
+            _record_results_email_delivery(email, index_number, flow, mpesa_receipt, 'sent')
         else:
             print(f"⚠️  Email failed for {email} ({flow}) — Brevo may have rejected")
+            _record_results_email_delivery(email, index_number, flow, mpesa_receipt, 'failed',
+                                           'Brevo did not accept the report email.')
 
     except Exception as e:
         # CRITICAL: never re-raise — this is a daemon thread
         print(f"❌ send_results_email_background error for {email}: {e}")
+        _record_results_email_delivery(email, index_number, flow, mpesa_receipt, 'failed',
+                                       f'Result email processing failed: {type(e).__name__}')
         import traceback
         traceback.print_exc()
+
+
+def _record_results_email_delivery(email, index_number, flow, mpesa_receipt, status, error=None, increment=False):
+    """Persist report-email delivery state alongside the confirmed payment."""
+    if not database_connected:
+        return
+    match = {'email': email, 'index_number': index_number, 'level': flow,
+             'payment_confirmed': True}
+    if mpesa_receipt:
+        match['mpesa_receipt'] = mpesa_receipt
+    update = {'$set': {'results_email_status': status,
+                       'results_email_updated_at': datetime.now(),
+                       'results_email_error': error}}
+    if status == 'sent':
+        update['$set']['results_email_sent_at'] = datetime.now()
+    if increment:
+        update['$inc'] = {'results_email_attempts': 1}
+    for collection in (user_payments_collection, payment_transactions_collection):
+        if collection is None:
+            continue
+        try:
+            collection.update_one(match, update)
+        except Exception as exc:
+            logging.warning('Could not persist result email status (%s)', type(exc).__name__)
 
 
 
@@ -5532,6 +5633,23 @@ def _persist_verified_paybill_payment(issue, provider_result, verification_sourc
     if account.casefold() != index_number.casefold():
         return False
 
+    # A single M-Pesa receipt represents one transaction. Do not let a valid
+    # receipt be replayed to activate a different account or course category.
+    for collection in (user_payments_collection, payment_transactions_collection):
+        if collection is None:
+            continue
+        prior_receipt = collection.find_one({'mpesa_receipt': receipt})
+        if not prior_receipt:
+            continue
+        same_payment = (
+            str(prior_receipt.get('email') or '').strip().lower() == email and
+            str(prior_receipt.get('index_number') or '').strip().casefold() == index_number.casefold() and
+            str(prior_receipt.get('level') or '').strip().lower() == category
+        )
+        if not same_payment:
+            logging.warning('Rejecting a previously recorded M-Pesa receipt reused for another account/category')
+            return False
+
     now = datetime.now()
     amount = provider_result.get('TransactionAmount') or provider_result.get('Amount') or 0
     try:
@@ -5573,6 +5691,33 @@ def _persist_verified_paybill_payment(issue, provider_result, verification_sourc
         'payment_date': now,
         'verified_issue_id': str(issue.get('_id'))
     }
+    if payment_transactions_collection is not None:
+        # Reserve the globally unique transaction reference before granting
+        # category access. The unique transaction_ref index makes two
+        # simultaneous reports for different categories race-safe.
+        try:
+            payment_transactions_collection.update_one(
+                {'transaction_ref': transaction_ref, 'email': email,
+                 'index_number': index_number, 'level': category,
+                 'mpesa_receipt': receipt},
+                {'$setOnInsert': {
+                    'transaction_ref': transaction_ref, 'email': email,
+                    'index_number': index_number, 'level': category,
+                    'mpesa_receipt': receipt, 'account_number': account,
+                    'payment_amount': amount, 'payment_confirmed': True,
+                    'payment_status': 'confirmed', 'payment_method': 'mpesa_paybill',
+                    'verification_source': verification_source, 'created_at': now
+                }},
+                upsert=True
+            )
+        except Exception as exc:
+            reserved = payment_transactions_collection.find_one({'transaction_ref': transaction_ref})
+            if not (reserved and reserved.get('email') == email and
+                    str(reserved.get('index_number') or '').casefold() == index_number.casefold() and
+                    str(reserved.get('level') or '').lower() == category and
+                    str(reserved.get('mpesa_receipt') or '').upper() == receipt):
+                logging.warning('M-Pesa receipt reservation rejected (%s)', type(exc).__name__)
+                return False
     if not already_confirmed:
         payment_record['created_at'] = (existing or {}).get('created_at') or now
         try:
@@ -5780,6 +5925,56 @@ def admin_retry_payment_issue_verification(issue_id):
         return jsonify({'success': False, 'error': 'This issue is already being checked or has been resolved.'}), 409
     threading.Thread(target=submit_safaricom_pull_query, args=(obj_id,), daemon=True).start()
     return jsonify({'success': True, 'message': 'Safaricom Pull Transactions verification has been queued.'})
+
+
+@app.route('/admin/payment-issues/retry-email/<issue_id>', methods=['POST'])
+def admin_retry_payment_issue_email(issue_id):
+    """Retry a failed final payment-issue email with an atomic admin claim."""
+    if not session.get('admin_logged_in'):
+        return jsonify({'success': False, 'error': 'Administrator login required.'}), 401
+    try:
+        obj_id = ObjectId(issue_id)
+    except Exception:
+        return jsonify({'success': False, 'error': 'Invalid payment issue reference.'}), 400
+    if not database_connected or payment_issues_collection is None:
+        return jsonify({'success': False, 'error': 'Payment issue records are unavailable.'}), 503
+
+    now = datetime.now()
+    claim = payment_issues_collection.update_one(
+        {'_id': obj_id, 'email_sent': {'$ne': True},
+         'status': {'$in': ['approved', 'rejected']},
+         '$or': [
+             {'email_retry_status': {'$ne': 'sending'}},
+             {'email_retry_started_at': {'$lt': now - timedelta(minutes=10)}},
+             {'email_retry_started_at': {'$exists': False}}
+         ]},
+        {'$set': {'email_retry_status': 'sending', 'email_retry_started_at': now,
+                  'email_retry_last_error': None, 'updated_at': now},
+         '$inc': {'email_retry_attempts': 1}}
+    )
+    if not claim.modified_count:
+        issue = payment_issues_collection.find_one({'_id': obj_id})
+        if not issue:
+            return jsonify({'success': False, 'error': 'Payment issue not found.'}), 404
+        if issue.get('email_sent'):
+            return jsonify({'success': False, 'error': 'The notification is already marked as sent.'}), 409
+        return jsonify({'success': False, 'error': 'This issue is not ready for email retry or another retry is in progress.'}), 409
+
+    issue = payment_issues_collection.find_one({'_id': obj_id}) or {}
+    if issue.get('status') == 'approved':
+        sent = send_payment_issue_activation_email(issue)
+    else:
+        sent = send_payment_issue_rejection_email(
+            issue, issue.get('rejection_reason') or 'Safaricom did not confirm the submitted payment details.'
+        )
+    payment_issues_collection.update_one(
+        {'_id': obj_id},
+        {'$set': {'email_sent': bool(sent), 'email_retry_status': 'sent' if sent else 'failed',
+                  'email_sent_at': datetime.now() if sent else None,
+                  'email_retry_last_error': None if sent else 'Brevo did not accept the message.',
+                  'updated_at': datetime.now()}}
+    )
+    return jsonify({'success': bool(sent), 'message': 'Notification sent.' if sent else 'Email delivery failed. Retry later or contact the student manually.'}), (200 if sent else 502)
 
 # --- Payment Functions ---
 def get_mpesa_access_token():
@@ -9871,7 +10066,7 @@ def admin_dashboard():
         return redirect(url_for('admin_login'))
 
     payment_stats = calculate_payment_statistics()
-    issue_stats = {'pending': 0, 'accepted': 0, 'email_failed': 0}
+    issue_stats = {'pending': 0, 'accepted': 0, 'email_failed': 0, 'results_email_failed': 0}
     if database_connected and payment_issues_collection is not None:
         try:
             issue_stats['pending'] = payment_issues_collection.count_documents({
@@ -9886,6 +10081,13 @@ def admin_dashboard():
             })
         except Exception as exc:
             logging.warning('Could not load admin payment issue summary (%s)', type(exc).__name__)
+    if database_connected and user_payments_collection is not None:
+        try:
+            issue_stats['results_email_failed'] = user_payments_collection.count_documents({
+                'payment_confirmed': True, 'results_email_status': 'failed'
+            })
+        except Exception as exc:
+            logging.warning('Could not load result email delivery summary (%s)', type(exc).__name__)
 
     return render_template('admin_dashboard.html', payment_stats=payment_stats, issue_stats=issue_stats)
 
@@ -10294,6 +10496,66 @@ def admin_payment_management():
                          page=page,
                          total_pages=total_pages,
                          total_records=total_records)
+
+
+@app.route('/admin/payment-management/retry-results-email/<transaction_ref>', methods=['POST'])
+def admin_retry_results_email(transaction_ref):
+    """Regenerate and retry a failed paid-results email from stored grades."""
+    if not session.get('admin_logged_in'):
+        flash('Administrator login required.', 'error')
+        return redirect(url_for('admin_login'))
+    if not database_connected or user_payments_collection is None:
+        flash('Payment records are unavailable. Try again when the database is connected.', 'error')
+        return redirect(url_for('admin_payment_management'))
+
+    now = datetime.now()
+    claim = user_payments_collection.update_one(
+        {'transaction_ref': transaction_ref, 'payment_confirmed': True,
+         'results_email_attempts': {'$lt': 5},
+         '$or': [
+             {'results_email_status': 'failed'},
+             {'results_email_status': 'retry_queued', 'results_email_updated_at': {'$lt': now - timedelta(minutes=10)}},
+             {'results_email_status': 'sending', 'results_email_updated_at': {'$lt': now - timedelta(minutes=10)}}
+         ]},
+        {'$set': {'results_email_status': 'retry_queued', 'results_email_updated_at': now,
+                  'results_email_error': None}}
+    )
+    if not claim.modified_count:
+        flash('This email is already sent, is still processing, has no failed delivery, or has reached the retry limit.', 'info')
+        return redirect(url_for('admin_payment_management'))
+
+    payment = user_payments_collection.find_one({'transaction_ref': transaction_ref, 'payment_confirmed': True})
+    flow = str((payment or {}).get('level') or '').lower()
+    email = str((payment or {}).get('email') or '').strip().lower()
+    index_number = str((payment or {}).get('index_number') or '').strip()
+    if flow not in {'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc'} or not email or not index_number:
+        user_payments_collection.update_one({'transaction_ref': transaction_ref}, {'$set': {
+            'results_email_status': 'failed', 'results_email_error': 'Payment is missing a valid category or student details.',
+            'results_email_updated_at': datetime.now()}})
+        flash('Could not retry: this payment does not contain the saved student/category details.', 'error')
+        return redirect(url_for('admin_payment_management'))
+
+    grades, mean_grade, cluster_points = get_user_grades_from_db(email, index_number, flow)
+    if not grades:
+        user_payments_collection.update_one({'transaction_ref': transaction_ref}, {'$set': {
+            'results_email_status': 'failed', 'results_email_error': 'No saved grades were available to regenerate the report.',
+            'results_email_updated_at': datetime.now()}})
+        flash('Could not retry: saved grades were not found for this payment.', 'error')
+        return redirect(url_for('admin_payment_management'))
+    try:
+        courses = _generate_courses_for_flow(flow, grades, mean_grade, cluster_points)
+    except Exception as exc:
+        user_payments_collection.update_one({'transaction_ref': transaction_ref}, {'$set': {
+            'results_email_status': 'failed', 'results_email_error': f'Result regeneration failed: {type(exc).__name__}',
+            'results_email_updated_at': datetime.now()}})
+        flash('Could not regenerate the results email. Check the server log and course data.', 'error')
+        return redirect(url_for('admin_payment_management'))
+
+    threading.Thread(target=send_results_email_background,
+                     args=(email, index_number, flow, courses, payment.get('mpesa_receipt')),
+                     daemon=True).start()
+    flash('Result email retry queued. Its delivery state will update in the payment record.', 'success')
+    return redirect(url_for('admin_payment_management'))
 
 
 @app.route('/admin/payment-transactions/<transaction_ref>')
@@ -12005,7 +12267,7 @@ BREVO_SENDER_EMAIL = os.getenv('BREVO_SENDER_EMAIL', 'support@studentsplacement.
 BREVO_SENDER_NAME = os.getenv('BREVO_SENDER_NAME', 'KUCCPS Courses Checker')
 
 def send_brevo_email(to_email, to_name, subject, html_content):
-    """Send email using Brevo API"""
+    """Send email through Brevo, retrying transient transport/provider failures."""
     if not BREVO_API_KEY:
         print("⚠️ BREVO_API_KEY not configured, skipping email send")
         return False
@@ -12025,17 +12287,23 @@ def send_brevo_email(to_email, to_name, subject, html_content):
             "htmlContent": html_content
         }
 
-        response = requests.post(url, json=payload, headers=headers, timeout=30)
-
-        if response.status_code in [200, 201, 202]:
-            print(f"✅ Email sent to {to_email}")
-            return True
-        else:
-            print(f"❌ Failed to send email: {response.status_code} - {response.text}")
-            return False
-
+        for attempt in range(3):
+            try:
+                response = requests.post(url, json=payload, headers=headers, timeout=20)
+                if response.status_code in [200, 201, 202]:
+                    print(f"✅ Email accepted by Brevo for {to_email}")
+                    return True
+                transient = response.status_code == 429 or response.status_code >= 500
+                if not transient or attempt == 2:
+                    logging.warning('Brevo email failed with HTTP %s after %s attempt(s)', response.status_code, attempt + 1)
+                    return False
+            except requests.RequestException as exc:
+                if attempt == 2:
+                    logging.warning('Brevo email transport failed after retries (%s)', type(exc).__name__)
+                    return False
+            time.sleep(0.5 * (attempt + 1))
     except Exception as e:
-        print(f"❌ Error sending email: {str(e)}")
+        logging.error('Brevo email send failed (%s)', type(e).__name__)
         return False
 
 

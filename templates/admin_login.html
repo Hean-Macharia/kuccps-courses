@@ -34,6 +34,7 @@
             {% endwith %}
 
             <form method="POST" action="{{ url_for('admin_authentication') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token()|e }}">
                 <div class="mb-3">
                     <label for="username" class="form-label">Username</label>
                     <input type="text" class="form-control" id="username" name="username" required>
@@ -46,6 +47,7 @@
             </form>
         </div>
     </div>
+{% include 'components/csrf_helpers.html' %}
 </body>
 
 </html>

@@ -614,6 +614,7 @@
             e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10);
         });
     </script>
+{% include 'components/csrf_helpers.html' %}
 </body>
 
 </html>

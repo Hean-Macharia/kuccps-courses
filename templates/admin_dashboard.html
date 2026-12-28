@@ -87,7 +87,7 @@
                     <div class="card-body"><span class="admin-overview-icon"><i class="fas fa-list-check" aria-hidden="true"></i></span>
                         <span class="admin-overview-label">Payment issues to review</span>
                         <strong class="admin-overview-value">{{ issue_stats.pending|default(0) }}</strong>
-                        <span class="admin-overview-help">{{ issue_stats.accepted|default(0) }} awaiting Safaricom · {{ issue_stats.email_failed|default(0) }} email failures</span>
+                        <span class="admin-overview-help">{{ issue_stats.accepted|default(0) }} awaiting Safaricom · {{ issue_stats.email_failed|default(0) }} issue emails failed · {{ issue_stats.results_email_failed|default(0) }} results emails failed</span>
                     </div>
                 </a>
             </div>
@@ -621,6 +621,7 @@
             stopAutoRefresh();
         });
     </script>
+{% include 'components/csrf_helpers.html' %}
 </body>
 
 </html>

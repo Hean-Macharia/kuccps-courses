@@ -83,7 +83,7 @@ class EmailService:
         if not self.enabled:
             logger.warning(f"⚠️ Email service disabled. Would have sent report to {email}")
             logger.info(f"📧 Report would contain {total_courses} courses for index {index_number}")
-            return True  # Return True to not break the flow
+            return False
         
         try:
             # Generate email content
@@ -562,15 +562,20 @@ def email_worker():
             
             # Create service and send email
             service = EmailService()
-            success = service.send_courses_report(
-                email=email,
-                index_number=index_number,
-                courses_by_level=courses_by_level,
-                total_courses=total_courses,
-                mpesa_receipt=mpesa_receipt,
-                pdf_buffer=pdf_buffer,
-                is_manual_activation=is_manual_activation
-            )
+            success = False
+            for attempt in range(3):
+                success = service.send_courses_report(
+                    email=email,
+                    index_number=index_number,
+                    courses_by_level=courses_by_level,
+                    total_courses=total_courses,
+                    mpesa_receipt=mpesa_receipt,
+                    pdf_buffer=pdf_buffer,
+                    is_manual_activation=is_manual_activation
+                )
+                if success or not service.enabled or attempt == 2:
+                    break
+                time.sleep(0.5 * (attempt + 1))
             
             if success:
                 logger.info(f"✅ Email sent successfully to {email}")
