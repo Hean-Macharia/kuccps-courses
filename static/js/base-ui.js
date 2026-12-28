@@ -489,12 +489,6 @@
         if (!wait) setTimeout(window.showPwaPrompt, 10000);
       }
 
-      // Register service worker
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/service-worker.js')
-          .then(reg => console.log('[PWA] SW registered:', reg.scope))
-          .catch(err => console.error('[PWA] SW registration failed:', err));
-      }
     }
 
     /* Basket Visibility */
