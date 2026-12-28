@@ -1357,38 +1357,6 @@
     }
 
     // ============================================
-    // STATISTICS COUNTER ANIMATION (Home-specific)
-    // ============================================
-    const homeStatObserver = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                const counter = entry.target.querySelector('[data-count]');
-                if (counter && !counter.classList.contains('counted')) {
-                    const target = parseInt(counter.dataset.count, 10);
-                    const duration = 2000;
-                    const start = performance.now();
-                    counter.classList.add('counted');
-
-                    function update(now) {
-                        const progress = Math.min((now - start) / duration, 1);
-                        const eased = 1 - Math.pow(1 - progress, 4);
-                        counter.textContent = Math.floor(eased * target).toLocaleString();
-                        if (progress < 1) {
-                            requestAnimationFrame(update);
-                        } else {
-                            counter.textContent = target.toLocaleString() + '+';
-                        }
-                    }
-                    requestAnimationFrame(update);
-                    homeStatObserver.unobserve(entry.target);
-                }
-            }
-        });
-    }, { root: null, rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
-
-    document.querySelectorAll('.stat-card-home').forEach(el => homeStatObserver.observe(el));
-
-    // ============================================
     // INITIALIZE ACTIVE NAV LINK FOR HOME
     // ============================================
     document.addEventListener('DOMContentLoaded', function() {
