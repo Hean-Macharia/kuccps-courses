@@ -221,7 +221,7 @@ def clear_cdn_cache_headers(response):
 search_cache = {}
 search_cache_timestamps = {}
 SEARCH_CACHE_DURATION = 3600  # Cache search results for 1 hour
-def is_legitimate_manual_activation(email, index_number):
+def is_legitimate_manual_activation(email, index_number, requested_level=None):
     """
     Check if a manual activation is legitimate (created by admin)
     Returns True only for activations created via admin panel
@@ -230,14 +230,20 @@ def is_legitimate_manual_activation(email, index_number):
         return False
 
     try:
-        activation = admin_activations_collection.find_one({
+        query = {
             '$or': [
                 {'email': email},
                 {'index_number': index_number}
             ],
             'is_active': True,
             'status': 'active'
-        })
+        }
+        if requested_level:
+            query['$and'] = [
+                {'$or': [{'category': requested_level}, {'category': {'$exists': False}},
+                         {'category': None}, {'category': ''}]}
+            ]
+        activation = admin_activations_collection.find_one(query)
 
         if not activation:
             return False
@@ -1797,17 +1803,10 @@ def submit_payment_issue():
         if not database_connected or payment_issues_collection is None:
             return jsonify({'success': False, 'error': 'Payment issue verification is temporarily unavailable. Please contact support and do not pay again.'}), 503
 
-        issue_id = save_payment_issue(
-            email, index_number, mpesa_receipt,
-            account_number=account_number, category=category,
-            initial_status='verification_pending'
-        )
-        if not issue_id or not isinstance(issue_id, ObjectId):
-            return jsonify({'success': False, 'error': 'We could not securely save this report. Please try again or contact support.'}), 503
-
         # A confirmed first-party callback is already authoritative. Require all
         # supplied identity/reference fields to agree before using it.
         local_payment = None
+        local_payment_from_ledger = False
         if user_payments_collection is not None:
             local_payment = user_payments_collection.find_one({
                 'mpesa_receipt': mpesa_receipt,
@@ -1816,44 +1815,59 @@ def submit_payment_issue():
                 'email': email,
                 'level': category
             })
+        if not local_payment and payment_transactions_collection is not None:
+            local_payment = payment_transactions_collection.find_one({
+                'mpesa_receipt': mpesa_receipt,
+                'payment_confirmed': True,
+                'index_number': index_number,
+                'email': email,
+                'level': category
+            })
+            local_payment_from_ledger = bool(local_payment)
         local_ref_matches = account_number.casefold() == index_number.casefold()
         if local_payment and local_ref_matches:
-            courses_data = user_courses_collection.find_one({
-                'email': email, 'index_number': index_number, 'level': category
-            }) if user_courses_collection is not None else None
-            if courses_data and courses_data.get('courses'):
-                email_sent = send_payment_issue_resolution_email(
-                    email, index_number, mpesa_receipt, [category],
-                    {category: {'courses': courses_data['courses'], 'count': len(courses_data['courses'])}}
+            if local_payment_from_ledger:
+                payment_restored = _persist_verified_paybill_payment(
+                    {'_id': local_payment.get('_id', local_payment.get('transaction_ref')),
+                     'email': email, 'index_number': index_number, 'category': category},
+                    {'TransactionID': mpesa_receipt, 'BillRefNumber': account_number,
+                     'TransactionAmount': local_payment.get('payment_amount', 0)},
+                    'confirmed_local_payment'
                 )
-                payment_issues_collection.update_one(
-                    {'_id': issue_id, 'status': 'verification_pending'},
-                    {'$set': {
-                        'status': 'approved', 'verification_status': 'verified',
-                        'verification_source': 'confirmed_local_payment',
-                        'verified_at': datetime.now(), 'processed_at': datetime.now(),
-                        'email_sent': bool(email_sent), 'updated_at': datetime.now()
-                    }}
-                )
-                return jsonify({
-                    'success': True, 'auto_resolved': True,
-                    'message': 'Your confirmed payment was found. Check your email for the no-charge steps to access your results.',
-                    'issue_id': str(issue_id), 'email_sent': bool(email_sent)
-                })
-
-            # Payment was already confirmed but the result set is missing.
-            verification = {
-                'ResultCode': 0,
-                'TransactionID': mpesa_receipt,
-                'BillRefNumber': account_number,
-                'TransactionStatus': 'Completed'
+                if not payment_restored:
+                    return jsonify({'success': False, 'error': 'Your confirmed transaction was found, but access could not be restored yet. Contact support and do not pay again.'}), 503
+            local_notice = {
+                'email': email, 'index_number': index_number,
+                'mpesa_receipt': mpesa_receipt, 'category': category
             }
-            activate_verified_payment_issue(issue_id, verification, source='confirmed_local_payment')
+            email_sent = send_payment_issue_activation_email(local_notice)
             return jsonify({
                 'success': True, 'auto_resolved': True,
-                'message': 'Your confirmed payment was found. We have restored access and emailed instructions to submit your grades again without paying again.',
-                'issue_id': str(issue_id)
+                'message': 'Your confirmed payment is already saved for this category. You can continue without paying again.',
+                'email_sent': bool(email_sent)
             })
+
+        # A repeat click or repeated form submission reuses the in-flight
+        # verification instead of creating another admin issue row.
+        existing_issue = payment_issues_collection.find_one({
+            'mpesa_receipt': mpesa_receipt,
+            'index_number': index_number,
+            'category': category,
+            'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}
+        })
+        if existing_issue:
+            return jsonify({
+                'success': True, 'verification_pending': True,
+                'message': 'This receipt is already being checked for the selected category. Please wait for the email update before submitting it again.'
+            })
+
+        issue_id = save_payment_issue(
+            email, index_number, mpesa_receipt,
+            account_number=account_number, category=category,
+            initial_status='verification_pending'
+        )
+        if not issue_id or not isinstance(issue_id, ObjectId):
+            return jsonify({'success': False, 'error': 'We could not securely save this report. Please try again or contact support.'}), 503
 
         payment_issues_collection.update_one(
             {'_id': issue_id, 'status': 'verification_pending'},
@@ -5191,16 +5205,8 @@ def _pull_response_value(payload, *names):
 
 def _mark_pull_mismatch(issue, reason):
     """Reject only when Safaricom returned this exact receipt with a wrong reference."""
-    updated = payment_issues_collection.update_one(
-        {'_id': issue['_id'], 'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}},
-        {'$set': {'status': 'rejected', 'verification_status': 'reference_mismatch',
-                  'rejection_reason': str(reason)[:300], 'verification_result_description': str(reason)[:300],
-                  'verification_source': 'safaricom_pull', 'processed_at': datetime.now(), 'updated_at': datetime.now()}}
-    )
-    if updated.modified_count:
-        latest = payment_issues_collection.find_one({'_id': issue['_id']}) or issue
-        sent = send_payment_issue_rejection_email(latest, reason)
-        payment_issues_collection.update_one({'_id': issue['_id']}, {'$set': {'email_sent': bool(sent)}})
+    _reject_unmatched_payment_issue(issue['_id'], reason,
+                                    verification_status='reference_mismatch', source='safaricom_pull')
 
 
 def _process_safaricom_pull_records(payload, issue_id=None):
@@ -5251,12 +5257,15 @@ def _process_safaricom_pull_records(payload, issue_id=None):
         status_code = ''
         if isinstance(payload, dict):
             status_code = str(payload.get('ResponseCode') or payload.get('ResponseStatus') or '')
-        # No result in the supported Pull window is not proof the payment was
-        # absent. Keep it pending so older/late-reported payments can be reviewed.
-        message = ('No matching receipt was returned in Safaricom’s available Pull Transactions window.'
-                   if status_code in {'1000', '1001', '0'} else
-                   'Safaricom Pull Transactions did not return a matching receipt.')
-        _payment_issue_verification_unavailable(target['_id'], message)
+        if status_code == '1001':
+            _reject_unmatched_payment_issue(
+                target['_id'],
+                'Safaricom returned no Paybill transactions in the recent verification window. Check the receipt and KCSE index/year; if the payment was older than 48 hours, contact support with the M-Pesa confirmation.'
+            )
+        else:
+            _payment_issue_verification_unavailable(
+                target['_id'], 'Safaricom returned transactions, but this receipt was not in the response. The query may need another page or a support review.'
+            )
 
 
 def submit_safaricom_pull_query(issue_id):
@@ -5330,15 +5339,14 @@ def submit_safaricom_pull_query(issue_id):
                 )
             return
         if response_code == '1001':
-            reason = 'No transactions were returned for the recent Pull Transactions window. Check older payments in the M-PESA portal.'
+            reason = ('Safaricom returned no Paybill transactions in the recent verification window. '
+                      'Check the receipt and KCSE index/year; if the payment was older than 48 hours, '
+                      'contact support with the M-Pesa confirmation.')
             if issue_id is not None:
-                return _payment_issue_verification_unavailable(issue_id, reason)
-            payment_issues_collection.update_many(
-                {'status': 'verification_pending'},
-                {'$set': {'status': 'pending', 'verification_status': 'unavailable',
-                          'verification_message': reason, 'updated_at': datetime.now()},
-                 '$inc': {'verification_attempts': 1}}
-            )
+                return _reject_unmatched_payment_issue(issue_id, reason)
+            unresolved = list(payment_issues_collection.find({'status': 'verification_pending'}))
+            for unresolved_issue in unresolved:
+                _reject_unmatched_payment_issue(unresolved_issue['_id'], reason)
             return
         # Pull query acknowledgements can be successful while the transaction
         # rows are delivered separately to the registered callback. Keep the
@@ -5477,50 +5485,141 @@ def send_payment_issue_rejection_email(issue, reason):
     """Notify only after Daraja returned an explicit no-match or reference mismatch."""
     safe_receipt = html_lib.escape(str(issue.get('mpesa_receipt') or ''))
     safe_reason = html_lib.escape(str(reason or 'The payment details could not be matched.'))
-    safe_issue_id = html_lib.escape(str(issue.get('_id') or ''))
     html = f'''<div style="font-family:Arial,sans-serif;max-width:620px;margin:auto;color:#102132;line-height:1.65">
       <h2 style="color:#9f2d2d">We could not match this payment</h2>
       <p>Safaricom did not confirm receipt <strong>{safe_receipt}</strong> against the Paybill account/reference submitted.</p>
       <p>Reason: {safe_reason}</p>
-      <p>Access has not been activated. Please check the receipt and account/reference exactly as shown in the M-Pesa message. If you believe they are correct, contact <a href="mailto:info@studentsplacement.co.ke">info@studentsplacement.co.ke</a> and include your issue reference {safe_issue_id}. Do not make another payment while asking us to review it.</p>
+      <p>Access has not been activated. Check the 10-character receipt and KCSE index/year against the M-Pesa message. If either was entered incorrectly, submit the form again with the exact values. If the payment was made more than 48 hours ago, or the details are correct but still do not match, contact <a href="mailto:info@studentsplacement.co.ke">info@studentsplacement.co.ke</a> with a screenshot of the M-Pesa confirmation. Do not pay again.</p>
     </div>'''
     return send_brevo_email(issue.get('email'), issue.get('email', '').split('@')[0],
                             'Payment issue update — reference not matched', html)
 
 
-def _create_payment_issue_activation(issue, activation_source):
-    """Create idempotent, category-aware free retry access after a confirmed match."""
-    if admin_activations_collection is None:
+def _reject_unmatched_payment_issue(issue_id, reason, verification_status='not_found', source='safaricom_pull'):
+    """Close an explicit no-match so it leaves the unresolved admin queue."""
+    if not database_connected or payment_issues_collection is None:
         return False
-    issue_ref = str(issue.get('_id'))
-    existing = admin_activations_collection.find_one({'issue_id': issue_ref})
-    if existing:
-        return existing.get('is_legitimate_manual') is True or existing.get('activation_type') == 'admin_manual'
-    activation = {
-        'email': issue.get('email'), 'index_number': issue.get('index_number'),
-        'mpesa_receipt': issue.get('mpesa_receipt'), 'original_receipt': issue.get('mpesa_receipt'),
-        'account_number': issue.get('account_number'), 'category': issue.get('category'),
-        'activation_type': 'admin_manual', 'is_legitimate_manual': True,
-        'activated_by': activation_source, 'activated_at': datetime.now(),
-        'is_active': True, 'status': 'active', 'used_for_flow': None, 'used_at': None,
-        'issue_id': issue_ref, 'screenshot_url': issue.get('screenshot_url')
-    }
+    issue = payment_issues_collection.find_one({'_id': issue_id})
+    if not issue:
+        return False
+    changed = payment_issues_collection.update_one(
+        {'_id': issue_id, 'status': {'$in': ['pending', 'verification_pending', 'verification_unavailable']}},
+        {'$set': {'status': 'rejected', 'verification_status': verification_status,
+                  'verification_message': str(reason)[:400],
+                  'rejection_reason': str(reason)[:300],
+                  'verification_source': source,
+                  'processed_at': datetime.now(), 'updated_at': datetime.now()}}
+    )
+    if changed.modified_count:
+        sent = send_payment_issue_rejection_email(issue, reason)
+        payment_issues_collection.update_one({'_id': issue_id},
+                                             {'$set': {'email_sent': bool(sent), 'updated_at': datetime.now()}})
+    return bool(changed.modified_count)
+
+
+def _persist_verified_paybill_payment(issue, provider_result, verification_source):
+    """Persist a Safaricom-confirmed Paybill payment for exactly one category."""
+    if user_payments_collection is None:
+        return False
+
+    email = str(issue.get('email') or '').strip().lower()
+    index_number = str(issue.get('index_number') or '').strip()
+    category = str(issue.get('category') or '').strip().lower()
+    receipt = str(provider_result.get('TransactionID') or provider_result.get('TransID') or '').strip().upper()
+    account = str(provider_result.get('BillRefNumber') or '').strip()
+    if not (email and index_number and category and receipt and account):
+        return False
+    if account.casefold() != index_number.casefold():
+        return False
+
+    now = datetime.now()
+    amount = provider_result.get('TransactionAmount') or provider_result.get('Amount') or 0
     try:
-        admin_activations_collection.insert_one(activation)
-        return True
-    except Exception:
-        # A duplicate callback may race with the first callback's insert.
-        existing = admin_activations_collection.find_one({'issue_id': issue_ref})
-        return bool(existing and (existing.get('is_legitimate_manual') is True or existing.get('activation_type') == 'admin_manual'))
+        amount = float(amount)
+    except (TypeError, ValueError):
+        amount = 0.0
+
+    user_key = {'email': email, 'index_number': index_number, 'level': category}
+    existing = user_payments_collection.find_one(user_key)
+    existing_ledger = None
+    if payment_transactions_collection is not None:
+        existing_ledger = payment_transactions_collection.find_one({
+            'mpesa_receipt': receipt, 'email': email,
+            'index_number': index_number, 'level': category
+        })
+    # Keep an already-confirmed category record intact. The separate immutable
+    # transaction ledger below still records this verified receipt.
+    already_confirmed = bool(existing and existing.get('payment_confirmed') is True)
+    existing_receipt = str((existing or {}).get('mpesa_receipt') or '').strip().upper()
+    preserve_transaction_ref = bool(existing and existing.get('transaction_ref') and
+                                    (not already_confirmed or existing_receipt == receipt))
+    if preserve_transaction_ref:
+        transaction_ref = str(existing['transaction_ref'])
+    elif existing_ledger and existing_ledger.get('transaction_ref'):
+        transaction_ref = str(existing_ledger['transaction_ref'])
+    else:
+        transaction_ref = f'PAYBILL_{receipt}'
+    payment_record = {
+        **user_key,
+        'transaction_ref': transaction_ref,
+        'mpesa_receipt': receipt,
+        'account_number': account,
+        'payment_amount': amount,
+        'payment_confirmed': True,
+        'payment_status': 'confirmed',
+        'payment_method': 'mpesa_paybill',
+        'is_manual_activation': False,
+        'verification_source': verification_source,
+        'payment_date': now,
+        'verified_issue_id': str(issue.get('_id'))
+    }
+    if not already_confirmed:
+        payment_record['created_at'] = (existing or {}).get('created_at') or now
+        try:
+            if existing:
+                user_payments_collection.update_one({'_id': existing['_id']}, {'$set': payment_record})
+            else:
+                user_payments_collection.insert_one(payment_record)
+        except Exception as exc:
+            # Unique email/index/category index makes simultaneous callbacks
+            # safe; accept only if another callback stored this same receipt.
+            current = user_payments_collection.find_one(user_key)
+            if not (current and current.get('payment_confirmed') is True and
+                    str(current.get('mpesa_receipt') or '').strip().upper() == receipt):
+                logging.warning('Could not persist verified Paybill category payment (%s)', type(exc).__name__)
+                return False
+            already_confirmed = True
+
+    if payment_transactions_collection is not None:
+        try:
+            ledger_record = {
+                'transaction_ref': transaction_ref,
+                'email': email, 'index_number': index_number, 'level': category,
+                'payment_amount': amount, 'payment_confirmed': True,
+                'payment_status': 'confirmed', 'payment_method': 'mpesa_paybill',
+                'mpesa_receipt': receipt, 'account_number': account,
+                'verification_source': verification_source,
+                'created_at': (existing or {}).get('created_at') or now,
+                'payment_date': now, 'legacy_snapshot': False
+            }
+            payment_transactions_collection.update_one(
+                {'transaction_ref': transaction_ref}, {'$set': ledger_record}, upsert=True
+            )
+        except Exception as exc:
+            logging.warning('Could not append verified Paybill transaction history (%s)', type(exc).__name__)
+            # Access remains safely recorded in user_payments; report-history
+            # failure must not turn an already verified payment into rejection.
+
+    return True
 
 
 def activate_verified_payment_issue(issue_id, provider_result, source='safaricom_daraja'):
-    """Activate the no-charge retry only when receipt and account reference agree."""
+    """Save a verified payment and grant access only to its selected category."""
     issue = payment_issues_collection.find_one({'_id': issue_id, 'status': 'verification_pending'}) if payment_issues_collection is not None else None
     if not issue:
         return False
-    if not _create_payment_issue_activation(issue, source):
-        _payment_issue_verification_unavailable(issue_id, 'Verified payment but activation storage is unavailable')
+    if not _persist_verified_paybill_payment(issue, provider_result, source):
+        _payment_issue_verification_unavailable(issue_id, 'Safaricom confirmed the payment, but its category payment record could not be saved. Please contact support; do not pay again.')
         return False
 
     payment_issues_collection.update_one(
@@ -6932,7 +7031,7 @@ def enter_details(flow):
         activation_record    = None
         original_mpesa_receipt = None
 
-        if is_legitimate_manual_activation(email, index_number):
+        if is_legitimate_manual_activation(email, index_number, flow):
             if database_connected and admin_activations_collection is not None:
                 try:
                     activation_record = admin_activations_collection.find_one({
@@ -7234,7 +7333,7 @@ def payment_wait(flow):
             print(f"⚠️ payment_wait DB check error: {e}")
 
     # Check manual activation
-    if is_legitimate_manual_activation(email, index_number):
+    if is_legitimate_manual_activation(email, index_number, flow):
         session[f'paid_{flow}'] = True
         session['current_flow'] = flow
         session['current_level'] = flow
@@ -7490,7 +7589,7 @@ def goto_results(flow):
         return redirect(url_for('show_results', flow=flow))
 
     # ── LEGITIMATE manual activation only (not automatic) ──
-    if is_legitimate_manual_activation(email, index_number):
+    if is_legitimate_manual_activation(email, index_number, flow):
         session[f'paid_{flow}']  = True
         session['current_flow']  = flow
         session['current_level'] = flow
@@ -7727,7 +7826,7 @@ def check_payment_status(flow):
             print(f"⚠️ check_payment_status DB: {e}")
 
     # ── 4. LEGITIMATE manual activation only (not automatic) ──
-    if is_legitimate_manual_activation(email, index_number):
+    if is_legitimate_manual_activation(email, index_number, flow):
         session[f'paid_{flow}']  = True
         session['current_flow']  = flow
         session['current_level'] = flow
@@ -8510,7 +8609,7 @@ def show_results(flow):
             print(f"⚠️ Error checking payment: {e}")
 
     # Check 3: LEGITIMATE manual activation only (not automatic)
-    if not has_access and is_legitimate_manual_activation(email, index_number):
+    if not has_access and is_legitimate_manual_activation(email, index_number, flow):
         has_access = True
         session[f'paid_{flow}'] = True
         # Get activation details for session
