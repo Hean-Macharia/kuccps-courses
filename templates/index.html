@@ -1,22 +1,6 @@
 {% extends "./base.html" %}
 
-{% set home_faqs = [
-  {'question': 'What courses can I qualify for with my KCSE grades?', 'answer': 'Choose a pathway and enter your KCSE mean grade and requested subject grades. KUCCPS Courses Checker compares them with available programme records and shows matches to explore. A match is guidance, not an offer of admission or placement.'},
-  {'question': 'How do I check course eligibility?', 'answer': 'Select degree, diploma, certificate, KMTC, artisan or teacher training, enter the grades shown on your KCSE result slip, then review the matching programmes and their listed requirements.'},
-  {'question': 'Does a course match guarantee KUCCPS placement or admission?', 'answer': 'No. KUCCPS Courses Checker is an independent guidance service. Official placement is competitive and depends on applicant qualifications, programme capacity and the active placement cycle. Institutions and KUCCPS make official decisions.'},
-  {'question': 'Why do entry requirements differ between courses?', 'answer': 'Requirements can differ by programme, institution and intake. Check the subject requirements shown for each course and confirm current details with the institution and the official KUCCPS Student Portal.'},
-  {'question': 'What is the difference between weighted cluster points and cut-off points?', 'answer': 'KUCCPS describes weighted cluster points as a candidate’s performance in the four cluster subjects required for a degree programme, compared with the strongest candidates in that KCSE examination year. A cut-off point is the weighted cluster score of the last competitively placed student for that programme.'},
-  {'question': 'Can I calculate my official KUCCPS cluster points myself?', 'answer': 'KUCCPS advises applicants to use the points calculated in the official Student Portal. The calculation uses KCSE performance data, including performance indices that individual candidates are not given, so a manual estimate may be inaccurate.'},
-  {'question': 'How many subjects are used for KUCCPS cluster points?', 'answer': 'KUCCPS says its placement calculations consider a candidate’s seven best KCSE subjects. For a degree programme, weighted cluster points use the four subjects required for that programme. Check the official programme listing for its subject combination.'},
-  {'question': 'Where can I confirm official subject requirements?', 'answer': 'Search the official KUCCPS Student Portal programme list and read the current admission notice from the institution. KUCCPS Courses Checker is an independent guide and its catalogue may not reflect every intake update.'},
-  {'question': 'If I meet a course’s minimum grades, will I get placed?', 'answer': 'Meeting minimum requirements can make you eligible to apply, but it does not guarantee placement. Placement depends on competition, applicants’ qualifications and the number of available places.'},
-  {'question': 'Can candidates from earlier KCSE years apply?', 'answer': 'Eligibility for candidates from earlier years depends on the programme and the active placement cycle. Check the current official KUCCPS application notice and the institution’s requirements before applying.'},
-  {'question': 'What is the general KCSE minimum grade for degree, diploma, certificate and artisan placement?', 'answer': 'KUCCPS lists general minimums of C+ for degree, C and C- for diploma/Level 6, D+ and D for certificate/Level 5, and D- and E for artisan/Level 4. These are broad placement thresholds; each programme may require specific subjects or higher grades, so check the current programme listing.'},
-  {'question': 'How many course choices can I apply for through KUCCPS?', 'answer': 'KUCCPS’s published FAQ says applicants may choose up to six degree programmes and up to four diploma, certificate or artisan programmes. Confirm the choice limits in the active application cycle before submitting.'},
-  {'question': 'Where can I search the official KUCCPS programme list?', 'answer': 'Use the KUCCPS Student Portal programme search to check official programme names, institutions and published entry requirements. KUCCPS Courses Checker provides an independent comparison tool.'},
-  {'question': 'How do I check my official placement status?', 'answer': 'Sign in to the current KUCCPS Student Portal to view placement information. This website does not submit applications or retrieve official placement decisions.'},
-  {'question': 'What does KUCCPS do?', 'answer': 'The Kenya Universities and Colleges Central Placement Service coordinates placement to universities, colleges and other higher-learning institutions in Kenya. KUCCPS Courses Checker is independent; it does not submit applications or make official placement decisions.'}
-] %}
+{% set home_faqs = public_faqs %}
 
 {% block title %}KUCCPS Courses Checker 2027 | KCSE Grades and Courses{% endblock %}
 
@@ -1288,7 +1272,7 @@
                             <i class="fas fa-download"></i> Install Now
                         </button>
                         <a href="/install-app" class="hero-btn-ghost" style="font-size: 0.85rem; padding: 10px 20px;">
-                            <i class="fas fa-info-circle"></i> Learn More
+                            <i class="fas fa-info-circle" aria-hidden="true"></i> Read the app installation guide
                         </a>
                     </div>
                 </div>
@@ -1317,6 +1301,7 @@
       <details class="faq-item-home"><summary>{{ faq.question }}</summary><p>{{ faq.answer }}{% if loop.last %} <a href="https://kuccps.ac.ke/Placem" target="_blank" rel="noopener noreferrer">Read about official KUCCPS placement</a>.{% endif %}</p></details>
       {% endfor %}
     </div>
+    <p class="text-center mt-3"><a class="btn btn-outline-success" href="{{ url_for('faqs') }}">Browse all course and KUCCPS FAQs</a></p>
     <p class="placement-disclaimer">For current official guidance, read the <a href="https://kuccps.ac.ke/frequently-asked-questions" target="_blank" rel="noopener noreferrer">KUCCPS frequently asked questions about cluster points and placement</a>, the <a href="https://kuccps.ac.ke/Placem" target="_blank" rel="noopener noreferrer">official KUCCPS placement eligibility requirements</a>, and the <a href="https://students.kuccps.ac.ke/programmes/search/" target="_blank" rel="noopener noreferrer">KUCCPS programme search</a>.</p>
     <p class="placement-disclaimer">KUCCPS Courses Checker is an independent eligibility guidance tool, not the official KUCCPS service. A match does not guarantee placement or admission.</p>
   </div>
@@ -1327,7 +1312,7 @@
     <div class="section-header">
       <div class="section-tag">Student feedback</div>
       <h2 class="section-title-home" id="testimonials-title">Share your KUCCPS Courses Checker experience</h2>
-      <p class="section-subtitle-home">Feedback is submitted by visitors and reviewed before publication. We do not create sample student quotes.</p>
+      <p class="section-subtitle-home">Share feedback about checking courses, understanding your results or using the site.</p>
     </div>
     {% with messages = get_flashed_messages(with_categories=true) %}
       {% for category, message in messages %}
@@ -1353,7 +1338,7 @@
     {% endif %}
     <div class="card border-0 shadow-sm mx-auto" style="max-width:760px;">
       <div class="card-body p-3 p-md-4">
-        <h3 class="h5 mb-3">Submit feedback for review</h3>
+        <h3 class="h5 mb-3">Share your feedback</h3>
         <form action="{{ url_for('submit_testimonial') }}" method="post">
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <div class="position-absolute" aria-hidden="true" style="width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">
@@ -1363,8 +1348,8 @@
             <div class="col-md-5"><label class="form-label" for="testimonial-name">Display name</label><input class="form-control" id="testimonial-name" name="display_name" maxlength="60" minlength="2" required autocomplete="name"></div>
             <div class="col-md-7"><label class="form-label" for="testimonial-pathway">Pathway you used</label><select class="form-select" id="testimonial-pathway" name="pathway" required><option value="">Choose a pathway</option><option value="degree">Degree</option><option value="diploma">Diploma</option><option value="certificate">Certificate</option><option value="kmtc">KMTC</option><option value="artisan">Artisan</option><option value="ttc">Teacher training</option><option value="short_courses">Short courses</option><option value="general">General feedback</option></select></div>
             <div class="col-12"><label class="form-label" for="testimonial-quote">Your experience</label><textarea class="form-control" id="testimonial-quote" name="quote" rows="4" minlength="30" maxlength="600" required aria-describedby="testimonial-guidance"></textarea><div class="form-text" id="testimonial-guidance">Please share your own experience. Do not include your index number, phone number, email address, or payment details.</div></div>
-            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="testimonial-consent" name="consent" value="yes" required><label class="form-check-label" for="testimonial-consent">I wrote this feedback and allow KUCCPS Courses Checker to publish it if approved.</label></div></div>
-            <div class="col-12"><button class="btn btn-success" type="submit">Submit for review</button><span class="small text-muted ms-2">Submissions are private until approved.</span></div>
+            <div class="col-12"><div class="form-check"><input class="form-check-input" type="checkbox" id="testimonial-consent" name="consent" value="yes" required><label class="form-check-label" for="testimonial-consent">I wrote this feedback and agree that it may be shared on the site.</label></div></div>
+            <div class="col-12"><button class="btn btn-success" type="submit">Submit feedback</button></div>
           </div>
         </form>
       </div>

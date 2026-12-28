@@ -38,7 +38,7 @@
   <link rel="apple-touch-icon" href="/static/icons/icon-152x152.png">
   <link rel="icon" href="/static/icons/icon-192x192.png" type="image/png">
   <title>{% block title %}{{ title|default('KUCCPS Courses Checker 2027 | KCSE Grades and Courses', true)|striptags|trim|e }}{% endblock %}</title>
-  {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc', 'install_app'] %}
+  {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc', 'install_app', 'faqs'] %}
     {% set schema_page_title = self.title()|striptags|trim %}
     {% include 'components/public_page_schema.html' %}
   {% endif %}
@@ -350,6 +350,7 @@ button,a,input,select,textarea{touch-action:manipulation}
             <h3 class="footer-col-title">Help & resources</h3>
             <ul class="footer-links">
               <li><a href="/guides">Guides</a></li>
+              <li><a href="/faqs">Frequently asked questions</a></li>
               <li><a href="/news">News</a></li>
               <li><a href="/chat">AI assistant</a></li>
               <li><a href="/about">About</a></li>

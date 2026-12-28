@@ -3993,6 +3993,7 @@ def generate_sitemap():
     # ONLY include routes that actually exist in your Flask app
     static_pages = [
         {'path': '/', 'priority': '1.0', 'freq': 'daily'},
+        {'path': '/faqs', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/degree', 'priority': '0.9', 'freq': 'weekly'},
         {'path': '/diploma', 'priority': '0.9', 'freq': 'weekly'},
         {'path': '/certificate', 'priority': '0.9', 'freq': 'weekly'},
@@ -4030,6 +4031,7 @@ def generate_comprehensive_sitemap():
     # ONLY public, accessible pages
     static_pages = [
         {'path': '/', 'priority': '1.0', 'freq': 'daily'},
+        {'path': '/faqs', 'priority': '0.8', 'freq': 'monthly'},
         {'path': '/degree', 'priority': '0.9', 'freq': 'weekly'},
         {'path': '/diploma', 'priority': '0.9', 'freq': 'weekly'},
         {'path': '/certificate', 'priority': '0.9', 'freq': 'weekly'},
@@ -4083,6 +4085,7 @@ def sitemap_main():
     pages = [
         # Public pages intended for search discovery
         {'loc': '/', 'priority': '1.0', 'freq': 'weekly'},
+        {'loc': '/faqs', 'priority': '0.8', 'freq': 'monthly'},
 
         # Course Category Pages
         {'loc': '/degree', 'priority': '0.95', 'freq': 'weekly'},
@@ -4241,6 +4244,10 @@ def robots():
 @cache.cached(timeout=3600)
 def llms_txt():
     """Provide AI agents a concise, accurate map of public KUCCPS Courses Checker pages."""
+    from educational_guides import PUBLIC_FAQS
+    faq_reference = '\n'.join(
+        f"- **{faq['question']}** {faq['answer']}" for faq in PUBLIC_FAQS
+    )
     content = f'''# KUCCPS Courses Checker
 
 > KUCCPS Courses Checker is an independent Kenyan education guidance platform. It lets students compare KCSE grades with course and institution records available in its catalogue. It does not submit KUCCPS applications, make placement decisions, or guarantee admission.
@@ -4250,6 +4257,7 @@ The public site is for students and families exploring Kenyan degree, diploma, c
 ## Start here
 
 - [Home](https://www.studentsplacement.co.ke/): Overview and course pathways.
+- [Frequently asked questions](https://www.studentsplacement.co.ke/faqs): Answers about KCSE grades, programme requirements, cluster points, course choices and official placement.
 - [Degree eligibility checker](https://www.studentsplacement.co.ke/degree): Compare grades and cluster-point information with available degree records.
 - [Diploma checker](https://www.studentsplacement.co.ke/diploma): Compare overall and subject grades with available diploma records.
 - [Certificate checker](https://www.studentsplacement.co.ke/certificate): Explore certificate programme records.
@@ -4260,6 +4268,12 @@ The public site is for students and families exploring Kenyan degree, diploma, c
 - [News and updates](https://www.studentsplacement.co.ke/news): Public student updates.
 - [Course Assistant](https://www.studentsplacement.co.ke/chat): Answers about KUCCPS Courses Checker and its available course information.
 - [Install and offline guidance](https://www.studentsplacement.co.ke/install-app): PWA installation instructions.
+
+## Common student questions
+
+These answers are also published on the crawlable [FAQ page](https://www.studentsplacement.co.ke/faqs). They describe independent guidance, not an official placement decision.
+
+{faq_reference}
 
 ## Student guides
 
@@ -4429,12 +4443,12 @@ def legacy_guide_scholarships_2026():
 @app.context_processor
 def inject_global_vars():
     """Inject global variables into all templates"""
-    from educational_guides import GUIDES, SUPPORT_EMAIL
+    from educational_guides import GUIDES, PUBLIC_FAQS, SUPPORT_EMAIL
     from search_guidance import PATHWAY_HELP, GUIDE_SECTIONS, GUIDE_SOURCES
     endpoint = request.endpoint or ''
     public_search_endpoint = (
         endpoint in {'index', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc',
-                     'all_guides', 'all_news', 'news_article', 'about', 'contact', 'userguide', 'chat', 'install_app'}
+                     'all_guides', 'all_news', 'news_article', 'about', 'contact', 'userguide', 'chat', 'install_app', 'faqs'}
         or endpoint in {guide['route'] for guide in GUIDES.values()}
         or endpoint.startswith('kuccps_guides.')
     )
@@ -4452,6 +4466,7 @@ def inject_global_vars():
         'current_year': datetime.now().year,
         'support_email': SUPPORT_EMAIL,
         'educational_guides': GUIDES,
+        'public_faqs': PUBLIC_FAQS,
         'search_pathway_help': PATHWAY_HELP,
         'search_guide_sections': GUIDE_SECTIONS,
         'search_guide_sources': GUIDE_SOURCES,
@@ -6836,6 +6851,17 @@ def index():
                          testimonials=public_testimonials,
                          canonical_url=canonical)
 
+@app.route('/faqs')
+@cache.cached(timeout=3600)
+def faqs():
+    """Serve public student questions with matching visible and structured data."""
+    return render_template(
+        'faqs.html',
+        title='KUCCPS Courses Checker FAQs | KCSE Course Eligibility',
+        meta_description='Answers about KUCCPS courses, KCSE grade eligibility, entry requirements, cluster points, application choices and placement. Confirm details with KUCCPS.',
+        canonical_url=get_canonical_url('faqs'),
+    )
+
 @app.route('/testimonials/submit', methods=['POST'])
 def submit_testimonial():
     """Accept genuine student feedback for administrator review."""
@@ -6854,7 +6880,7 @@ def submit_testimonial():
         flash('Please enter a display name, choose a pathway, and write at least 30 characters.', 'error')
         return redirect(url_for('index') + '#testimonials')
     if request.form.get('consent') != 'yes':
-        flash('Please confirm that we may publish your feedback if it is approved.', 'error')
+        flash('Please confirm that this is your feedback and that it may be shared on the site.', 'error')
         return redirect(url_for('index') + '#testimonials')
 
     feedback_collection = get_testimonials_collection()
@@ -6873,7 +6899,7 @@ def submit_testimonial():
             'reviewed_at': None,
             'reviewed_by': None
         })
-        flash('Thanks for sharing your experience. It will appear here only after review.', 'success')
+        flash('Thanks for sharing your feedback.', 'success')
     except Exception as exc:
         logging.warning('Could not save student feedback (%s)', type(exc).__name__)
         flash('We could not save your feedback just now. Please try again later.', 'error')

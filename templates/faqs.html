@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}KUCCPS Courses Checker FAQs | KCSE Course Eligibility{% endblock %}
+{% block links %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "@id": {{ (get_canonical_url('faqs') ~ '#faq')|tojson }},
+  "url": {{ get_canonical_url('faqs')|tojson }},
+  "mainEntity": [
+    {% for faq in public_faqs %}
+    {"@type":"Question","name":{{ faq.question|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ faq.answer|tojson }}}}{% if not loop.last %},{% endif %}
+    {% endfor %}
+  ]
+}
+</script>
+{% endblock %}
+{% block content %}
+<div class="education-page">
+  <nav class="education-breadcrumb" aria-label="Breadcrumb">
+    <a href="{{ url_for('index') }}">Home</a><span aria-hidden="true">/</span><span aria-current="page">Frequently asked questions</span>
+  </nav>
+  <header class="education-hero">
+    <span class="education-label">Student help</span>
+    <h1>KUCCPS courses and KCSE eligibility FAQs</h1>
+    <p>Answers about comparing KCSE grades with course records, entry requirements, cluster points and the official placement process.</p>
+  </header>
+  <div class="education-reading">
+    <article class="education-article">
+      {% for faq in public_faqs %}
+      <section id="faq-{{ loop.index }}">
+        <h2>{{ faq.question }}</h2>
+        <p>{{ faq.answer }}</p>
+      </section>
+      {% endfor %}
+      <section class="education-sources">
+        <h2>Official sources</h2>
+        <ul>
+          <li><a href="https://kuccps.ac.ke/frequently-asked-questions" rel="noopener noreferrer">KUCCPS frequently asked questions</a></li>
+          <li><a href="https://kuccps.ac.ke/Placem" rel="noopener noreferrer">KUCCPS placement information and eligibility</a></li>
+          <li><a href="https://students.kuccps.ac.ke/programmes/search/" rel="noopener noreferrer">KUCCPS Student Portal programme search</a></li>
+        </ul>
+        <p>KUCCPS Courses Checker is an independent guidance service. Confirm current requirements and application instructions with KUCCPS and the institution.</p>
+      </section>
+    </article>
+  </div>
+</div>
+{% endblock %}
