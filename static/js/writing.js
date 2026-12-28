@@ -118,7 +118,10 @@
     const observer = new IntersectionObserver((entries, activeObserver) => {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
-          typeText(entry.target, true);
+        // Section headings type in once; only the main hero phrase loops.
+        // This keeps the letter-by-letter treatment while avoiding repeated
+        // page-wide DOM reflow as visitors scroll.
+        typeText(entry.target, false);
           activeObserver.unobserve(entry.target);
         }
       });

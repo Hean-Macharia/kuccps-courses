@@ -216,6 +216,21 @@
     animation: fadeUp 0.7s var(--ease-expo) 0.5s both;
 }
 
+/* Keep the rotating phrase at a stable size so each copy change cannot move
+   the hero actions or pathway list below it. */
+.hero-cycle-line {
+    display: flex;
+    min-height: 1.65em;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 14px;
+    color: var(--text-2);
+    font-size: clamp(.88rem, 1.3vw, 1rem);
+    font-weight: 600;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+
 @media (min-width: 768px) {
     .hero-subtitle-home {
         max-width: 600px;
