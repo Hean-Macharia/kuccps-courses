@@ -184,11 +184,9 @@ button,a,input,select,textarea{touch-action:manipulation}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
   </style>
-  <link rel="preload" href="/static/css/main.min.css?v=emerald-all-20261127" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="/static/css/main.min.css?v=emerald-all-20261127"></noscript>
+  <link rel="stylesheet" href="/static/css/main.min.css?v=stable-first-paint-20261228">
   {% block extra_styles %}{% endblock %}
-  <link rel="preload" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127" as="style" onload="this.onload=null;this.rel='stylesheet'">
-  <noscript><link rel="stylesheet" href="/static/css/midnight.min.css?v=emerald-section-motion-20261127"></noscript>
+  <link rel="stylesheet" href="/static/css/midnight.min.css?v=stable-first-paint-20261228">
   {% if request.endpoint in ['degree', 'diploma', 'kmtc', 'certificate', 'artisan', 'ttc', 'enter_details', 'payment', 'payment_wait', 'results', 'show_results', 'show_verified_level_results', 'show_collection_courses'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/student-experience.css', v='20261128-2') }}">
   {% endif %}
@@ -725,7 +723,7 @@ button,a,input,select,textarea{touch-action:manipulation}
   <script defer src="/static/js/pwa.js?v=emerald-all-20261127"></script>
   {% if request.endpoint == 'index' %}<script defer src="/static/js/writing.min.js?v=stable-headings-cycle-only-20261228"></script>{% endif %}
 
-  <script defer src="/static/js/base-ui.min.js?v=reduce-unused-motion-20261228"></script>
+  <script defer src="/static/js/base-ui.min.js?v=single-pwa-registration-20261228"></script>
 
   {% block scripts %}{% endblock %}
   {% if request.endpoint in ['degree', 'diploma', 'kmtc', 'certificate', 'artisan', 'ttc', 'enter_details', 'payment', 'payment_wait', 'results', 'show_results', 'show_verified_level_results', 'show_collection_courses'] %}
