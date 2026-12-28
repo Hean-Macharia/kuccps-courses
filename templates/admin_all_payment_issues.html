@@ -89,6 +89,12 @@
                     <span class="small d-block mt-1" aria-live="polite"></span>
                   </form>
                 {% endif %}
+                {% if not issue.email_sent and status in ['approved', 'rejected'] and issue.verification_status in ['verified', 'not_found', 'reference_mismatch'] %}
+                  <form class="mt-2 js-payment-issue-email-retry" method="post" action="{{ url_for('admin_retry_payment_issue_email', issue_id=issue._id) }}">
+                    <button class="btn btn-sm btn-outline-primary" type="submit">Retry student email</button>
+                    <span class="small d-block mt-1" aria-live="polite"></span>
+                  </form>
+                {% endif %}
                 {% if issue.notes %}<details class="mt-2"><summary class="small">Student note</summary><div class="small text-muted text-wrap">{{ issue.notes }}</div></details>{% endif %}
               </td>
             </tr>
@@ -121,6 +127,28 @@ document.querySelectorAll('.js-safaricom-retry').forEach((form) => {
       status.textContent = error.message || 'Verification could not be queued.';
       button.disabled = false;
       button.textContent = 'Check Safaricom again';
+    }
+  });
+});
+document.querySelectorAll('.js-payment-issue-email-retry').forEach((form) => {
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    const status = form.querySelector('[aria-live]');
+    button.disabled = true;
+    button.textContent = 'Sending…';
+    try {
+      const response = await fetch(form.action, { method: 'POST', headers: { 'Accept': 'application/json' } });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.error || data.message || 'Email could not be sent.');
+      status.className = 'small d-block mt-1 text-success';
+      status.textContent = 'Email accepted by Brevo.';
+      button.remove();
+    } catch (error) {
+      status.className = 'small d-block mt-1 text-danger';
+      status.textContent = error.message || 'Email delivery failed.';
+      button.disabled = false;
+      button.textContent = 'Retry student email';
     }
   });
 });

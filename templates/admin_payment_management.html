@@ -243,6 +243,16 @@
                                     <span class="badge bg-secondary">Unclassified</span>
                                     {% endif %}
                                     {% if payment.get('payment_result_description') and not payment.get('payment_confirmed') %}<small class="d-block text-muted mt-1">{{ payment.get('payment_result_description')|truncate(100) }}</small>{% endif %}
+                                    {% if payment.get('payment_confirmed') and payment.get('results_email_status') %}
+                                    <small class="d-block mt-1 {{ 'text-success' if payment.get('results_email_status') == 'sent' else ('text-danger' if payment.get('results_email_status') == 'failed' else 'text-muted') }}">
+                                        Results email: {{ 'Accepted by provider' if payment.get('results_email_status') == 'sent' else (payment.get('results_email_status')|replace('_', ' ')|title) }}
+                                    </small>
+                                    {% if payment.get('results_email_status') == 'failed' and payment.get('transaction_ref') %}
+                                    <form class="mt-2" method="post" action="{{ url_for('admin_retry_results_email', transaction_ref=payment.get('transaction_ref')) }}">
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Retry results email</button>
+                                    </form>
+                                    {% endif %}
+                                    {% endif %}
                                 </td>
                                 <td>{{ payment.get('mpesa_receipt', 'N/A') }}</td>
                                 <td>
@@ -472,5 +482,6 @@
             }
         });
     </script>
+{% include 'components/csrf_helpers.html' %}
 </body>
 </html>
