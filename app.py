@@ -11997,10 +11997,12 @@ def after_request_handler(response):
 
     # Render/Cloudflare may terminate TLS before Flask, so honor the first
     # forwarded scheme when deciding whether to emit HSTS. A one-day initial
-    # max-age is deliberately conservative and can be raised after verification.
+    # max-age meets MDN Observatory's six-month recommendation. HSTS is only
+    # emitted over HTTPS, and deliberately omits includeSubDomains until every
+    # subdomain is confirmed to support HTTPS.
     forwarded_proto = request.headers.get('X-Forwarded-Proto', '').split(',', 1)[0].strip().lower()
     if request.is_secure or forwarded_proto == 'https':
-        response.headers.setdefault('Strict-Transport-Security', 'max-age=86400')
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=15768000')
     return response
 
 
