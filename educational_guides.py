@@ -10,10 +10,10 @@ GUIDES = {
         'sections': [
             ('Start with your results', 'Have your KCSE mean grade and individual subject grades ready. For a degree assessment, use the weighted information requested by the checker. Keep your index number and email available if you decide to unlock results.'),
             ('Choose a pathway', 'Choose Degree, Diploma, KMTC, Certificate, Artisan or Teacher Training. Enter the grades requested on that page and review them before submitting. The checker compares your inputs with its catalogue.'),
-            ('Read the results carefully', 'Look at the institution and the requirements listed for each programme. Courses Checker provides guidance and does not submit an application or guarantee placement. Confirm the current programme listing before applying.'),
+            ('Read the results carefully', 'Look at the institution and the requirements listed for each programme. KUCCPS Courses Checker provides independent guidance and does not submit an application or guarantee placement. Confirm the current programme listing before applying.'),
         ],
         'links': [('Open Degree checker', '/degree'), ('KCSE requirements guide', '/guides/kcse-admission-requirements')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'cluster_points': {
         'title': 'KUCCPS Cluster Points for 2027: Cut-Offs Explained',
@@ -22,10 +22,10 @@ GUIDES = {
         'sections': [
             ('Weighted cluster points', 'KUCCPS describes weighted cluster points as performance in the four subjects required for a degree programme, relative to candidates in the examination year. Different programmes can use different subject combinations. Use the figures computed by KUCCPS for your own results.'),
             ('Programme cut-off points', 'The cut-off is the weighted cluster points of the last competitively placed applicant for a programme. It can differ by institution and placement cycle. A previous cut-off is useful for comparison and does not guarantee a place.'),
-            ('Using the checker', 'Enter the figures requested on the Degree page together with your subject grades. Courses Checker does not calculate official weighted points. Check the programme requirements and current notices with KUCCPS.'),
+            ('Using the checker', 'Enter the figures requested on the Degree page together with your subject grades. KUCCPS Courses Checker does not calculate official weighted points. Check programme requirements and current notices with KUCCPS.'),
         ],
         'links': [('Open Degree checker', '/degree'), ('KCSE requirements guide', '/guides/kcse-admission-requirements')],
-        'sources': [('KUCCPS frequently asked questions', 'https://www.kuccps.net/frequently-asked-questions')],
+        'sources': [('KUCCPS frequently asked questions', 'https://kuccps.ac.ke/frequently-asked-questions'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'kcse_admission': {
         'title': 'KCSE Grade Requirements for 2027 University and College Courses',
@@ -49,7 +49,7 @@ GUIDES = {
             ('Plan your next step', 'Use the Diploma checker to compare your KCSE grades with catalogue records. Confirm availability and the applicable application route before submitting a choice.'),
         ],
         'links': [('Open Diploma checker', '/diploma'), ('Explore funding guidance', '/guides/scholarships-opportunities')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'certificate_courses': {
         'title': 'Certificate Courses in Kenya for 2027: Entry Requirements',
@@ -61,7 +61,7 @@ GUIDES = {
             ('Explore your options', 'Enter your grades in the Certificate checker to compare available catalogue records. Confirm the current application process with the institution or the relevant placement notice.'),
         ],
         'links': [('Open Certificate checker', '/certificate'), ('Explore artisan courses', '/artisan')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'artisan_courses': {
         'title': 'Artisan Courses in Kenya for 2027: Vocational Training',
@@ -73,7 +73,7 @@ GUIDES = {
             ('Compare options', 'Use the Artisan checker to compare your grades with available records. Verify the current intake and application route before making a commitment.'),
         ],
         'links': [('Open Artisan checker', '/artisan'), ('Explore certificate courses', '/certificate')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'kmtc_courses': {
         'title': 'KMTC Courses for 2027: KCSE Requirements and Admission',
@@ -97,7 +97,7 @@ GUIDES = {
             ('Compare your grades', 'Use the Teacher Training checker to review catalogue matches. Admission, placement and employment each have their own conditions.'),
         ],
         'links': [('Open Teacher Training checker', '/ttc'), ('Read KCSE requirements', '/guides/kcse-admission-requirements')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'kuccps_application': {
         'title': 'KUCCPS Application Process for 2027: Student Planning Guide',
@@ -106,21 +106,21 @@ GUIDES = {
         'sections': [
             ('Check the active cycle', 'Read the current KUCCPS notice for eligible examination years, opening and closing dates, fees and instructions. These can change between cycles.'),
             ('Prepare your choices', 'Compare programme codes, institutions, subject requirements and any relevant weighted points. Keep your details private and use the application channel specified in the current notice.'),
-            ('Keep your confirmation', 'Save the confirmation and follow the official instructions for checking placement. Courses Checker helps you explore eligibility and cannot submit choices or confirm placement.'),
+            ('Keep your confirmation', 'Save the confirmation and follow the official instructions for checking placement. KUCCPS Courses Checker helps you explore eligibility and cannot submit choices or confirm placement.'),
         ],
         'links': [('How to check courses', '/guides/how-to-check-kuccps-courses-2027'), ('Browse all guides', '/guides')],
-        'sources': [('KUCCPS placement information', 'https://www.kuccps.net/')],
+        'sources': [('KUCCPS placement information', 'https://kuccps.ac.ke/Placem'), ('Official KUCCPS programme search', 'https://students.kuccps.ac.ke/programmes/search/')],
     },
     'scholarships': {
         'title': 'Scholarships and Student Funding in Kenya for 2027',
         'summary': 'Explore funding options for 2027 study planning and verify scholarship, HELB and Higher Education Financing eligibility with providers.',
         'route': 'guide_scholarships',
         'sections': [
-            ('Scholarships and loans', 'A scholarship and a student loan are different forms of support. Funding depends on the provider’s conditions and assessment. Courses Checker does not award funding or guarantee a loan.'),
+            ('Scholarships and loans', 'A scholarship and a student loan are different forms of support. Funding depends on the provider’s conditions and assessment. KUCCPS Courses Checker does not award funding or guarantee a loan.'),
             ('Check the official funding provider', 'For government higher-education funding, review the Higher Education Financing portal and the HELB application guide. Check whether the window is open and which documents are required for your circumstances.'),
             ('Apply safely', 'Use the provider’s official channel and keep the confirmation. HELB says it does not charge a fee to access the loan application. Never share passwords or one-time codes with intermediaries.'),
         ],
-        'links': [('Browse all guides', '/guides'), ('Contact Courses Checker', '/contact')],
+        'links': [('Browse all guides', '/guides'), ('Contact KUCCPS Courses Checker', '/contact')],
         'sources': [('Higher Education Financing', 'https://www.hef.co.ke/'), ('HEF application guide', 'https://portal.hef.co.ke/auth/index/application_guide')],
     },
 }

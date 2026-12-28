@@ -21,7 +21,7 @@
   <meta property="og:description" content="{{ page_description|striptags|trim|e }}">
   <meta property="og:url" content="{{ page_canonical|e }}">
   <meta property="og:type" content="{{ 'article' if request.endpoint == 'news_article' or (request.endpoint and request.endpoint.startswith('kuccps_guides.')) else 'website' }}">
-  <meta property="og:site_name" content="Courses Checker">
+  <meta property="og:site_name" content="KUCCPS Courses Checker">
   <meta property="og:image" content="{{ og_image_url|e }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.title()|striptags|trim|e }}">
@@ -37,7 +37,7 @@
 <link rel="manifest" href="/manifest.json">
   <link rel="apple-touch-icon" href="/static/icons/icon-152x152.png">
   <link rel="icon" href="/static/icons/icon-192x192.png" type="image/png">
-  <title>{% block title %}{{ title|default('KCSE Course Eligibility Checker | Courses Checker', true)|striptags|trim|e }}{% endblock %}</title>
+  <title>{% block title %}{{ title|default('KUCCPS Courses Checker 2027 | KCSE Grades and Courses', true)|striptags|trim|e }}{% endblock %}</title>
   {% if request.endpoint in ['about', 'contact', 'userguide', 'all_guides', 'all_news', 'chat', 'degree', 'diploma', 'certificate', 'artisan', 'kmtc', 'ttc', 'install_app'] %}
     {% set schema_page_title = self.title()|striptags|trim %}
     {% include 'components/public_page_schema.html' %}
@@ -95,7 +95,7 @@
   {% block links %}{% endblock %}
 
   <style>
-/* Courses Checker: white, ink navy, and emerald design tokens. */
+/* KUCCPS Courses Checker: white, ink navy, and emerald design tokens. */
 :root {
   color-scheme: light;
   --midnight:#071B2F;
@@ -220,15 +220,15 @@ button,a,input,select,textarea{touch-action:manipulation}
         <span></span><span></span><span></span>
       </button>
 
-      <a class="nav-logo" href="/" aria-label="Courses Checker Home">
+      <a class="nav-logo" href="/" aria-label="KUCCPS Courses Checker Home">
         <div class="nav-logo-icon" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
-        <span>Courses Checker</span>
+        <span>KUCCPS Courses Checker</span>
       </a>
 
       <ul class="nav-links" role="list">
         <li class="nav-link-item"><a href="/"><i class="fas fa-home" aria-hidden="true"></i>Home</a></li>
         <li class="nav-link-item"><a href="#" data-bs-toggle="modal" data-bs-target="#retrieveModal"><i class="fas fa-search" aria-hidden="true"></i>Retrieve Results</a></li>
-        <li class="nav-link-item"><a href="https://students.kuccps.net/login" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>Student Portal</a></li>
+        <li class="nav-link-item"><a href="https://students.kuccps.ac.ke/" rel="noopener noreferrer"><i class="fas fa-external-link-alt" aria-hidden="true"></i>Student Portal</a></li>
         <li class="nav-link-item"><a href="https://short-courses.onrender.com/" rel="noopener noreferrer"><i class="fas fa-laptop-code" aria-hidden="true"></i>Short Courses</a></li>
         <li class="nav-link-item"><a href="/news"><i class="fas fa-newspaper" aria-hidden="true"></i>News</a></li>
         <li class="nav-link-item" id="navBasketItem" style="display:none;">
@@ -261,7 +261,7 @@ button,a,input,select,textarea{touch-action:manipulation}
     <div class="sidebar-head">
       <a href="/" class="sidebar-head-logo">
         <div class="nav-logo-icon" style="width:32px;height:32px;font-size:0.8rem;" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
-        Courses Checker
+        KUCCPS Courses Checker
       </a>
       <button class="sidebar-close" id="sidebarClose" aria-label="Close navigation"><i class="fas fa-times"></i></button>
     </div>
@@ -270,7 +270,7 @@ button,a,input,select,textarea{touch-action:manipulation}
       <a href="/" class="sidebar-link active" onclick="closeSidebar()"><i class="fas fa-home"></i>Home</a>
       <a href="/news" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-newspaper"></i>News & Updates</a>
       <a href="#" class="sidebar-link" onclick="closeSidebar()" data-bs-toggle="modal" data-bs-target="#retrieveModal"><i class="fas fa-search"></i>Retrieve My Results</a>
-      <a href="https://students.kuccps.net/login" rel="noopener noreferrer" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-external-link-alt"></i>Student Portal</a>
+      <a href="https://students.kuccps.ac.ke/" rel="noopener noreferrer" class="sidebar-link" onclick="closeSidebar()"><i class="fas fa-external-link-alt"></i>Student Portal</a>
       <a href="#" class="sidebar-link" onclick="closeSidebar()" data-bs-toggle="modal" data-bs-target="#helpModal"><i class="fas fa-question-circle"></i>Help & Support</a>
       <a href="/basket" class="sidebar-link" id="sidebarBasketLink" style="display:none;" onclick="closeSidebar()"><i class="fas fa-bookmark"></i>My Basket <span class="badge-pill badge-new ms-auto" id="sidebarBasketCount">0</span></a>
 
@@ -325,12 +325,12 @@ button,a,input,select,textarea{touch-action:manipulation}
           <div class="footer-brand">
             <a href="/" class="footer-logo">
               <div class="nav-logo-icon" style="width:32px;height:32px;font-size:0.8rem;" aria-hidden="true"><i class="fas fa-graduation-cap"></i></div>
-              Courses Checker
+              KUCCPS Courses Checker
             </a>
             <p class="footer-tagline">Find programmes that match your KCSE results.</p>
             <div class="footer-socials">
-              <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" class="social-btn" rel="noopener noreferrer" aria-label="WhatsApp Group"><i class="fab fa-whatsapp" aria-hidden="true"></i><span class="visually-hidden">Join the Courses Checker WhatsApp group</span></a>
-              <a href="mailto:{{ support_email }}" class="social-btn" aria-label="Email Courses Checker support"><i class="fas fa-envelope" aria-hidden="true"></i><span class="visually-hidden">Email Courses Checker support</span></a>
+              <a href="https://chat.whatsapp.com/GjntLnCi5XO8odojJLWJqw" class="social-btn" rel="noopener noreferrer" aria-label="WhatsApp Group"><i class="fab fa-whatsapp" aria-hidden="true"></i><span class="visually-hidden">Join the KUCCPS Courses Checker WhatsApp group</span></a>
+              <a href="mailto:{{ support_email }}" class="social-btn" aria-label="Email KUCCPS Courses Checker support"><i class="fas fa-envelope" aria-hidden="true"></i><span class="visually-hidden">Email KUCCPS Courses Checker support</span></a>
             </div>
           </div>
           <div class="footer-links-grid">
@@ -354,7 +354,7 @@ button,a,input,select,textarea{touch-action:manipulation}
               <li><a href="/chat">AI assistant</a></li>
               <li><a href="/about">About</a></li>
               <li><a href="/contact">Contact</a></li>
-              <li><a href="https://students.kuccps.net/login" rel="noopener noreferrer">Official student portal</a></li>
+              <li><a href="https://students.kuccps.ac.ke/" rel="noopener noreferrer">Official student portal</a></li>
             </ul>
           </div>
           <div class="footer-legal-links">
@@ -365,10 +365,10 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
         </div>
         <div class="footer-disclaimer">
-          <p>Eligibility guidance only. Course Checker is independent and does not guarantee KUCCPS placement or admission.</p>
+          <p>Eligibility guidance only. KUCCPS Courses Checker is independent and does not guarantee KUCCPS placement or admission.</p>
         </div>
         <div class="footer-bottom">
-          <p class="footer-copy">&copy; {{ current_year }} Courses Checker · <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
+          <p class="footer-copy">&copy; {{ current_year }} KUCCPS Courses Checker · <a href="mailto:{{ support_email }}">{{ support_email }}</a></p>
         </div>
       </div>
     </footer>
@@ -409,7 +409,7 @@ button,a,input,select,textarea{touch-action:manipulation}
     <div class="pwa-prompt-head">
       <div class="pwa-prompt-icon"><i class="fas fa-graduation-cap"></i></div>
       <div>
-        <div class="pwa-prompt-title">Install Courses Checker</div>
+        <div class="pwa-prompt-title">Install KUCCPS Courses Checker</div>
         <div class="pwa-prompt-sub">Quick access on your device</div>
       </div>
     </div>
@@ -694,9 +694,9 @@ button,a,input,select,textarea{touch-action:manipulation}
         </div>
         <div class="modal-body" style="font-size:0.88rem;line-height:1.7;color:var(--text-2);">
           <h3 style="font-family:var(--font-display);font-size:1rem;font-weight:700;color:var(--text-1);margin-bottom:10px;">Terms of Service Agreement</h3>
-          <p>By using Courses Checker, you agree to these terms of service. Please read them carefully before using the service.</p>
+          <p>By using KUCCPS Courses Checker, you agree to these terms of service. Please read them carefully before using the service.</p>
           <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">Service Description</h3>
-          <p>Courses Checker is a platform that helps students find suitable courses based on their KCSE results. We provide course recommendations, institution information, and application guidance.</p>
+          <p>KUCCPS Courses Checker is a platform that helps students find suitable courses based on their KCSE results. We provide course recommendations, institution information, and application guidance.</p>
           <h3 style="font-family:var(--font-display);font-size:0.95rem;font-weight:700;color:var(--text-1);margin:20px 0 10px;">User Responsibilities</h3>
           <ul style="padding-left:18px;line-height:2;">
             <li>Provide accurate KCSE information</li>

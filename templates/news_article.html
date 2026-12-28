@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}{{ article.title }} | Courses Checker News{% endblock %}
+{% block title %}{{ article.title }} | KUCCPS Courses Checker News{% endblock %}
 {% block links %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">
 {% set article_url = get_canonical_url(request.endpoint, **request.view_args) %}
-{% set schema = {'@context':'https://schema.org','@type':'NewsArticle','headline':article.title,'description':article.excerpt,'author':{'@type':'Organization','name':'Courses Checker'},'publisher':{'@id':'https://www.studentsplacement.co.ke/#organization'},'mainEntityOfPage':article_url,'inLanguage':'en-KE'} %}
+{% set schema = {'@context':'https://schema.org','@type':'NewsArticle','headline':article.title,'description':article.excerpt,'author':{'@type':'Organization','name':'KUCCPS Courses Checker'},'publisher':{'@id':'https://www.studentsplacement.co.ke/#organization'},'mainEntityOfPage':article_url,'inLanguage':'en-KE'} %}
 {% if article.published_at %}{% set _ = schema.update({'datePublished': article.published_at.isoformat()}) %}{% endif %}
 {% if article.updated_at %}{% set _ = schema.update({'dateModified': article.updated_at.isoformat()}) %}{% endif %}
 {% if article.image_url %}{% set _ = schema.update({'image': article.image_url}) %}{% endif %}

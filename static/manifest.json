@@ -1,7 +1,7 @@
 {
-  "name": "Courses Checker",
+  "name": "KUCCPS Courses Checker",
   "short_name": "Courses",
-  "description": "Find KUCCPS courses matching your KCSE grades. Search degree, diploma, certificate, KMTC, artisan, TTC, and short courses across Kenyan institutions.",
+  "description": "An independent guide for comparing KCSE grades with Kenyan course records. Confirm current requirements on the official KUCCPS portal.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FFFFFF",
