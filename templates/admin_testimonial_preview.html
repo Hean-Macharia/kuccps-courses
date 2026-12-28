@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Feedback Card Preview | KUCCPS Courses Checker Admin{% endblock %}
+{% block content %}
+<main class="container py-4 py-lg-5">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-success text-uppercase fw-bold small mb-1">Admin preview</p>
+      <h1 class="h2 mb-2">Student feedback card preview</h1>
+      <p class="text-muted mb-0">Preview how the feedback cards wrap at different screen sizes.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin_testimonials') }}">Back to feedback queue</a>
+  </div>
+
+  <div class="alert alert-warning" role="note">
+    <strong>Sample content only.</strong> These 50 example cards are not real student reviews. They are shown only on this admin preview page, are not saved, and never appear on the public homepage.
+  </div>
+
+  <div class="row g-3">
+    {% for testimonial in preview_testimonials %}
+    <div class="col-md-6 col-lg-4">
+      <article class="card h-100 border-0 shadow-sm">
+        <div class="card-body p-4">
+          <span class="badge text-bg-light border mb-3">Preview sample</span>
+          <p class="mb-3">“{{ testimonial.quote }}”</p>
+          <p class="mb-0 fw-semibold">{{ testimonial.display_name }}</p>
+          <span class="small text-muted">{{ testimonial.pathway_label }} pathway · Sample content</span>
+        </div>
+      </article>
+    </div>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

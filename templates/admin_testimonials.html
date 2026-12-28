@@ -10,7 +10,10 @@
       <h1 class="h2 mb-2">Student feedback</h1>
       <p class="text-muted mb-0">Review each user-submitted comment before publication. Reject spam, abusive content, personal data or unverifiable claims; avoid rejecting feedback solely because it is critical. Rejected submissions remain private.</p>
     </div>
-    <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-success" href="{{ url_for('admin_testimonial_preview') }}">Preview 50 sample cards</a>
+      <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+    </div>
   </div>
 
   {% with messages = get_flashed_messages(with_categories=true) %}
