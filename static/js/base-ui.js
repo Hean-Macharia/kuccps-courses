@@ -9,53 +9,6 @@
       let t; return (...a) => { if (!t) { fn(...a); t = setTimeout(() => t = null, ms); } };
     }
 
-    /* Page Curtain */
-    window.addEventListener('load', () => {
-      const curtain = $('#pageCurtain');
-      if (curtain) setTimeout(() => curtain.classList.add('lifted'), 350);
-    });
-
-    /* Particles */
-    function initParticles() {
-      const canvas = $('#particleCanvas');
-      if (!canvas || window.innerWidth < 768) return;
-      const count = 14;
-      const colors = ['rgba(255,90,0,', 'rgba(217,4,69,', 'rgba(255,122,48,'];
-      for (let i = 0; i < count; i++) {
-        const p = document.createElement('div');
-        const size = 2 + Math.random() * 3;
-        const color = colors[i % colors.length] + (0.15 + Math.random() * 0.2) + ')';
-        const left = Math.random() * 100;
-        const dur = 18 + Math.random() * 16;
-        const delay = Math.random() * -20;
-        p.className = 'particle';
-        p.style.cssText = `width:${size}px;height:${size}px;left:${left}%;background:${color};animation-duration:${dur}s;animation-delay:${delay}s;`;
-        canvas.appendChild(p);
-      }
-    }
-
-    /* Cursor */
-    function initCursor() {
-      if (window.innerWidth < 992) return;
-      const dot  = $('#cursorDot');
-      const ring = $('#cursorRing');
-      if (!dot || !ring) return;
-      let mx = -200, my = -200, rx = -200, ry = -200;
-      document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
-      function loop() {
-        dot.style.left = mx + 'px'; dot.style.top  = my + 'px';
-        rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-        ring.style.left = rx + 'px'; ring.style.top  = ry + 'px';
-        raf(loop);
-      }
-      loop();
-      const hoverEls = $$('a,button,.category-card,.process-card,.bento-card,.faq-question,.bn-item,.float-btn,.social-btn');
-      hoverEls.forEach(el => {
-        el.addEventListener('mouseenter', () => ring.classList.add('hovering'));
-        el.addEventListener('mouseleave', () => ring.classList.remove('hovering'));
-      });
-    }
-
     /* Scroll Reveal */
     function initScrollReveal() {
       const obs = new IntersectionObserver((entries) => {
@@ -603,8 +556,6 @@
 
     /* Init All */
     document.addEventListener('DOMContentLoaded', () => {
-      initParticles();
-      initCursor();
       initScrollReveal();
       initNavbar();
       initBackTop();
