@@ -10250,6 +10250,40 @@ def admin_testimonials():
         testimonials = []
     return render_template('admin_testimonials.html', testimonials=testimonials, status_filter=status_filter)
 
+@app.route('/admin/testimonials/preview')
+def admin_testimonial_preview():
+    """Show non-persistent example cards to authenticated admins for layout review."""
+    if not session.get('admin_logged_in'):
+        flash('Please login as administrator', 'error')
+        return redirect(url_for('admin_login'))
+
+    names = ['Amina', 'Brian', 'Faith', 'Kevin', 'Mercy', 'Wanjiku', 'Otieno', 'Njeri', 'Daniel', 'Zawadi']
+    pathways = ['Degree', 'Diploma', 'Certificate', 'KMTC', 'Artisan', 'Teacher training', 'General feedback']
+    sample_quotes = [
+        'The pathway links helped me narrow down where to start with my KCSE results.',
+        'I could compare the programme records and make a shortlist to check further.',
+        'The result details helped me notice subject requirements before I researched more.',
+        'I found it easier to explore diploma and certificate options side by side.',
+        'The course categories made it easier to find programmes I wanted to review.',
+        'I used the information as a starting point and checked course details with official sources.',
+        'The layout helped me keep track of programmes I wanted to learn more about.',
+        'The checker made it quicker to browse records across different study pathways.',
+        'I could explore options I might have missed while searching by course name.',
+        'The grade comparison gave me a clearer first step for researching possible courses.',
+    ]
+    preview_testimonials = [
+        {
+            'display_name': f'Sample {names[i % len(names)]} {i + 1:02d}',
+            'pathway_label': pathways[i % len(pathways)],
+            'quote': sample_quotes[i % len(sample_quotes)],
+        }
+        for i in range(50)
+    ]
+    return render_template(
+        'admin_testimonial_preview.html',
+        preview_testimonials=preview_testimonials,
+    )
+
 @app.route('/admin/auth', methods=['POST'])
 def admin_authentication():
     """Admin authentication endpoint"""
