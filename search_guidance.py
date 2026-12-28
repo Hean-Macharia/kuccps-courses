@@ -95,7 +95,7 @@ PATHWAY_HELP = {
 GUIDE_SECTIONS = {
     'kuccps_check': [
         ('Compare the same programme at different institutions', 'Write down the programme code, institution and campus for each option. Similar names can hide different subject requirements. Check each listing separately and keep the current notice beside your shortlist.'),
-        ('Read an eligibility match', 'A match in Courses Checker is a comparison with available records. It does not reserve a place or submit a choice. Confirm the current requirements and application window before using the official application channel.'),
+            ('Read an eligibility match', 'A match in KUCCPS Courses Checker is a comparison with available records. It does not reserve a place or submit a choice. Confirm the current requirements and application window before using the official application channel.'),
     ],
     'cluster_points': [
         ('What do cluster 1 and cluster 2 mean?', 'Cluster labels can refer to subject groupings in a programme listing. A label alone does not tell you which course you qualify for. Find the exact programme and compare the required subjects and its published cut-off.'),

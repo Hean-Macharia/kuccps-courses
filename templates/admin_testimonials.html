@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block title %}Student Feedback Moderation | KUCCPS Courses Checker Admin{% endblock %}
+
+{% block content %}
+<main class="container py-4 py-lg-5">
+  <div class="d-flex flex-wrap align-items-start justify-content-between gap-3 mb-4">
+    <div>
+      <p class="text-success text-uppercase fw-bold small mb-1">Admin moderation</p>
+      <h1 class="h2 mb-2">Student feedback</h1>
+      <p class="text-muted mb-0">Review each user-submitted comment before publication. Reject spam, abusive content, personal data or unverifiable claims; avoid rejecting feedback solely because it is critical. Rejected submissions remain private.</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="{{ url_for('admin_dashboard') }}">Back to dashboard</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'success' if category == 'success' else 'danger' }}" role="status">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Filter feedback">
+    {% for value, label in [('pending', 'Pending'), ('approved', 'Published'), ('rejected', 'Rejected'), ('all', 'All')] %}
+      <a class="btn btn-sm {{ 'btn-success' if status_filter == value else 'btn-outline-success' }}" href="{{ url_for('admin_testimonials', status=value) }}">{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% if testimonials %}
+    <div class="row g-3">
+      {% for testimonial in testimonials %}
+      <div class="col-12 col-xl-6">
+        <article class="card h-100 border-0 shadow-sm">
+          <div class="card-body p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-start gap-3 mb-3">
+              <div><h2 class="h5 mb-1">{{ testimonial.display_name }}</h2><p class="small text-muted mb-0">{{ testimonial.pathway_label }} · {{ testimonial.submitted_at.strftime('%d %b %Y') if testimonial.submitted_at else 'Date unavailable' }}</p></div>
+              <span class="badge text-bg-{{ 'success' if testimonial.status == 'approved' else ('secondary' if testimonial.status == 'rejected' else 'warning') }}">{{ testimonial.status|title }}</span>
+            </div>
+            <blockquote class="mb-4">“{{ testimonial.quote }}”</blockquote>
+            {% if testimonial.status != 'approved' %}
+            <div class="d-flex flex-wrap gap-2">
+              <form method="post" action="{{ url_for('admin_testimonials') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="testimonial_id" value="{{ testimonial._id }}"><input type="hidden" name="status_filter" value="{{ status_filter }}"><button class="btn btn-success btn-sm" type="submit" name="action" value="approve">Approve and publish</button>
+              </form>
+              {% if testimonial.status != 'rejected' %}
+              <form method="post" action="{{ url_for('admin_testimonials') }}" onsubmit="return confirm('Reject this submission? It will stay in the private admin record.');">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="testimonial_id" value="{{ testimonial._id }}"><input type="hidden" name="status_filter" value="{{ status_filter }}"><button class="btn btn-outline-danger btn-sm" type="submit" name="action" value="reject">Reject</button>
+              </form>
+              {% endif %}
+            </div>
+            {% endif %}
+          </div>
+        </article>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="card border-0 shadow-sm"><div class="card-body p-4 text-center"><h2 class="h5">No {{ status_filter if status_filter != 'all' else '' }} feedback to show</h2><p class="text-muted mb-0">New submissions will appear here for review.</p></div></div>
+  {% endif %}
+</main>
+{% endblock %}

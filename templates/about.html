@@ -1,14 +1,14 @@
 {% extends "base.html" %}
-{% block title %}About Courses Checker | Kenyan Course Guidance{% endblock %}
+{% block title %}About KUCCPS Courses Checker | Independent KCSE Guidance{% endblock %}
 {% block links %}<link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">{% endblock %}
 {% block content %}
 <div class="education-page">
   <nav class="education-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span>/</span><span aria-current="page">About</span></nav>
-  <header class="education-hero"><span class="education-label">About us</span><h1>About Courses Checker</h1><p>Independent course eligibility guidance for Kenyan students using their KCSE results.</p></header>
+  <header class="education-hero"><span class="education-label">About us</span><h1>About KUCCPS Courses Checker</h1><p>Independent course eligibility guidance for Kenyan students using their KCSE results.</p></header>
   <div class="education-reading"><article class="education-article">
-    <section><h2>What the checker does</h2><p>Courses Checker compares the grades you enter with programme information in its catalogue. Explore degree, diploma, KMTC, certificate, artisan and teacher-training pathways, and review the institutions and requirements shown in your results.</p></section>
+    <section><h2>What the checker does</h2><p>KUCCPS Courses Checker compares the grades you enter with programme information in its catalogue. Explore degree, diploma, KMTC, certificate, artisan and teacher-training pathways, and review the institutions and requirements shown in your results.</p></section>
     <section><h2>How to use the results</h2><p>Use matches to narrow your options. Requirements and available places can change by institution and placement cycle. Confirm the current programme details before applying.</p></section>
-    <section><h2>Our role</h2><p>Courses Checker provides guidance independently of KUCCPS. It does not submit placement applications, award scholarships or guarantee admission.</p></section>
+    <section><h2>Our role</h2><p>KUCCPS Courses Checker provides guidance independently of KUCCPS. It does not submit placement applications, award scholarships or guarantee admission.</p></section>
   </article><aside class="education-side"><h2>Explore</h2><a href="{{ url_for('userguide') }}">User guide →</a><a href="{{ url_for('all_guides') }}">Student guides →</a><a href="{{ url_for('contact') }}">Contact support →</a></aside></div>
   {% include 'components/education_support.html' %}
 </div>{% endblock %}

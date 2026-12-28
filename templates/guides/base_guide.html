@@ -2,13 +2,13 @@
 {% set guide = educational_guides[guide_key] %}
 {% set meta_description = guide.summary %}
 {% set canonical_override = get_canonical_url(guide.route) %}
-{% block title %}{{ guide.title }} | Courses Checker{% endblock %}
+{% block title %}{{ guide.title }} | KUCCPS Courses Checker{% endblock %}
 {% block links %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">
 <script type="application/ld+json">{{ {
   '@context': 'https://schema.org', '@type': 'Article',
   'headline': guide.title, 'description': guide.summary,
-  'author': {'@type': 'Organization', 'name': 'Courses Checker'},
+  'author': {'@type': 'Organization', 'name': 'KUCCPS Courses Checker'},
   'publisher': {'@id': 'https://www.studentsplacement.co.ke/#organization'},
   'mainEntityOfPage': get_canonical_url(request.endpoint)
 }|tojson }}</script>
@@ -29,7 +29,7 @@
     <h1>{{ guide.title }}</h1><p>{{ guide.summary }}</p>
   </header>
   <aside class="education-notice" aria-label="2027 planning note">
-    <strong>Planning for 2027?</strong> Courses Checker compares your grades with available programme records. Application dates, course availability and cut-offs depend on the active cycle; confirm them in current official notices. A match is guidance, not a placement offer.
+    <strong>Planning for 2027?</strong> KUCCPS Courses Checker compares your grades with available programme records. Application dates, course availability and cut-offs depend on the active cycle; confirm them in current official notices. A match is guidance, not a placement offer.
   </aside>
   <div class="education-reading">
     <article class="education-article">

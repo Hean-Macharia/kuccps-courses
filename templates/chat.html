@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{ title|default('Courses Checker Assistant | KCSE Course Guidance', true)|striptags|trim|e }}{% endblock %}
+{% block title %}{{ title|default('KUCCPS Courses Checker AI Assistant | KCSE Course Guidance', true)|striptags|trim|e }}{% endblock %}
 
 {% block links %}
 <link rel="stylesheet" href="{{ url_for('static', filename='css/chat.css', v='chat-responsive-20261226-1') }}">
@@ -31,7 +31,7 @@
     <div class="chat-main">
       <header class="chat-header">
         <div class="chat-header-title">
-          <a class="chat-back-button" href="{{ url_for('index') }}" aria-label="Back to Courses Checker home"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
+          <a class="chat-back-button" href="{{ url_for('index') }}" aria-label="Back to KUCCPS Courses Checker home"><i class="fas fa-arrow-left" aria-hidden="true"></i></a>
           <span class="chat-brand-mark" aria-hidden="true"><i class="fas fa-graduation-cap"></i></span>
           <div>
             <p class="chat-eyebrow">COURSES CHECKER</p>
@@ -52,19 +52,19 @@
           <span class="chat-welcome-icon" aria-hidden="true"><i class="fas fa-comments"></i></span>
           <p class="chat-eyebrow">YOUR STUDY GUIDE</p>
           <h2>What can I help you find?</h2>
-          <p class="chat-welcome-copy">Ask about courses, institutions, entry requirements or using Courses Checker.</p>
+          <p class="chat-welcome-copy">Ask about courses, institutions, entry requirements or using KUCCPS Courses Checker.</p>
           <div class="chat-suggestions" id="suggestedQuestions" aria-label="Suggested questions">
-            <button class="chat-suggestion" type="button" data-question="How do I use Courses Checker?">How do I use Courses Checker?</button>
+            <button class="chat-suggestion" type="button" data-question="How do I use KUCCPS Courses Checker?">How do I use KUCCPS Courses Checker?</button>
             <button class="chat-suggestion" type="button" data-question="Tell me about Bachelor of Medicine">Tell me about Bachelor of Medicine</button>
             <button class="chat-suggestion" type="button" data-question="Where is University of Nairobi located?">Where is University of Nairobi?</button>
-            <button class="chat-suggestion" type="button" data-question="How much does Courses Checker cost?">How much does checking cost?</button>
+            <button class="chat-suggestion" type="button" data-question="How much does KUCCPS Courses Checker cost?">How much does checking cost?</button>
           </div>
         </div>
       </main>
 
       <div class="chat-composer-wrap">
         <form class="chat-composer" id="chatForm" onsubmit="event.preventDefault(); sendMessage();">
-          <label class="visually-hidden" for="messageInput">Message the Courses Checker Assistant</label>
+          <label class="visually-hidden" for="messageInput">Message the KUCCPS Courses Checker Assistant</label>
           <textarea id="messageInput" name="message" class="chat-input" rows="1" maxlength="2000" placeholder="Ask a course question…" aria-describedby="chatInputHint" oninput="autoResize(this)" onkeydown="handleKeyPress(event)"></textarea>
           <button class="chat-send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
             <i class="fas fa-arrow-up" aria-hidden="true"></i>
@@ -78,7 +78,7 @@
             <button type="button" class="chat-tool-button" data-bs-toggle="modal" data-bs-target="#chatHelpModal"><i class="far fa-circle-question" aria-hidden="true"></i><span>Help</span></button>
           </div>
         </div>
-        <p class="chat-disclaimer">Courses Checker provides eligibility guidance from its available course information. It does not submit applications or guarantee placement.</p>
+        <p class="chat-disclaimer">KUCCPS Courses Checker provides eligibility guidance from its available course information. It does not submit applications or guarantee placement.</p>
       </div>
     </div>
   </div>
@@ -94,7 +94,7 @@
       <div class="modal-body">
         <p>Ask about courses, institutions, listed subject requirements, checking fees, or retrieving your results.</p>
         <p>Use the full course or institution name. Catalogue details can vary by programme and intake, and some locations may not be available.</p>
-        <nav class="chat-help-links" aria-label="Courses Checker pages">
+        <nav class="chat-help-links" aria-label="KUCCPS Courses Checker pages">
           <a href="{{ url_for('degree') }}">Degree courses</a>
           <a href="{{ url_for('diploma') }}">Diploma courses</a>
           <a href="{{ url_for('kmtc') }}">KMTC courses</a>
@@ -117,10 +117,10 @@
 {
   "@context":"https://schema.org",
   "@type":"WebPage",
-  "name":"Courses Checker Assistant",
-  "description":"Get help using Courses Checker to explore Kenyan university and college course pathways and understand eligibility guidance based on KCSE results.",
+  "name":"KUCCPS Courses Checker Assistant",
+  "description":"Get help using KUCCPS Courses Checker to explore Kenyan university and college course pathways and understand eligibility guidance based on KCSE results.",
   "url":"{{ url_for('chat', _external=True) }}",
-  "isPartOf":{"@type":"WebSite","name":"Courses Checker","url":"{{ url_for('index', _external=True) }}"},
+  "isPartOf":{"@type":"WebSite","name":"KUCCPS Courses Checker","url":"{{ url_for('index', _external=True) }}"},
   "breadcrumb":{"@type":"BreadcrumbList","itemListElement":[
     {"@type":"ListItem","position":1,"name":"Home","item":"{{ url_for('index', _external=True) }}"},
     {"@type":"ListItem","position":2,"name":"Assistant","item":"{{ url_for('chat', _external=True) }}"}

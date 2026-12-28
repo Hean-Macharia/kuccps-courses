@@ -115,7 +115,7 @@
                     <p class="mb-2"><strong>Local payment reconciliation</strong></p>
                     <p class="text-muted small mb-0">
                         <i class="fas fa-info-circle me-1"></i>
-                        This compares an issue with confirmed records already in Courses Checker. Opening this admin queue also starts a bounded Safaricom Pull check for unresolved rows on the current page. Use a row retry action to request another check.
+                        This compares an issue with confirmed records already in KUCCPS Courses Checker. Opening this admin queue also starts a bounded Safaricom Pull check for unresolved rows on the current page. Use a row retry action to request another check.
                     </p>
                 </div>
                 <div class="col-md-4 text-end">
@@ -799,7 +799,7 @@ function processIssue(issueId, action) {
 }
 
 function batchVerifyPayments() {
-    if (!confirm('This checks all pending reports against payment records already saved in Courses Checker. It does not query Safaricom. Continue?\n\n' +
+    if (!confirm('This checks all pending reports against payment records already saved in KUCCPS Courses Checker. It does not query Safaricom. Continue?\n\n' +
                  'Issues with valid confirmed payments will be marked as verified.\n\n' +
                  'This only checks for payment existence, NOT courses.\n\n' +
                  'Do you want to continue?')) {

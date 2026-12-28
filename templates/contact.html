@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Contact Courses Checker | Student Support{% endblock %}
+{% block title %}Contact KUCCPS Courses Checker | Student Support{% endblock %}
 {% block links %}<link rel="stylesheet" href="{{ url_for('static', filename='css/education.css', v='20261128-1') }}">{% endblock %}
 {% block content %}
 <div class="education-page">
   <nav class="education-breadcrumb" aria-label="Breadcrumb"><a href="{{ url_for('index') }}">Home</a><span>/</span><span aria-current="page">Contact</span></nav>
-  <header class="education-hero"><span class="education-label">Student support</span><h1>Contact Courses Checker</h1><p>Get help with course checks, saved results, account access or payments.</p></header>
+  <header class="education-hero"><span class="education-label">Student support</span><h1>Contact KUCCPS Courses Checker</h1><p>Get help with course checks, saved results, account access or payments.</p></header>
   <div class="education-reading"><article class="education-article">
     <section><h2>Email support</h2><p>Email <a href="mailto:{{ support_email }}">{{ support_email }}</a>. Include a brief description of the issue and the page where it happened.</p><div class="education-actions"><a class="education-button" href="mailto:{{ support_email }}?subject=Courses%20Checker%20support">Email support</a></div></section>
     <section><h2>Payment or missing results</h2><p>Try Retrieve Results using the index number and M-Pesa receipt associated with your payment. If the issue continues, contact support with the receipt reference. Never share your M-Pesa PIN, password or one-time code.</p></section>

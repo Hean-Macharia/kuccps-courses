@@ -288,7 +288,7 @@ class EmailService:
         <h2>🔑 Important Information</h2>
         <ul>
             <li><strong>Keep this email safe!</strong> Use receipt <strong>{receipt_display}</strong> to access results anytime</li>
-            <li>For official placement, apply through <a href="https://students.kuccps.net">students.kuccps.net</a></li>
+            <li>For official placement, apply through <a href="https://students.kuccps.ac.ke/">students.kuccps.net</a></li>
             <li>Official KUCCPS application fee: <strong>KES 1,500</strong></li>
         </ul>
         
@@ -381,7 +381,7 @@ The attached PDF contains a complete list of all {total_courses} courses you qua
 Important Information:
 ---------------------
 - Keep this email safe! Use receipt {receipt_display} to access results anytime
-- For official placement, apply through: https://students.kuccps.net
+- For official placement, apply through: https://students.kuccps.ac.ke/
 - Official KUCCPS application fee: KES 1,500
 
 Need help? Contact us:

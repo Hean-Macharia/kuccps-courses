@@ -1,6 +1,6 @@
 # Search and AI discovery
 
-Courses Checker is an independent eligibility guidance service. It does not
+KUCCPS Courses Checker is an independent eligibility guidance service. It does not
 submit KUCCPS applications or guarantee placement. Search engines and AI
 products decide independently what to index, rank and cite.
 
@@ -43,8 +43,8 @@ independent service and link to the official instructions.
 ## Sources and editorial maintenance
 
 Review placement-cycle notices before updating requirements, deadlines or
-fees. Sources include [KUCCPS placement guidance](https://kuccps.net/placem),
-[KUCCPS FAQs](https://ouk.kuccps.net/frequently-asked-questions),
+fees. Sources include [KUCCPS placement guidance](https://kuccps.ac.ke/Placem),
+[KUCCPS FAQs](https://kuccps.ac.ke/frequently-asked-questions),
 the [student portal](https://students.kuccps.ac.ke/),
 [KMTC academic programmes](https://kmtc.ac.ke/study/academic-programmes) and
 [Higher Education Financing](https://www.hef.co.ke/).
