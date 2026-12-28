@@ -2,6 +2,28 @@
 
 SUPPORT_EMAIL = 'info@studentsplacement.co.ke'
 
+# Keep these answers shared between the homepage, dedicated FAQ page, and
+# FAQPage structured data so indexed copy matches the visible content.
+PUBLIC_FAQS = [
+    {'question': 'What courses can I qualify for with my KCSE grades?', 'answer': 'Choose a pathway and enter your KCSE mean grade and requested subject grades. KUCCPS Courses Checker compares them with available programme records and shows matches to explore. A match is guidance, not an offer of admission or placement.'},
+    {'question': 'How do I check course eligibility?', 'answer': 'Select degree, diploma, certificate, KMTC, artisan or teacher training, enter the grades shown on your KCSE result slip, then review the matching programmes and their listed requirements.'},
+    {'question': 'What does a course checker match mean?', 'answer': 'A match means the grades you entered meet the requirements recorded for that programme in the checker’s catalogue. It is a starting point for comparing options, not an admission offer or official KUCCPS placement decision. Confirm the latest requirements with the institution and KUCCPS.'},
+    {'question': 'Why choose KUCCPS Courses Checker?', 'answer': 'It gives students one place to compare KCSE grades with available programme records across several study pathways. It is an independent guide and does not submit applications or make official placement decisions.'},
+    {'question': 'Does a course match guarantee KUCCPS placement or admission?', 'answer': 'No. KUCCPS Courses Checker is an independent guidance service. Official placement is competitive and depends on applicant qualifications, programme capacity and the active placement cycle. Institutions and KUCCPS make official decisions.'},
+    {'question': 'Why do entry requirements differ between courses?', 'answer': 'Requirements can differ by programme, institution and intake. Check the subject requirements shown for each course and confirm current details with the institution and the official KUCCPS Student Portal.'},
+    {'question': 'What is the difference between weighted cluster points and cut-off points?', 'answer': 'KUCCPS describes weighted cluster points as a candidate’s performance in the four cluster subjects required for a degree programme, compared with the strongest candidates in that KCSE examination year. A cut-off point is the weighted cluster score of the last competitively placed student for that programme.'},
+    {'question': 'Can I calculate my official KUCCPS cluster points myself?', 'answer': 'KUCCPS advises applicants to use the points calculated in the official Student Portal. The calculation uses KCSE performance data, including performance indices that individual candidates are not given, so a manual estimate may be inaccurate.'},
+    {'question': 'How many subjects are used for KUCCPS cluster points?', 'answer': 'KUCCPS says its placement calculations consider a candidate’s seven best KCSE subjects. For a degree programme, weighted cluster points use the four subjects required for that programme. Check the official programme listing for its subject combination.'},
+    {'question': 'Where can I confirm official subject requirements?', 'answer': 'Search the official KUCCPS Student Portal programme list and read the current admission notice from the institution. KUCCPS Courses Checker is an independent guide and its catalogue may not reflect every intake update.'},
+    {'question': 'If I meet a course’s minimum grades, will I get placed?', 'answer': 'Meeting minimum requirements can make you eligible to apply, but it does not guarantee placement. Placement depends on competition, applicants’ qualifications and the number of available places.'},
+    {'question': 'Can candidates from earlier KCSE years apply?', 'answer': 'Eligibility for candidates from earlier years depends on the programme and the active placement cycle. Check the current official KUCCPS application notice and the institution’s requirements before applying.'},
+    {'question': 'What is the general KCSE minimum grade for degree, diploma, certificate and artisan placement?', 'answer': 'KUCCPS lists general minimums of C+ for degree, C and C- for diploma/Level 6, D+ and D for certificate/Level 5, and D- and E for artisan/Level 4. These are broad placement thresholds; each programme may require specific subjects or higher grades, so check the current programme listing.'},
+    {'question': 'How many course choices can I apply for through KUCCPS?', 'answer': 'KUCCPS’s published FAQ says applicants may choose up to six degree programmes and up to four diploma, certificate or artisan programmes. Confirm the choice limits in the active application cycle before submitting.'},
+    {'question': 'Where can I search the official KUCCPS programme list?', 'answer': 'Use the KUCCPS Student Portal programme search to check official programme names, institutions and published entry requirements. KUCCPS Courses Checker provides an independent comparison tool.'},
+    {'question': 'How do I check my official placement status?', 'answer': 'Sign in to the current KUCCPS Student Portal to view placement information. This website does not submit applications or retrieve official placement decisions.'},
+    {'question': 'What does KUCCPS do?', 'answer': 'The Kenya Universities and Colleges Central Placement Service coordinates placement to universities, colleges and other higher-learning institutions in Kenya. KUCCPS Courses Checker is independent; it does not submit applications or make official placement decisions.'},
+]
+
 GUIDES = {
     'kuccps_check': {
         'title': 'How to Check KUCCPS Courses for 2027 with KCSE Grades',
