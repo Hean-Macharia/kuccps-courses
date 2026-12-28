@@ -11927,7 +11927,7 @@ from io import BytesIO
 
 @app.after_request
 def after_request_handler(response):
-    """Apply safe cache policy and gzip compression to text responses."""
+    """Apply response security headers, cache policy, and gzip compression."""
     is_static = request.path.startswith('/static/')
     if (request.path == '/admin' or request.path.startswith('/admin/')) and \
             response.content_type and response.content_type.startswith('text/html'):
@@ -11982,6 +11982,25 @@ def after_request_handler(response):
             except Exception:
                 # A response that cannot be safely buffered is sent unchanged.
                 pass
+
+    # Start CSP in report-only mode so we can inventory the site's inline and
+    # third-party dependencies without blocking existing pages, payments, or
+    # admin tools. Browser DevTools will show violations until a reporting
+    # endpoint is configured or the policy is tightened and enforced.
+    response.headers.setdefault(
+        'Content-Security-Policy-Report-Only',
+        "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'"
+    )
+    response.headers.setdefault('X-Content-Type-Options', 'nosniff')
+    response.headers.setdefault('X-Frame-Options', 'SAMEORIGIN')
+    response.headers.setdefault('Referrer-Policy', 'strict-origin-when-cross-origin')
+
+    # Render/Cloudflare may terminate TLS before Flask, so honor the first
+    # forwarded scheme when deciding whether to emit HSTS. A one-day initial
+    # max-age is deliberately conservative and can be raised after verification.
+    forwarded_proto = request.headers.get('X-Forwarded-Proto', '').split(',', 1)[0].strip().lower()
+    if request.is_secure or forwarded_proto == 'https':
+        response.headers.setdefault('Strict-Transport-Security', 'max-age=86400')
     return response
 
 
